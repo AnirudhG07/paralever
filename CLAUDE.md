@@ -263,7 +263,7 @@ docs/        design rationale (program-model.md, semantics.md, access.md, theory
              general-heap.md, print.md,
              opaque-ops.md, reductions.md, pure-bridge.md, block-ir.md, strings.md, smt-vc.md,
              diagnostics.md, race-search.md, layout.md, autopar.md, equivalence.md,
-             interleave.md,
+             interleave.md, atomics.md, memory-model.md,
              mlir.md, scale.md, website.md, ...)
 index.html   the published site's cover; `web/` its pages, `slides/main` and `slides/isp` the
              two decks, with the files they share in `slides/` beside them — all generated.
