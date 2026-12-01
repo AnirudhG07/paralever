@@ -604,7 +604,8 @@ vertical := some true
 %%%
 
 :::class "steps"
-* Each execution(parallel/sequential) reaches exactly one outcome, and those two outcomes can be proven equal/countered if racy, for given initial states.
+* Under {lean}`WellFormed` each execution — parallel or sequential — reaches exactly one outcome, and
+  those two outcomes are equal. Without it the program is refused and the racing schedule is exhibited.
 * So {lean}`ParSeqEq` reduces to {lean}`WellFormed` for all programs.
 :::
 
