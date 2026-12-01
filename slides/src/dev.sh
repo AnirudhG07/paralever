@@ -36,13 +36,33 @@ case "$DECK" in
 esac
 
 # Lake 4.36 prints "`Task.get` called from a `(sync := true)` task" plus a 20-line C
-# backtrace for every job it runs — 360,000 lines on a full build of this repo. It comes
-# from Lake's own `Lake.Module.computeExportInfo`, not from anything here, and it is
-# harmless. `-q` hides it on a successful build; on a failed one Lake replays the job
-# logs, so the filter drops what is left. `set -o pipefail` is on above, so the pipe
-# still reports the build's exit status and errors and warnings pass through untouched.
+# backtrace for every job it runs. It comes from Lake's own `Lake.Module.computeExportInfo`
+# (Lake/Build/Module.lean:529 awaits twice inside a `mapM (sync := true)`), not from
+# anything here, and it is harmless to the build.
+#
+# It is not harmless to the *trace files*. Lake stores each job's log inside that job's
+# `.trace` and replays a cached log into whatever job reads it later
+# (`SavedTrace.replayIfUpToDate`, Lake/Build/Common.lean:242), which then stores it again.
+# So the deck's log is re-recorded with every rebuild and grows by a factor each time:
+# 16 MB, then 445 MB, then 12 GB. At that size Lake can no longer read its own trace back —
+# `Lean.Json.Parser.arrayCore` recurses once per array element, so a few million log
+# entries overflow the stack and the build aborts.
+#
+# Two guards, in order:
+#   * LEAN_BACKTRACE=0 drops the C backtrace, so each entry is one line instead of ~2.7 KB.
+#     Lean error messages and Lake diagnostics are unaffected.
+#   * prune_traces drops any trace that has grown three orders of magnitude past the ~3 KB
+#     a module's trace should be. The cost is one module rebuild; the growth resets.
+# `set -o pipefail` is on above, so the pipe still reports the build's exit status and
+# errors and warnings pass through untouched.
+prune_traces() {
+  find .lake/build/lib/lean -maxdepth 1 -name '*.trace' -size +4M -print -delete 2>/dev/null |
+    sed 's|.*/|  ⌫ dropped oversized Lake trace: |'
+}
+
 build_slides() {
-  lake -q exe slides 2>&1 | grep -v \
+  prune_traces
+  LEAN_BACKTRACE=0 lake -q exe slides 2>&1 | grep -v \
     -e '^`Task.get` called from' \
     -e '^backtrace:$' \
     -e '^info: stdout/stderr:$' \
@@ -50,9 +70,27 @@ build_slides() {
     -e '^/lib/[a-z0-9_]*-linux-gnu/lib'
 }
 
+# An editor's Lean server for this project competes with the rebuild for cores and for the Lake
+# lock, and it is far hungrier than the batch build: the deck is a *single* `#doc` command, so the
+# file worker re-elaborates all 1700 lines on every keystroke and holds several generations at once.
+# One window left open on IspSlides.lean reached 16 GB RSS here, and a second VS Code window had
+# kept its own server alive for six days. Neither is reaped when a window is merely idle, so report
+# them and let the user decide -- a build script does not kill an editor.
+report_lean_servers() {
+  local root; root="$PWD"
+  ps -eo pid=,etimes=,rss=,args= 2>/dev/null |
+    grep -F -- "$root" | grep -E 'lean --(server|worker)|lake serve' | grep -v grep |
+    while read -r pid secs rss _; do
+      [ "$secs" -gt 1800 ] || [ "$rss" -gt 4194304 ] || continue
+      printf '  ⚠ Lean server pid %s — %s h old, %s GB. Close the deck tab or restart that window; `kill %s` drops it.\n' \
+        "$pid" "$((secs / 3600))" "$((rss / 1048576))" "$pid"
+    done
+}
+
 command -v inotifywait >/dev/null || { echo "need inotifywait (apt install inotify-tools)"; exit 1; }
 command -v npx         >/dev/null || { echo "need node/npx for the live-reload server"; exit 1; }
 
+report_lean_servers
 echo "▶ initial build…"
 build_slides || echo "  ✗ initial build failed — fix and save to retry"
 
@@ -87,6 +125,7 @@ while true; do
     *) continue ;;
   esac
   echo "  ↻ $changed → rebuilding…"
+  report_lean_servers
   if build_slides; then
     echo "  ✓ rebuilt"
     # a .css change is injected without losing the current slide; anything else

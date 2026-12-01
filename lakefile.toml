@@ -87,9 +87,16 @@ rev = "v4.36.0"
 # that facet before elaborating a deck. Named per module, not `@paralever:highlighted` — a deck is
 # itself a lib in this package, so the whole-package form makes it depend on its own highlighted
 # facet (build cycle).
+#
+# `allowNonModules` is set on all three slide units: `verso-slides` sets `requiresModuleSystem`, so
+# every importer without a `module` header draws a warning. A deck cannot take one — under the
+# module system a declaration is private by default, and `%doc Slides` in SlidesMain reads the
+# deck's `#doc` across module boundaries. The opt-out is Lake's own, documented beside
+# `requiresModuleSystem` in Lake/Config/LeanConfig.lean.
 [[lean_lib]]
 name = "Slides"
 srcDir = "slides/src/main"
+allowNonModules = true
 needs = [
   "@paralever/+Paralever.Core.ParM:highlighted",
   "@paralever/+Paralever.Core.Semantics:highlighted",
@@ -111,6 +118,7 @@ needs = [
 [[lean_lib]]
 name = "IspSlides"
 srcDir = "slides/src/isp"
+allowNonModules = true
 needs = [
   "@paralever/+Paralever.Core.ParM:highlighted",
   "@paralever/+Paralever.Core.Access:highlighted",
@@ -133,3 +141,4 @@ name = "slides"
 srcDir = "slides/src"
 root = "SlidesMain"
 supportInterpreter = true
+allowNonModules = true

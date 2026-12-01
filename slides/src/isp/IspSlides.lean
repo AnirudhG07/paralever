@@ -57,18 +57,80 @@ Advised by Prof. Siddhartha Gadgil
 
 # Overview
 
+%%%
+state := "overview"
+%%%
+
+:::::hstack
 :::class "steps"
 * *Motivation*
-* *Independence and WellFormedness*
-* *Language Framework*
+* *Independence and Wellformedness of Parallel Programs*
+* *Paralever Language*
 * *Proof of Equivalence*
 * *Parallel Programs are Faster*
 * *Examples*
 * *Autoparallelization*
-* *Races and MLIR*
+* *Races*
+* *MLIR*
 * *Performance of Paralever*
 * *Limitations*
 :::
+
+```html
+<div class="figwrap bmw">
+<svg viewBox="0 0 540 300" role="img" aria-label="a BMW boxer motorcycle in side view, its Paralever rear end picked out in blue">
+  <g fill="none" stroke="#94a3b8">
+    <circle cx="130" cy="210" r="64" stroke-width="10"/>
+    <circle cx="130" cy="210" r="48" stroke-width="2"/>
+    <circle cx="410" cy="210" r="64" stroke-width="10"/>
+    <circle cx="410" cy="210" r="48" stroke-width="2"/>
+    <g stroke-width="1.2">
+      <path d="M 130 162 L 130 258 M 82 210 L 178 210 M 96 176 L 164 244 M 164 176 L 96 244"/>
+      <path d="M 410 162 L 410 258 M 362 210 L 458 210 M 376 176 L 444 244 M 444 176 L 376 244"/>
+    </g>
+  </g>
+  <path d="M 299 226 C 260 240 215 240 186 230" stroke="#cbd5e1" stroke-width="9"
+        stroke-linecap="round" fill="none"/>
+  <g stroke="#2563eb" fill="none" stroke-linecap="round">
+    <path d="M 243 203 L 132 210" stroke-width="12"/>
+    <path d="M 240 228 L 136 234" stroke-width="6"/>
+  </g>
+  <g fill="#f8fafc" stroke="#1e3a8a" stroke-width="2">
+    <circle cx="243" cy="203" r="5"/><circle cx="240" cy="228" r="5"/>
+  </g>
+  <g stroke="#64748b" fill="none" stroke-width="3" stroke-linecap="round">
+    <path d="M 214 162 L 211 176"/>
+    <path d="M 205 176 l 13 6 l -15 7 l 15 7 l -15 7 l 12 5"/>
+    <path d="M 203 208 L 201 216"/>
+  </g>
+  <rect x="232" y="172" width="78" height="56" rx="11" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+  <rect x="214" y="182" width="58" height="42" rx="13" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+  <g stroke="#94a3b8" stroke-width="1.4">
+    <path d="M 220 193 L 266 193 M 220 203 L 266 203 M 220 213 L 266 213"/>
+  </g>
+  <path d="M 262 166 C 282 136 326 128 358 138 L 366 164 C 330 176 292 177 262 170 Z"
+        fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+  <path d="M 168 150 L 258 146 L 261 163 L 172 169 Z" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+  <path d="M 112 146 L 170 144 L 171 162 L 118 166 Z" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+  <path d="M 176 166 L 240 180" stroke="#475569" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <g stroke="#475569" stroke-width="6" fill="none" stroke-linecap="round">
+    <path d="M 378 134 L 404 202"/><path d="M 394 130 L 420 202"/>
+  </g>
+  <rect x="362" y="108" width="44" height="30" rx="9" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+  <path d="M 376 108 L 390 66 L 412 71 L 400 110 Z" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+  <path d="M 356 104 L 424 94" stroke="#475569" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M 398 160 C 428 148 452 146 466 154 L 462 168 C 442 162 420 166 404 176 Z"
+        fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+  <path d="M 172 222 L 160 254" stroke="#1d4ed8" stroke-width="1.6" fill="none"/>
+  <g font-family="var(--sans)" font-size="15" font-weight="600" text-anchor="middle" fill="#1d4ed8">
+    <text x="152" y="272">Paralever</text>
+  </g>
+</svg>
+<p>Paralever is BMW&#39;s rear drive architecture of most modern BMW shaft-driven motorcycles&hellip;
+But it runs sequentially&hellip;</p>
+</div>
+```
+:::::
 
 # Motivation
 
@@ -81,26 +143,27 @@ state := "section"
 :::
 
 ```html
-<div class="dgm col">
+<div class="dgm col big">
   <div class="dgm tight">
     <div class="nd mono good">[5] := 1</div>
     <div class="arr">∥</div>
     <div class="nd mono good">[8] := [<b>7</b>]</div>
-    <div class="arr lbl2">→<small>touch different cells</small></div>
+    <div class="arr lbl2">→<small>touch different locations</small></div>
     <div class="nd key">one heap</div>
   </div>
   <div class="dgm tight">
     <div class="nd mono bad">[5] := 1</div>
     <div class="arr">∥</div>
     <div class="nd mono bad">[8] := [<b>5</b>]</div>
-    <div class="arr lbl2">→<small>share cell 5</small></div>
+    <div class="arr lbl2">→<small>share location 5</small></div>
     <div class="nd key">two heaps</div>
   </div>
 </div>
 ```
 
+:::fragment
 ```html
-<div class="dgm col">
+<div class="dgm col big">
   <div class="dgm tight">
     <div class="nd plain">left first</div>
     <div class="nd mono">[5] := 1<em>[5] = 1  [8] = 0</em></div>
@@ -115,6 +178,7 @@ state := "section"
   </div>
 </div>
 ```
+:::
 
 :::class "steps fragment"
 * Clearly the two parallel executions do not yield the same heap.
@@ -123,50 +187,47 @@ state := "section"
 
 # Problem Statement
 
-::::fragment
-
-:::class "steps"
-Some definitions to know:
-
-* *State* — `σ : Loc → Val`, a total heap. A *configuration* is a program paired with a heap,
-  `(p, σ)`, or `wrong`, which is terminal and absorbing.
-* *Step* — `(p, σ) → c'` lists the successors of a configuration. A fork offers *every* ready
-  child, so that list is the nondeterminism itself.
-* *Interleaving* — a finite chain `c → c₁ → … → c'`. `Reaches c c'` holds when one joins them.
-* *`seq p q`* — `p` to completion, then `q`: one chain, no choice. *`par p q`* — the fork,
-  joined once every child is `pure`.
-* *`WellFormed p σ`* — at *every* fork in `p`, against the heap that fork actually sees, the
-  children's footprints are pairwise independent, and each child is itself well-formed. `Indep` is
-  the clause at one fork; `WellFormed` is the recursive condition the theorem takes.
-:::
-
-::::
-
 ```html
-<div class="fragment" style="padding-top: 2em">
-  <div class="rulewrap"><div class="rule">
-    <div class="prem">p : ParM α    q : ParM β    σ : State      WellFormed (par p q) σ</div>
-    <div class="bar"></div>
-    <div class="conc">∀ r σ'.   Reaches (par p q, σ) (pure r, σ')  ⇔  Reaches (seq p q, σ) (pure r, σ')</div>
-    <span class="side">par_seq_eq — the conclusion is ParSeqEq (par p q) (seq p q) σ, unfolded</span>
-  </div></div>
-</div>
+<div class="rulewrap"><div class="rule">
+  <div class="prem">p : ParM α    q : ParM β    σ : State      WellFormed (par p q) σ</div>
+  <div class="bar"></div>
+  <div class="conc">∀ r σ'.   Reaches (par p q, σ) (pure r, σ')  ⇔  Reaches (seq p q, σ) (pure r, σ')</div>
+  <span class="side">par_seq_eq — the conclusion is ParSeqEq (par p q) (seq p q) σ, unfolded</span>
+</div></div>
 ```
 
+We define every symbol the statement uses.
 
-# Independence and WellFormedness
+:::::hstack
+```html
+<table class="defs">
+<tr><td class="sym">l : Loc</td><td class="def"><b>A Memory Location.</b> Locations are numbered 0, 1, 2, …, etc. </td></tr>
+<tr><td class="sym">v : Val</td><td class="def"><b>A value.</b> What a single location holds.</td></tr>
+<tr><td class="sym">σ : Loc → Val</td><td class="def"><b>A heap.</b> One value for every location at once; <code>σ l</code> is what location <code>l</code> holds.</td></tr>
+<tr><td class="sym">p : ParM α</td><td class="def"><b>A program.</b> Built from four constructors: a finished value, a <b>read, write</b> and a <b>parallel composition</b> of finitely many programs. Running it returns a value of type <code>α</code>.</td></tr>
+<tr><td class="sym">c</td><td class="def"><b>A configuration.</b> The whole state of a run: a pair <code>(p, σ)</code> — the program still to run, and the heap as it stands.</td></tr>
+<tr><td class="sym">wrong</td><td class="def"><b>The racy outcome.</b> The one other configuration. A race steps to it; it is terminal and absorbing, so nothing leaves it.</td></tr>
+</table>
+```
+
+```html
+<table class="defs">
+<tr><td class="sym">c → c'</td><td class="def"><b>One step.</b> <code>c'</code> is one of the finitely many successors of <code>c</code>. A read or a write has exactly one; a parallel composition has one per branch ready to move, and that choice is the only nondeterminism in the model.</td></tr>
+<tr><td class="sym">Reaches c c'</td><td class="def"><b>An interleaving.</b> A finite chain <code>c → c₁ → ⋯ → c'</code>. To quantify over interleavings is to quantify over these chains.</td></tr>
+<tr><td class="sym">seq p q</td><td class="def"><b>Sequential composition.</b> Run <code>p</code> to completion, then <code>q</code>. Exactly one chain, no choice anywhere.</td></tr>
+<tr><td class="sym">par p q</td><td class="def"><b>Parallel composition.</b> Run both branches, interleaved in any order, and join once each has finished. Many chains.</td></tr>
+<tr><td class="sym">R(p), W(p)</td><td class="def"><b>The footprint.</b> The locations <code>p</code> reads, and the locations <code>p</code> writes.</td></tr>
+<tr><td class="sym">WellFormed p σ</td><td class="def"><b>The hypothesis.</b> At every parallel composition reached while running <code>p</code> from <code>σ</code>, the branches' footprints are pairwise independent, and each branch is itself well formed.</td></tr>
+</table>
+```
+:::::
+
+# Independence and Wellformedness of Parallel Programs
 
 %%%
 state := "section"
+vertical := some true
 %%%
-
-:::class "steps"
-* Bernstein's condition of Independence
-* Notion of WellFormedness
-:::
-
-
-# Bernstein's condition of Independence
 
 ```leanLibCode Paralever.Core.Access (package := paralever) (startLine := 65) (endLine := 66) -stretch
 def Indep (f₁ f₂ : Footprint) : Prop :=
@@ -199,11 +260,18 @@ def Indep (f₁ f₂ : Footprint) : Prop :=
 ```
 
 :::class "steps"
-* A footprint is two Lists of cells, `reads`(R(.)) and `writes`(W(.)). It is computed from the program.
-* Independence is a decidable {lean}`Bool` over them.
+* The *footprint* of a program is a pair of finite sets of locations: `R(p)`, those it reads, and
+  `W(p)`, those it writes. It is computed from the program, never supplied by hand.
+* Two programs are *independent* when the three clauses above hold of their footprints. This is
+  Bernstein's condition, and it is decidable.
 :::
 
-# Wellformedness: Independence is checked at every fork
+:::class "more"
+Scroll Down ↓ for more details
+:::
+
+
+## A program is well formed when every parallel pair in it is independent
 
 %%%
 state := "wf"
@@ -222,11 +290,10 @@ def WellFormed {τ : Type} : ParM τ → State → Prop
 ```
 
 :::class "steps"
-* *`p` is well formed from heap `σ` if, at every fork reached while running `p` from `σ`, its
-  children are pairwise independent, each child is well formed, and execution remains well formed
-  after the fork joins.*
-* Each child is checked against the heap the child before it left, not against `σ`. The threads are
-  independent, so that is also the heap the parallel run reaches.
+* *`p` is well formed from heap `σ` if, at every parallel composition reached while running `p`
+  from `σ`, its branches are pairwise independent, each branch is itself well formed, and what
+  follows the join is well formed too.*
+* Each branch is checked against the heap the branch before it left during the execution.
 :::
 ::::
 
@@ -255,21 +322,67 @@ def WellFormed {τ : Type} : ParM τ → State → Prop
 ```
 :::::
 
-# Language Framework
+# Paralever Language
 
 %%%
 state := "section"
+vertical := some true
 %%%
 
+:::::hstack
+```html
+<div class="nd mono prl">buf A[2, 3] = 1, 2, 3, 4, 5, 6
+buf out[3]
+
+%k := 10
+
+parallel {
+  %s := 0
+  for j in 3 {
+    %v := A[0, j]
+    if %v &gt; 2 { %s := %s + %v * %k }
+    else       { %s := %s + %v }
+  }
+  %k := 99
+  out[0] := %s
+} | {
+  parallel {
+    %a := A[1, 0]
+    out[1] := %a
+  } | {
+    %b := A[1, 2]
+    out[2] := %b * %k
+  }
+}
+
+print out, %k  -- %k = 10, not 99</div>
+```
+
+::::vstack
 :::class "steps"
-* `ParM`, and why `par` has to be our own constructor.
-* The surface language, and the verdict the checker prints.
-* `wfB s = true → ParSeqEq (execPar s) (execSeq s)`.
+* Paralever provides a small imperative language which has shared buffers, private registers, loops,
+  branches, parallel composition, synchronizations and other features needed for realistic programs.
+* Every program denotes two executions — a parallel one and a sequential one.
+* Well-formedness is decided on the program as written, and it implies the two executions agree.
+* *DESIGN PRINCIPLE*: to allow ease to parallel sequential equivalence, and mimic hardware and compiler behaviors.
+  * Example 1: Registers are firstprivate, which means any changes to registers within parallel threads are discarded at the join.
+  * Example 2: Synchronizations are used to ensure that certain operations are completed before others, mimicking the behavior of real hardware.
+:::
+::::
+:::::
+
+:::class "more"
+Scroll Down ↓ for more details
 :::
 
-# {lean}`ParM` Monad and `par` constructor
+## A program is an element of an inductive type
 
-```leanLibCode Paralever.Core.ParM (package := paralever) (startLine := 82) (endLine := 89) -stretch
+%%%
+state := "parm"
+%%%
+
+:::::hstack
+```leanLibCode Paralever.Core.ParM (package := paralever) (startLine := 82) (endLine := 89) -panel -stretch
 inductive ParM : Type → Type 1 where
   | pure  {α : Type}     : α → ParM α
   | read  {α : Type}     : Loc → (Val → ParM α) → ParM α
@@ -280,64 +393,80 @@ inductive ParM : Type → Type 1 where
   | par   {β : Type} {αs : List Type} : Childs ParM αs → (Results αs → ParM β) → ParM β
 ```
 
-:::class "steps"
-* The program is a tree of {lean}`ParM` constructors. The tree is data we can inspect.
-* {lean}`ParM` is inductive, so every program terminates: `while true` is unrepresentable, and that boundary is fixed by Lean having no coinductive types.
-:::
-
-:::class "steps"
-* *Why not Lean's `Task`?* `(Task.spawn f).get = f ()` holds by `rfl`, so parallel and sequential
-  would be the same term and the theorem vacuous. `Task` is a compilation target only.
-:::
-
-# Definitions
-
-%%%
-state := "defs"
-%%%
-
-:::::hstack
-```leanLibCode Paralever.Core.Semantics (package := paralever) (startLine := 138) (endLine := 149) -stretch
-def step {α : Type} : ParM α → State → List (Conf α)
-  | .pure _,      _ => []
-  | .read l k,    σ => [.run (k (σ l)) σ]
-  | .write l v k, σ => [.run (k ()) (σ.update l v)]
-  | .par cs k,    σ =>
-      if racingAll (nextAccsChilds cs) then [.wrong]
-      else match allPure cs with
-        | some vs => [.run (k vs) σ]
-        | none    => (stepChilds cs σ).map fun r =>
-            match r with
-            | some x => .run (.par x.1 k) x.2
-            | none   => .wrong
-```
-
-::::vstack
-```leanLibCode Paralever.Core.ParM (package := paralever) (startLine := 71) (endLine := 73)
-inductive Childs (Node : Type → Type 1) : List Type → Type 1 where
-  | nil  : Childs Node []
-  | cons {α : Type} {αs : List Type} : Node α → Childs Node αs → Childs Node (α :: αs)
-```
-
 ```html
-<div class="nd mono plain wide">parPair p q  =  .par Π[ p q ] (fun r => .pure (r.1, r.2.1))
-seqPair p q  =  bind p (fun a => bind q (fun b => .pure (a, b)))
+<div class="figwrap parmtree">
+<svg viewBox="0 0 600 462" role="img" aria-label="one ParM term as a tree: a write, a three-child par, the join, then the continuation">
+  <defs>
+    <marker id="parmar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+    <marker id="parmak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4f46e5"/>
+    </marker>
+  </defs>
+  <g stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#parmar)">
+    <path d="M 316 40 L 316 62"/>
+    <path d="M 128 168 L 128 194"/>
+    <path d="M 316 168 L 316 194"/>
+    <path d="M 504 168 L 504 194"/>
+    <path d="M 128 226 L 128 252"/>
+    <path d="M 316 226 L 316 252"/>
+    <path d="M 316 370 L 316 396"/>
+  </g>
+  <g stroke="#4f46e5" stroke-width="1.6" fill="none" marker-end="url(#parmak)">
+    <path d="M 316 94 L 316 112 L 128 112 L 128 136"/>
+    <path d="M 316 94 L 316 136"/>
+    <path d="M 316 94 L 316 112 L 504 112 L 504 136"/>
+    <path d="M 128 284 L 128 306"/>
+    <path d="M 316 284 L 316 306"/>
+    <path d="M 504 226 L 504 306"/>
+    <path d="M 316 314 L 316 338"/>
+  </g>
+  <rect x="108" y="306" width="416" height="7" rx="3.5" fill="#4f46e5"/>
+  <g font-family="ui-monospace, monospace" font-size="13.5" text-anchor="middle" fill="#0f172a">
+    <rect x="231" y="8" width="170" height="32" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="316" y="29">write x[0] 5</text>
 
-parAll ps    =  .par (childsOf ps) (fun x => .pure (resultsToList ps x))
-seqAll []       =  .pure []
-seqAll (p :: ps) =  bind (seqPair p (seqAll ps)) (fun r => .pure (r.1 :: r.2))<em>parPair is parAll at two children, not the other way round</em></div>
+    <rect x="272" y="62" width="88" height="32" rx="6" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6"/>
+    <text x="316" y="84" fill="#3730a3" font-weight="700">par</text>
+
+    <rect x="48"  y="136" width="160" height="32" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="128" y="157">read x[0] v</text>
+    <rect x="236" y="136" width="160" height="32" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="316" y="157">read x[1] w</text>
+    <rect x="424" y="136" width="160" height="32" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="504" y="157">write z[0] 0</text>
+
+    <rect x="48"  y="194" width="160" height="32" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="128" y="215">write y[0] 2*v</text>
+    <rect x="236" y="194" width="160" height="32" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="316" y="215">write y[1] w+1</text>
+    <rect x="424" y="194" width="160" height="32" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="504" y="215" fill="#475569">pure ()</text>
+
+    <rect x="48"  y="252" width="160" height="32" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="128" y="273" fill="#475569">pure ()</text>
+    <rect x="236" y="252" width="160" height="32" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="316" y="273" fill="#475569">pure ()</text>
+
+    <rect x="236" y="338" width="160" height="32" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="316" y="359">read y[0] r</text>
+    <rect x="236" y="396" width="160" height="32" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="316" y="417" fill="#475569">pure r</text>
+  </g>
+  <g font-family="var(--sans)" font-size="13.5" font-weight="700" fill="#4f46e5">
+    <text x="98" y="300" text-anchor="end">join</text>
+    <text x="328" y="332">k</text>
+  </g>
+  <g font-family="var(--sans)" font-size="13" font-style="italic" fill="#475569" text-anchor="middle">
+    <text x="316" y="450">the three children join, and <tspan font-family="ui-monospace, monospace" font-style="normal">k</tspan> runs on their results</text>
+  </g>
+</svg>
+</div>
 ```
-::::
 :::::
 
-:::class "steps"
-* `step` returns a *list*: empty is terminal, a singleton is deterministic, and a fork returns one
-  entry per ready child. That list is where every schedule comes from.
-* `racingAll` is checked before the children move, so a fork with two conflicting next actions goes
-  to `wrong` and stays there.
-:::
-
-# Language Framework, and the verdict the checker prints
+## We decide independence and report a verdict
 
 %%%
 state := "lang"
@@ -388,17 +517,65 @@ out = [33, 4, 60]   10<em>← <b>10</b>, not 99</em></div>
   are invisible to it.
 * Registers are firstprivate, at every depth. All four threads read `%k = 10` — which is why
   `out[2]` is 60. Thread 0 sets `%k := 99` and the join discards it.
-* `if … else` branches per cell; `print` is erased from both interpreters, and is a barrier the
+* `if … else` branches per location; `print` is erased from both interpreters, and is a barrier the
   parallelizer may not cross.
 :::
 ::::
 :::::
 
-# The theorem
+## The semantics is a step relation on configurations
 
-```leanLibCode Paralever.Theory.Sequentialize (package := paralever) (startLine := 18) (endLine := 19) -stretch
-def ParSeqEq {α : Type} (p q : ParM α) (σ : State) : Prop :=
-  ∀ r σ', Reaches (.run p σ) (.run (.pure r) σ') ↔ Reaches (.run q σ) (.run (.pure r) σ')
+%%%
+state := "defs"
+%%%
+
+:::::hstack
+```leanLibCode Paralever.Core.Semantics (package := paralever) (startLine := 99) (endLine := 110) -panel -stretch
+def step {α : Type} : ParM α → State → List (Conf α)
+  | .pure _,      _ => []
+  | .read l k,    σ => [.run (k (σ l)) σ]
+  | .write l v k, σ => [.run (k ()) (σ.update l v)]
+  | .par cs k,    σ =>
+      if racingAll (nextAccsChilds cs) then [.wrong]
+      else match allPure cs with
+        | some vs => [.run (k vs) σ]
+        | none    => (stepChilds cs σ).map fun r =>
+            match r with
+            | some x => .run (.par x.1 k) x.2
+            | none   => .wrong
+```
+
+::::vstack
+```leanLibCode Paralever.Core.ParM (package := paralever) (startLine := 71) (endLine := 73)
+inductive Childs (Node : Type → Type 1) : List Type → Type 1 where
+  | nil  : Childs Node []
+  | cons {α : Type} {αs : List Type} : Node α → Childs Node αs → Childs Node (α :: αs)
+```
+
+```html
+<div class="nd mono plain wide">parPair p q  =  .par Π[ p q ] (fun r => .pure (r.1, r.2.1))
+seqPair p q  =  bind p (fun a => bind q (fun b => .pure (a, b)))
+
+parAll ps    =  .par (childsOf ps) (fun x => .pure (resultsToList ps x))
+seqAll []       =  .pure []
+seqAll (p :: ps) =  bind (seqPair p (seqAll ps)) (fun r => .pure (r.1 :: r.2))<em>parPair is parAll at two children, not the other way round</em></div>
+```
+::::
+:::::
+
+:::class "steps"
+* `step` returns a *list*: empty is terminal, a singleton is deterministic, and a fork returns one
+  entry per ready child. That list is where every schedule comes from.
+* `racingAll` is checked before the children move, so a fork with two conflicting next actions goes
+  to `wrong` and stays there.
+:::
+
+# The ParSeqEq theorem
+
+```leanLibCode Paralever.Theory.Sequentialize (package := paralever) (startLine := 20) (endLine := 22) -stretch
+def ParSeqEq {α : Type} (parProgram seqProgram : ParM α) (σ : State) : Prop :=
+  ∀ r σ', Reaches (.run parProgram σ) (.run (.pure r) σ')
+        ↔ Reaches (.run seqProgram σ) (.run (.pure r) σ')
 ```
 
 ```leanLibCode Lang.Core.Prog (package := paralever) (startLine := 674) (endLine := 675) -stretch
@@ -414,28 +591,44 @@ theorem par_seq_eq {s : ParProg} (h : wfB s = true) (ρ : Regs) (σ : State) :
 </div>
 ```
 
-Every program below discharges its obligation by {lean}`decide` or by a size-free kernel lemma. No program
-carries a proof about interleavings of its own.
+{lean}`ParSeqEq` compares two *whole programs*, not the two branches of one fork: `ParSeqEq p q σ` holds when,
+for every result `r` and heap `σ'`, some schedule of `p` ends in `pure r` with heap `σ'` exactly when some schedule
+of `q` does. The theorem {lean}`par_seq_eq` takes `p` to be the parallel execution of a ParProg `s` and `q` its
+sequential execution, for every `s` that `wfB` accepts, every register file `ρ` and every initial heap `σ`.
 
 # Proof of Equivalence
 
 %%%
 state := "section"
+vertical := some true
 %%%
 
 :::class "steps"
-* The two sides are never compared to each other.
-* Each collapses to a point; the points are equal by computation.
-* {lean}`ParSeqEq` reduces to {lean}`WellFormed`, once and for all programs.
+* Each execution(parallel/sequential) reaches exactly one outcome, and those two outcomes can be proven equal/countered if racy, for given initial states.
+* So {lean}`ParSeqEq` reduces to {lean}`WellFormed` for all programs.
 :::
 
-# The successor list
+```html
+<div class="dgm tight">
+  <div class="nd key">every schedule of <code>par p q</code><em>WellFormed ⇒ no <code>wrong</code></em></div>
+  <div class="arr">→</div>
+  <div class="nd key blue">one canonical outcome<em>reached by both sides</em></div>
+  <div class="arr">←</div>
+  <div class="nd key">the one run of <code>seq p q</code></div>
+</div>
+```
+
+:::class "more"
+Scroll Down ↓ for more details
+:::
+
+## Every schedule is a path through the successor lists
 
 %%%
 state := "proof"
 %%%
 
-```leanLibCode Paralever.Core.Semantics (package := paralever) (startLine := 138) (endLine := 149) -stretch
+```leanLibCode Paralever.Core.Semantics (package := paralever) (startLine := 99) (endLine := 110) -panel -stretch
 def step {α : Type} : ParM α → State → List (Conf α)
   | .pure _,      _ => []
   | .read l k,    σ => [.run (k (σ l)) σ]
@@ -463,7 +656,7 @@ def step {α : Type} : ParM α → State → List (Conf α)
 * So quantifying over schedules is quantifying over `∈`.
 :::
 
-# Naive comparison of schedules
+## Comparing two schedules directly does not work
 
 %%%
 state := "proof"
@@ -485,7 +678,7 @@ runChilds (p :: ps) σ  =  run p, then run ps from the heap p left<em>a fork’s
 </div>
 ```
 
-# The invariant: any child, not the left one
+## The invariant holds of any branch, not only the first
 
 %%%
 state := "proof"
@@ -528,14 +721,14 @@ theorem step_combined {τ : Type} (P : ParM τ) :
 :::::
 
 :::class "steps"
-* *Why the tail case commutes.* Its step changed one cell in `W₂`. By C3 that cell is outside `R₁`,
+* *Why the tail case commutes.* Its step changed one location in `W₂`. By C3 that location is outside `R₁`,
   so the head reads the same values — `accesses_runSeq_locality`. By C1 it is outside `W₁`, so the
   head does not overwrite it — `runSeq_frame`.
 * *Why it can be done again.* The second conjunct: a step only shrinks a footprint, so the sibling
   is still independent of the residue, and the invariant chains.
 :::
 
-# The bridge
+## We chain the invariant along a reachability derivation
 
 %%%
 state := "proof"
@@ -562,7 +755,7 @@ theorem wellFormed_canonical {τ : Type} (p : ParM τ) :
   reaches nothing and would satisfy the theorem vacuously on both sides.
 :::
 
-# Four steps to ParSeqEq
+## The proof takes four steps
 
 %%%
 state := "proof"
@@ -603,20 +796,33 @@ theorem time_le {s : ParProg} (h : wfB s = true) (ρ : Regs) (σ : State) :
   falls. The inequality is not conditional on a machine, a scheduler or a core count.
 :::
 
+:::fragment
+*Time model is not real, but based on Paralever modelling*
+* We exclude synchronization costs, thread initialization costs, and other overheads. The model is a simplification to focus on the theoretical aspects of parallel execution.
+
+The *Proof* idea is very simple:
+* Consider arbitrary 2 nodes(use induction for proof). 2 parallel nodes take 1 round to execute while the sequential nodes take 2 rounds. It is possible no parallelism can exist due to data dependency. Hence the parallel execution is not slower than the sequential execution.
+:::
+
 # Examples
 
 %%%
 state := "section"
+vertical := some true
 %%%
 
 :::class "steps"
 * Matrix multiply — disjoint writes over overlapping reads.
+* Summing an array — quantified over the chunk plan.
 * Merge sort — the fork is the recursion.
 * A neural net — layers in sequence, threads inside each.
-* Summing an array — quantified over the chunk plan.
 :::
 
-# Matrix multiply
+:::class "more"
+Scroll Down ↓ for more details
+:::
+
+## Matrix multiply
 
 %%%
 state := "matmul"
@@ -664,7 +870,43 @@ Thread `i` writes row `i` of `C` and reads row `i` of `A` and all of `B`. (C1) h
 `i ↦ i*n + j` is injective across threads; (C2) and (C3) hold because `A` and `B` are never written.
 The file above carries the same theorem as `matmul_parseqeq`, read through `prl_file`.
 
-# Merge sort
+## Sum of an array
+
+```html
+<div class="figwrap">
+<svg viewBox="0 0 860 170" role="img" aria-label="an array split into chunks, each chunk summed by one thread, the partial sums combined">
+  <g font-family="ui-monospace, monospace" font-size="13" text-anchor="middle" fill="#0f172a">
+    <rect x="40"  y="20" width="180" height="32" rx="5" fill="#eff6ff" stroke="#2563eb"/><text x="130" y="41">A[0, 4)</text>
+    <rect x="240" y="20" width="180" height="32" rx="5" fill="#eff6ff" stroke="#2563eb"/><text x="330" y="41">A[4, 9)</text>
+    <rect x="440" y="20" width="180" height="32" rx="5" fill="#eff6ff" stroke="#2563eb"/><text x="530" y="41">A[9, 13)</text>
+    <rect x="640" y="20" width="180" height="32" rx="5" fill="#eff6ff" stroke="#2563eb"/><text x="730" y="41">A[13, 16)</text>
+
+    <rect x="70"  y="90" width="120" height="30" rx="5" fill="#eef2ff" stroke="#4f46e5"/><text x="130" y="110">s₀</text>
+    <rect x="270" y="90" width="120" height="30" rx="5" fill="#eef2ff" stroke="#4f46e5"/><text x="330" y="110">s₁</text>
+    <rect x="470" y="90" width="120" height="30" rx="5" fill="#eef2ff" stroke="#4f46e5"/><text x="530" y="110">s₂</text>
+    <rect x="670" y="90" width="120" height="30" rx="5" fill="#eef2ff" stroke="#4f46e5"/><text x="730" y="110">s₃</text>
+  </g>
+  <g stroke="#64748b" stroke-width="1.4" fill="none">
+    <path d="M 130 52 L 130 88"/><path d="M 330 52 L 330 88"/>
+    <path d="M 530 52 L 530 88"/><path d="M 730 52 L 730 88"/>
+  </g>
+  <g font-size="13" font-style="italic" font-family="var(--sans)" fill="#475569" text-anchor="middle">
+    <text x="430" y="152">no thread writes the array, so C1–C3 hold vacuously — for <i>any</i> split</text>
+  </g>
+</svg>
+</div>
+```
+
+```leanLibCode Examples.Programs.SumArray (package := paralever) (startLine := 106) (endLine := 108) -stretch
+theorem seq_eq_par (chunks : ChunkPlan) (σ : State) :
+    sumRangePar chunks ∥≡ sumRangeSeq chunks from σ :=
+  parAll_par_seq_eq (chunks.map sumRange) σ (wellFormed_sumRangePar chunks σ)
+```
+
+Universally quantified over the chunk plan and the heap. This is the shape `∗`-disjointness cannot
+state at all: four threads reading one array.
+
+## Merge sort
 
 ```html
 <div class="figwrap">
@@ -701,11 +943,11 @@ theorem seq_eq_par (N lo hi : Nat) (hhiN : hi ≤ N) (σ : State) :
 Quantified over the array size and over every range, with no `decide`: each level's obligation is
 one interval fact, and the recursion carries it down.
 
-# Neural net
+## Neural net
 
 ```html
 <div class="figwrap">
-<svg viewBox="0 0 880 180" role="img" aria-label="three layers in sequence, each forking over its own output cells">
+<svg viewBox="0 0 880 180" role="img" aria-label="three layers in sequence, each forking over its own output locations">
   <defs>
     <marker id="nnar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
@@ -728,7 +970,7 @@ one interval fact, and the recursion carries it down.
     <path d="M 710 41 L 740 41 L 740 83 L 767 83"/>
   </g>
   <g font-size="12.5" font-style="italic" font-family="var(--sans)" fill="#475569" text-anchor="middle">
-    <text x="440" y="166">every thread of a layer reads the whole weight array; only the output cells are written</text>
+    <text x="440" y="166">every thread of a layer reads the whole weight array; only the output locations are written</text>
   </g>
 </svg>
 </div>
@@ -745,55 +987,59 @@ theorem forward_par_seq_eq (ρ : Regs) (σ : State) :
 The weights are shared reads, so (C2) and (C3) are free inside a layer. Between layers the
 composition is sequential, and `wfB` recurses into each arm.
 
-# Sum of an array
+# Autoparallelization
+
+%%%
+state := "section"
+vertical := some true
+%%%
+
+:::class "steps"
+* A sequential program is a chain of statements.
+* We compute its dependences: here, five units and four dependences.
+* The chain is rebuilt as three parallel groups, and the rebuilding is proved sound with no
+  hypothesis.
+:::
 
 ```html
 <div class="figwrap">
-<svg viewBox="0 0 860 170" role="img" aria-label="an array split into chunks, each chunk summed by one thread, the partial sums combined">
+<svg viewBox="0 0 900 200" role="img" aria-label="three writes in a straight sequential chain, regrouped into one par node with three children">
   <g font-family="ui-monospace, monospace" font-size="13" text-anchor="middle" fill="#0f172a">
-    <rect x="40"  y="20" width="180" height="32" rx="5" fill="#eff6ff" stroke="#2563eb"/><text x="130" y="41">A[0, 4)</text>
-    <rect x="240" y="20" width="180" height="32" rx="5" fill="#eff6ff" stroke="#2563eb"/><text x="330" y="41">A[4, 9)</text>
-    <rect x="440" y="20" width="180" height="32" rx="5" fill="#eff6ff" stroke="#2563eb"/><text x="530" y="41">A[9, 13)</text>
-    <rect x="640" y="20" width="180" height="32" rx="5" fill="#eff6ff" stroke="#2563eb"/><text x="730" y="41">A[13, 16)</text>
+    <rect x="85"  y="14"  width="130" height="28" rx="5" fill="#eff6ff" stroke="#2563eb"/><text x="150" y="33">A[0] := 1</text>
+    <rect x="85"  y="72"  width="130" height="28" rx="5" fill="#eff6ff" stroke="#2563eb"/><text x="150" y="91">A[1] := 2</text>
+    <rect x="85"  y="130" width="130" height="28" rx="5" fill="#eff6ff" stroke="#2563eb"/><text x="150" y="149">A[2] := 3</text>
 
-    <rect x="70"  y="90" width="120" height="30" rx="5" fill="#eef2ff" stroke="#4f46e5"/><text x="130" y="110">s₀</text>
-    <rect x="270" y="90" width="120" height="30" rx="5" fill="#eef2ff" stroke="#4f46e5"/><text x="330" y="110">s₁</text>
-    <rect x="470" y="90" width="120" height="30" rx="5" fill="#eef2ff" stroke="#4f46e5"/><text x="530" y="110">s₂</text>
-    <rect x="670" y="90" width="120" height="30" rx="5" fill="#eef2ff" stroke="#4f46e5"/><text x="730" y="110">s₃</text>
+    <rect x="660" y="14"  width="60"  height="28" rx="5" fill="#eef2ff" stroke="#4f46e5"/><text x="690" y="33">par</text>
+    <rect x="510" y="110" width="110" height="28" rx="5" fill="#eff6ff" stroke="#2563eb"/><text x="565" y="129">A[0] := 1</text>
+    <rect x="635" y="110" width="110" height="28" rx="5" fill="#eff6ff" stroke="#2563eb"/><text x="690" y="129">A[1] := 2</text>
+    <rect x="760" y="110" width="110" height="28" rx="5" fill="#eff6ff" stroke="#2563eb"/><text x="815" y="129">A[2] := 3</text>
   </g>
   <g stroke="#64748b" stroke-width="1.4" fill="none">
-    <path d="M 130 52 L 130 88"/><path d="M 330 52 L 330 88"/>
-    <path d="M 530 52 L 530 88"/><path d="M 730 52 L 730 88"/>
+    <path d="M 150 42 L 150 66"/><path d="M 144 60 L 150 70 L 156 60 Z" fill="#64748b" stroke="none"/>
+    <path d="M 150 100 L 150 124"/><path d="M 144 118 L 150 128 L 156 118 Z" fill="#64748b" stroke="none"/>
+    <path d="M 690 42 L 690 76 L 565 76 L 565 110"/>
+    <path d="M 690 42 L 690 110"/>
+    <path d="M 690 42 L 690 76 L 815 76 L 815 110"/>
+    <path d="M 280 86 L 430 86" stroke="#4f46e5" stroke-width="2"/>
+    <path d="M 420 80 L 432 86 L 420 92 Z" fill="#4f46e5" stroke="none"/>
+  </g>
+  <g font-size="13" font-family="var(--sans)" fill="#4f46e5" text-anchor="middle">
+    <text x="355" y="74">autoPar</text>
   </g>
   <g font-size="13" font-style="italic" font-family="var(--sans)" fill="#475569" text-anchor="middle">
-    <text x="430" y="152">no thread writes the array, so C1–C3 hold vacuously — for <i>any</i> split</text>
+    <text x="150" y="186">one statement per round</text>
+    <text x="690" y="186">three distinct locations, so the regrouping needs no hypothesis</text>
   </g>
 </svg>
 </div>
 ```
 
-```leanLibCode Examples.Programs.SumArray (package := paralever) (startLine := 106) (endLine := 108) -stretch
-theorem seq_eq_par (chunks : ChunkPlan) (σ : State) :
-    sumRangePar chunks ∥≡ sumRangeSeq chunks from σ :=
-  parAll_par_seq_eq (chunks.map sumRange) σ (wellFormed_sumRangePar chunks σ)
-```
-
-Universally quantified over the chunk plan and the heap. This is the shape `∗`-disjointness cannot
-state at all: four threads reading one array.
-
-# Autoparallelization
-
-%%%
-state := "section"
-%%%
-
-:::class "steps"
-* A sequential program is a right-leaning spine of `seq` nodes.
-* Where the parallelism is: five units, four dependences.
-* The spine rebuilt as three forks, proved with no hypothesis.
+:::class "more"
+Scroll Down ↓ for more details
 :::
 
-# The sequential spine
+
+## A sequential program is a chain of statements
 
 %%%
 state := "spine"
@@ -876,7 +1122,7 @@ the tree's right spine. The pass first cuts that spine into five register-closed
 and `a[2] := %0 * %0` may not be separated, because a register is thread-private — and one scoreboard
 pass reads every dependence off them: `[[], [], [0], [1], [2, 3]]`.
 
-# The dependence DAG
+## We compute the dependences between the statements
 
 ```html
 <div class="figwrap">
@@ -928,9 +1174,9 @@ pass reads every dependence off them: `[[], [], [0], [1], [2, 3]]`.
 A register is thread-private, so `%0 := a[0]` and `a[2] := %0 * %0` may not be separated: the unit,
 not the statement, is what a thread is built from. One left-to-right scoreboard pass then reads
 every dependence off the units' footprints — `[[], [], [0], [1], [2, 3]]`. Four of the ten pairs
-carry one; `u0, u1` share no cell, as do `u2, u3`. That is the whole of the parallelism this program has.
+carry one; `u0, u1` share no location, as do `u2, u3`. That is the whole of the parallelism this program has.
 
-# The parallel plan
+## The chain is rebuilt as a sequence of parallel groups
 
 ```html
 <div class="two-col">
@@ -1040,18 +1286,47 @@ example (ρ : Regs) (σ : State) :
 `rewrite` checks its own gate and hands back the program unchanged when it fails, which is why
 `rewrite_sound` carries no hypothesis. Nothing is ever reordered, so no commutation lemma is needed.
 
-# Races and MLIR
+# Races
 
 %%%
 state := "section"
+vertical := some true
 %%%
 
+```html
+<div class="figwrap">
+<svg viewBox="0 0 860 200" role="img" aria-label="a fork whose two children write and read the same location, boxed as the conflicting pair">
+  <rect x="150" y="72" width="560" height="66" rx="9" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="7 5"/>
+  <g font-family="ui-monospace, monospace" font-size="14" text-anchor="middle" fill="#0f172a">
+    <rect x="400" y="12" width="60"  height="28" rx="5" fill="#eef2ff" stroke="#4f46e5"/><text x="430" y="31">par</text>
+    <rect x="180" y="90" width="140" height="30" rx="5" fill="#fef2f2" stroke="#dc2626"/><text x="250" y="110">A[1] := 7</text>
+    <rect x="540" y="90" width="140" height="30" rx="5" fill="#fef2f2" stroke="#dc2626"/><text x="610" y="110">%v := A[1]</text>
+  </g>
+  <g stroke="#64748b" stroke-width="1.4" fill="none">
+    <path d="M 430 40 L 250 90"/><path d="M 430 40 L 610 90"/>
+  </g>
+  <g font-size="13" font-family="var(--sans)" fill="#475569" text-anchor="middle">
+    <text x="250" y="160">writes A[1]</text>
+    <text x="610" y="160">reads A[1]</text>
+  </g>
+  <g font-size="13.5" font-family="var(--sans)" fill="#dc2626" text-anchor="middle">
+    <text x="430" y="188">W ∩ R = {A[1]} — the pair the search has to find</text>
+  </g>
+</svg>
+</div>
+```
+
 :::class "steps"
-* What the checker returns when it refuses: the schedule that disagrees.
-* A whole MLIR module in, a whole paralever program out.
+* We search for a data race whenever the independence test refuses, and we return the interleaving
+  that disagrees.
 :::
 
-# A race, and what the checker returns
+:::class "more"
+Scroll Down ↓ for more details
+:::
+
+
+## We search for a data race when the test refuses
 
 %%%
 state := "race"
@@ -1070,7 +1345,7 @@ parallel {
   x[0] := 9
 }<em>Examples/Language/race.prl</em></div>
   <div class="figwrap" style="flex:1">
-  <svg viewBox="0 0 440 230" role="img" aria-label="the program tree: one par with two arms, whose last writes both target cell x of 0">
+  <svg viewBox="0 0 440 230" role="img" aria-label="the program tree: one par with two arms, whose last writes both target location x of 0">
     <g font-family="var(--mono)" font-size="12.5" text-anchor="middle" fill="#0f172a">
       <rect x="160" y="8" width="120" height="28" rx="6" fill="#eff6ff" stroke="#0073a3" stroke-width="2"/><text x="220" y="27">par</text>
       <rect x="30"  y="88" width="150" height="26" rx="5" fill="#f8fafc" stroke="#94a3b8"/><text x="105" y="106">log[0] := 1</text>
@@ -1109,7 +1384,7 @@ parallel {
 </div>
 ```
 
-# How the schedule is found
+## The schedule is found by searching the step relation
 
 %%%
 state := "sched"
@@ -1126,7 +1401,7 @@ findWrongGuided targets fuel c:               -- phase 2
   if 0 then none
   if some successor of c is wrong then [its index]
   else let (keep, hold) = partition (successors of c)
-         by "does this step move a thread PAST a flagged cell?"
+         by "does this step move a thread PAST a flagged location?"
        first i in keep ++ hold with
          findWrongGuided targets (fuel-1) c′ = some s  ⇒  i :: s</pre></div>
 ```
@@ -1160,13 +1435,13 @@ findWrongGuided targets fuel c:               -- phase 2
 :::::
 
 :::class "steps"
-* Phase 1 names the cells; phase 2 is depth-first over `step`'s successor list, trying last any
+* Phase 1 names the locations; phase 2 is depth-first over `step`'s successor list, trying last any
   step that moves a thread *past* one of them — a reordering, so nothing becomes unfindable.
 * Whatever comes back is re-run by `follow` and turned into a `Reaches` proof by `follow_sound`,
   so the counterexample is checked rather than trusted.
 :::
 
-# MLIR in, paralever out
+# We read MLIR modules and translate them
 
 %%%
 state := "mlir"
@@ -1224,19 +1499,98 @@ program back as MLIR compares memory, footprint, verdict and heap.
 
 %%%
 state := "section"
+vertical := some true
 %%%
 
 :::class "steps"
-* How long the check takes on matrix multiply, and the speedup it certifies.
-* A program with no structure: the pass runs, and finds almost nothing.
-* A counterexample at the very bottom of a run, and what reaching it costs.
+* We measure how long the check takes on matrix multiplication, and what speedup it certifies.
+* On a program with no structure the pass runs to completion and finds almost nothing.
+* We place a race at the very bottom of a run and measure what reaching it costs.
 :::
 
-# Matrix multiply: the check, and the speedup it certifies
+:::::hstack
+```html
+<div class="figwrap">
+<svg viewBox="0 0 430 262" role="img" aria-label="speedup against sequential, log scale: matmul climbs to twenty times, chaos sits below one times until d is 512">
+  <text x="56" y="20" font-size="12.5" font-family="var(--sans)" fill="#334155" font-weight="600">× against sequential — log scale</text>
+  <g stroke="#e2e8f0" stroke-width="1">
+    <path d="M 56 50.1 H 410"/><path d="M 56 73.9 H 410"/><path d="M 56 232 H 410"/>
+  </g>
+  <path d="M 56 153 H 410" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 4" fill="none"/>
+  <g font-size="10.5" font-family="var(--sans)" fill="#64748b" text-anchor="end">
+    <text x="50" y="54">20×</text><text x="50" y="78">10×</text>
+    <text x="50" y="157" fill="#334155" font-weight="600">1×</text><text x="50" y="236">0.1×</text>
+  </g>
+  <path d="M 72 129.2 L 136.8 105.4 L 201.6 81.6 L 266.4 67.7 L 331.2 57.8 L 396 50.1"
+        fill="none" stroke="#2563eb" stroke-width="2.4"/>
+  <g fill="#2563eb">
+    <circle cx="72" cy="129.2" r="3.2"/><circle cx="136.8" cy="105.4" r="3.2"/>
+    <circle cx="201.6" cy="81.6" r="3.2"/><circle cx="266.4" cy="67.7" r="3.2"/>
+    <circle cx="331.2" cy="57.8" r="3.2"/><circle cx="396" cy="50.1" r="3.2"/>
+  </g>
+  <path d="M 72 218.1 L 126 200.5 L 180 184.4 L 234 163.8 L 288 153 L 342 145.8 L 396 137.7"
+        fill="none" stroke="#dc2626" stroke-width="2.4" stroke-dasharray="7 4"/>
+  <g fill="#dc2626">
+    <circle cx="72" cy="218.1" r="3.2"/><circle cx="126" cy="200.5" r="3.2"/>
+    <circle cx="180" cy="184.4" r="3.2"/><circle cx="234" cy="163.8" r="3.2"/>
+    <circle cx="288" cy="153" r="3.2"/><circle cx="342" cy="145.8" r="3.2"/>
+    <circle cx="396" cy="137.7" r="3.2"/>
+  </g>
+  <g font-size="11.5" font-family="var(--sans)" font-weight="600">
+    <text x="392" y="42" fill="#2563eb" text-anchor="end">matmul, n = 2 … 20</text>
+    <text x="126" y="193" fill="#dc2626">chaos, d = 32 … 2048</text>
+  </g>
+  <g font-size="10.5" font-family="var(--sans)" fill="#64748b">
+    <text x="292" y="166">crosses 1× at d = 512</text>
+    <text x="56" y="250">problem size →</text>
+  </g>
+</svg>
+</div>
+```
+
+```html
+<div class="figwrap">
+<svg viewBox="0 0 430 262" role="img" aria-label="race search time against the number of independent writes before the race">
+  <text x="56" y="20" font-size="12.5" font-family="var(--sans)" fill="#334155" font-weight="600">race found — search time (ms)</text>
+  <g stroke="#e2e8f0" stroke-width="1">
+    <path d="M 56 62.3 H 410"/><path d="M 56 118.9 H 410"/><path d="M 56 175.4 H 410"/>
+  </g>
+  <path d="M 56 232 H 410" stroke="#64748b" stroke-width="1.2" fill="none"/>
+  <g font-size="10.5" font-family="var(--sans)" fill="#64748b" text-anchor="end">
+    <text x="50" y="66">3 000</text><text x="50" y="122">2 000</text>
+    <text x="50" y="179">1 000</text><text x="50" y="236">0</text>
+  </g>
+  <path d="M 72 232 L 153 232 L 234 232 L 315 227.5 L 396 38.5"
+        fill="none" stroke="#dc2626" stroke-width="2.4"/>
+  <g fill="#dc2626">
+    <circle cx="72" cy="232" r="3.2"/><circle cx="153" cy="232" r="3.2"/>
+    <circle cx="234" cy="232" r="3.2"/><circle cx="315" cy="227.5" r="3.2"/>
+    <circle cx="396" cy="38.5" r="3.2"/>
+  </g>
+  <g font-size="10.5" font-family="var(--sans)" fill="#64748b" text-anchor="middle">
+    <text x="72" y="250">k = 2</text><text x="153" y="250">8</text><text x="234" y="250">32</text>
+    <text x="315" y="250">128</text><text x="396" y="250">512</text>
+  </g>
+  <g font-size="11.5" font-family="var(--sans)" font-weight="600" fill="#dc2626">
+    <text x="388" y="33" text-anchor="end">3 420 ms at step 1 024</text>
+  </g>
+  <g font-size="10.5" font-family="var(--sans)" fill="#64748b">
+    <text x="72" y="214">found in every case — the depth is the cost</text>
+  </g>
+</svg>
+</div>
+```
+:::::
+
+:::class "more"
+Scroll Down ↓ for more details
+:::
+
+## Matrix multiplication is checked, and its speedup is certified
 
 ```html
 <table class="dgmt ruled-table">
-<thead><tr><th><code>n</code></th><th>cells</th><th>threads</th><th>rounds par</th><th>rounds seq</th><th>speedup</th><th>check</th></tr></thead>
+<thead><tr><th><code>n</code></th><th>locations</th><th>threads</th><th>rounds par</th><th>rounds seq</th><th>speedup</th><th>check</th></tr></thead>
 <tbody>
 <tr><td>2</td><td>12</td><td>2</td><td>10</td><td>20</td><td><b>2×</b></td><td>0 ms</td></tr>
 <tr><td>4</td><td>48</td><td>4</td><td>36</td><td>144</td><td><b>4×</b></td><td>0 ms</td></tr>
@@ -1254,10 +1608,10 @@ state := "section"
 * The speedup is exactly `n`, the thread count, and it is certified rather than measured —
   these are the two `time` values the cost theorem orders, not a wall clock.
 * The check grows with the iteration space it writes out, not with the speedup: `n = 20` is 1 200
-  cells and 1.6 s.
+  locations and 1.6 s.
 :::
 
-# A program with no structure
+## An unstructured program yields little parallelism
 
 :::class "steps"
 * `equiv.prl` — 36 lines, 224 sequential rounds, a serial chain of dependences rather than a
@@ -1276,10 +1630,30 @@ state := "section"
 </div>
 ```
 
-# A counterexample at the bottom
+```html
+<table class="dgmt ruled-table">
+<thead><tr><th><code>d</code></th><th>instructions</th><th>as written</th><th>autopar, markers off</th><th>regions only</th></tr></thead>
+<tbody>
+<tr><td>32</td><td>63 234</td><td>3 ms</td><td>19 ms — <b>0.15×</b></td><td>5 ms — 0.60×</td></tr>
+<tr><td>128</td><td>173 826</td><td>9 ms</td><td>22 ms — 0.40×</td><td>8 ms — 1.12×</td></tr>
+<tr><td>512</td><td>616 194</td><td>36 ms</td><td>36 ms — <b>1.00×</b></td><td>21 ms — 1.71×</td></tr>
+<tr><td>2048</td><td>2 385 666</td><td>142 ms</td><td>91 ms — 1.56×</td><td>73 ms — <b>1.94×</b></td></tr>
+</tbody>
+</table>
+```
+
+:::class "notation"
+`chaos.prl` — a thousand lines, nothing in it parallel. Forking every statement puts 2 072 children
+in and does not break even until `d = 512`; forking only inside the marked regions puts 280 in and
+is ahead from `d = 128`. `n = 8`, `m = 32`, sixteen cores, median of five runs; planning is a
+compile-time cost and is in neither column.
+:::
+
+
+## A race at the very end of a run is still found
 
 :::class "steps"
-* Two arms each do `k` independent writes, then both write one shared cell: the only race is the
+* Two arms each do `k` independent writes, then both write one shared location: the only race is the
   very last statement either arm runs, at step `2k`.
 * The search reaches it in every case — it replays the schedule against the semantics rather
   than guessing, so the depth is the cost.
@@ -1300,27 +1674,29 @@ state := "section"
 
 :::class "notation"
 On `race.prl` the two readings are separated as well as refused: parallel leaves `x[0] ↦ 7`,
-sequential leaves `x[0] ↦ 9`, and the refusal names the cells and the threads —
+sequential leaves `x[0] ↦ 9`, and the refusal names the locations and the threads —
 `T0, T1 write to: {x[0]}`.
 :::
 
-# Limitations
+# Limitations and Future Work
 
 %%%
 state := "section"
 %%%
 
+```html
+<ul class="steps struck"><li>Can't model GTA VI.</li></ul>
+```
+
 :::class "steps"
 * *Non-terminating programs are unrepresentable.*
   * `ParM` is an inductive type, so every program it can express terminates.
-* *Locks and atomics are out of scope.*
-  * The semantics sends a race to `wrong` and leaves it there, which is what makes the atomic grain irrelevant; a lock would make it relevant again.
 * *A computed address widens the footprint.*
   * `A[B[i]]` has a subscript the text does not determine, so the syntactic footprint might claim all of `A`.
-* *A solver's `unsat` is not a proof.*
-  * z3 and cvc5 are not the Lean kernel, and neither is a build dependency.
-  * It is reported as *discharged by* the named solver. A `sat` is recomputed in Lean before it is
-    believed.
+* *TODO:* Expand the "program" representation for practical usage.
+  * Introduce locks, atomics annd other synchronization primitives.
+  * Expand memory model to generalized conditions so that any backend memory model(like stack-heap, any memory hierarchy, counting sheeps, etc.) can be supported.
+  * Expand the thread model to support a generalized conditions, so that any model satisfying them like grids and blocks, similar to CUDA and TPU frameworks, will work.
 :::
 
 # Thank you

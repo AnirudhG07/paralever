@@ -10,13 +10,16 @@ All the difficulty is in that one lemma. Rationale: `docs/decomposition.md`.
 
 namespace Paralever
 
-/-- `p` and `q` reach exactly the same outcomes from `σ` — the same reachable
-`(result, final-state)` pairs, regardless of which one actually runs. This is what "parallel and
-sequential agree" *means* in this project: every headline theorem below is stated in this
-vocabulary rather than spelling out `Reaches`/`Conf.run`/`ParM.pure` directly. -/
+/-- The two arguments are whole programs, not the branches of a fork: they reach exactly the same
+outcomes from `σ`, the same reachable `(result, final-state)` pairs, regardless of which one
+actually runs. `par_seq_eq` instantiates them to `parPair p q` and `seqPair p q`, whose branches are
+`p` and `q`. This is what "parallel and sequential agree" *means* in this project: every headline
+theorem below is stated in this vocabulary rather than spelling out `Reaches`/`Conf.run`/`ParM.pure`
+directly. -/
 -- ANCHOR: site-parseqeq
-def ParSeqEq {α : Type} (p q : ParM α) (σ : State) : Prop :=
-  ∀ r σ', Reaches (.run p σ) (.run (.pure r) σ') ↔ Reaches (.run q σ) (.run (.pure r) σ')
+def ParSeqEq {α : Type} (parProgram seqProgram : ParM α) (σ : State) : Prop :=
+  ∀ r σ', Reaches (.run parProgram σ) (.run (.pure r) σ')
+        ↔ Reaches (.run seqProgram σ) (.run (.pure r) σ')
 -- ANCHOR_END: site-parseqeq
 
 /-! ### `ParSeqEq` is an equivalence relation

@@ -22,7 +22,7 @@ open Lean Elab Widget in
 meta def timeDay : RoleExpanderOf Unit
   | (), _ => do
     let out ← IO.Process.run { cmd := "date", args := #["+%d %B %Y"] }
-    let html := Verso.Output.Html.text false out.trimAscii.toString
+    let html := Lean.Html.ofString false out.trimAscii.toString
     ``(Verso.Doc.Inline.other (VersoSlides.InlineExt.ofHtml $(quote html)) #[])
 
 #doc (Slides) "Paralever" =>
@@ -204,13 +204,13 @@ a serialization of exactly the reads a matmul wants to run at once.
 # The state
 
 :::class "two-col"
-```leanLibCode Paralever.Core.Semantics (package := paralever) (startLine := 17) (endLine := 17) -stretch
-abbrev State := Loc → Val
+```leanLibCode Paralever.Memory.Basic (package := paralever) (startLine := 22) (endLine := 22) -stretch
+abbrev State := Addr → Val
 ```
 
-```leanLibCode Paralever.Core.Semantics (package := paralever) (startLine := 22) (endLine := 23) -stretch
-def update (σ : State) (l : Loc) (v : Val) : State :=
-  fun k => if k = l then v else σ k
+```leanLibCode Paralever.Memory.Basic (package := paralever) (startLine := 27) (endLine := 28) -stretch
+def update (σ : State) (a : Addr) (v : Val) : State :=
+  fun b => if b = a then v else σ b
 ```
 :::
 
@@ -465,7 +465,7 @@ def WellFormed {τ : Type} : ParM τ → State → Prop
 
 # The machine
 
-```leanLibCode Paralever.Core.Semantics (package := paralever) (startLine := 138) (endLine := 149) -stretch
+```leanLibCode Paralever.Core.Semantics (package := paralever) (startLine := 99) (endLine := 110) -stretch
 def step {α : Type} : ParM α → State → List (Conf α)
   | .pure _,      _ => []
   | .read l k,    σ => [.run (k (σ l)) σ]
@@ -481,7 +481,7 @@ def step {α : Type} : ParM α → State → List (Conf α)
 ```
 
 :::class "two-col"
-```leanLibCode Paralever.Core.Semantics (package := paralever) (startLine := 174) (endLine := 176) -stretch
+```leanLibCode Paralever.Core.Semantics (package := paralever) (startLine := 135) (endLine := 137) -stretch
 inductive Reaches {α : Type} : Conf α → Conf α → Prop where
   | refl {c} : Reaches c c
   | tail {c c' c''} : Reaches c c' → c'' ∈ stepC c' → Reaches c c''
@@ -839,9 +839,10 @@ shrinking either side.
 
 # The equivalence theorem
 
-```leanLibCode Paralever.Theory.Sequentialize (package := paralever) (startLine := 18) (endLine := 19) -stretch
-def ParSeqEq {α : Type} (p q : ParM α) (σ : State) : Prop :=
-  ∀ r σ', Reaches (.run p σ) (.run (.pure r) σ') ↔ Reaches (.run q σ) (.run (.pure r) σ')
+```leanLibCode Paralever.Theory.Sequentialize (package := paralever) (startLine := 20) (endLine := 22) -stretch
+def ParSeqEq {α : Type} (parProgram seqProgram : ParM α) (σ : State) : Prop :=
+  ∀ r σ', Reaches (.run parProgram σ) (.run (.pure r) σ')
+        ↔ Reaches (.run seqProgram σ) (.run (.pure r) σ')
 ```
 
 ```html
@@ -856,7 +857,7 @@ def ParSeqEq {α : Type} (p q : ParM α) (σ : State) : Prop :=
 </div>
 ```
 
-```leanLibCode Paralever.Theory.Sequentialize (package := paralever) (startLine := 172) (endLine := 177) -stretch
+```leanLibCode Paralever.Theory.Sequentialize (package := paralever) (startLine := 175) (endLine := 180) -stretch
 theorem parAll_par_seq_eq {τ : Type} (ps : List (ParM τ)) (σ : State)
     (h : WellFormed (ParM.parAll ps) σ) : ParSeqEq (ParM.parAll ps) (ParM.seqAll ps) σ := by
   intro r σ'

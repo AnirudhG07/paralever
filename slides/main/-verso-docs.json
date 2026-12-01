@@ -1,237 +1,246 @@
-{"99": "<code>WellFormed (ParM.parAll ps) σ</code>",
- "98": "<code>List (ParM τ)</code>",
- "97":
- "<code>Paralever.parAll_par_seq_eq {τ : Type} (ps : List (ParM τ)) (σ : State) (h : WellFormed (ParM.parAll ps) σ) :\n  ParSeqEq (ParM.parAll ps) (ParM.seqAll ps) σ</code><span class=\"sep\"></span><div class=\"docstring\"><p><strong>The metatheorem for a list of branches</strong>: running <code>ps</code> all in parallel reaches exactly the\noutcomes running them one after another does, under every schedule, given well-formedness. Now a\ngenuine N-ary statement about one <code>par</code> node, not a corollary of nesting. This is what\n<code>#parallel_for</code> and every chunked example ultimately appeals to.</p></div>",
- "96": "<code>α</code>",
+{"99":
+ "<code>Paralever.ParSeqEq {α : Type} (parProgram seqProgram : ParM α) (σ : State) : Prop</code><span class=\"sep\"></span><div class=\"docstring\"><p>The two arguments are whole programs, not the branches of a fork: they reach exactly the same\noutcomes from <code>σ</code>, the same reachable <code>(result, final-state)</code> pairs, regardless of which one\nactually runs. <code>par_seq_eq</code> instantiates them to <code>parPair p q</code> and <code>seqPair p q</code>, whose branches are\n<code>p</code> and <code>q</code>. This is what \"parallel and sequential agree\" <em>means</em> in this project: every headline\ntheorem below is stated in this vocabulary rather than spelling out <code>Reaches</code>/<code>Conf.run</code>/<code>ParM.pure</code>\ndirectly.</p></div>",
+ "98": "<code>Reaches (Conf.run P σ) C</code>",
+ "97": "<code>Conf τ</code>",
+ "96": "<code>WellFormed P σ</code>",
  "95":
- "<code>Paralever.ParSeqEq {α : Type} (p q : ParM α) (σ : State) : Prop</code><span class=\"sep\"></span><div class=\"docstring\"><p><code>p</code> and <code>q</code> reach exactly the same outcomes from <code>σ</code> — the same reachable\n<code>(result, final-state)</code> pairs, regardless of which one actually runs. This is what \"parallel and\nsequential agree\" <em>means</em> in this project: every headline theorem below is stated in this\nvocabulary rather than spelling out <code>Reaches</code>/<code>Conf.run</code>/<code>ParM.pure</code> directly.</p></div>",
- "94": "<code>Reaches (Conf.run P σ) C</code>",
- "93": "<code>Conf τ</code>",
- "92": "<code>WellFormed P σ</code>",
- "91":
  "<code>Paralever.runSeq_invariant_chain {τ : Type} (P : ParM τ) (σ : State) (hwf : WellFormed P σ) (C : Conf τ)\n  (h : Reaches (Conf.run P σ) C) (P' : ParM τ) (σ' : State) :\n  C = Conf.run P' σ' → WellFormed P' σ' ∧ runSeq P' σ' = runSeq P σ</code><span class=\"sep\"></span><div class=\"docstring\"><p><strong>Every configuration a real execution reaches is still well-formed and still computes the same\ncanonical outcome.</strong> <code>step_combined</code> and <code>WellFormed_preserved</code> iterated along a whole <code>Reaches</code>\nchain — the uniqueness direction of <code>wellFormed_canonical</code>, before specializing the endpoint to\n<code>.pure</code>.</p></div>",
- "90":
+ "94":
  "<code>Paralever.WellFormed_preserved_all :\n  (∀ {τ : Type} (P : ParM τ) (σ : State),\n      WellFormed P σ → ∀ (P3 : ParM τ) (σ3 : State), Conf.run P3 σ3 ∈ stepC (Conf.run P σ) → WellFormed P3 σ3) ∧\n    ∀ {αs : List Type} (cs : Childs ParM αs) (σ : State),\n      WellFormedChilds cs σ →\n        IndepAll (childFootprints cs σ) →\n          ∀ (cs3 : Childs ParM αs) (σ3 : State),\n            some (cs3, σ3) ∈ stepChilds cs σ → WellFormedChilds cs3 σ3 ∧ IndepAll (childFootprints cs3 σ3)</code><span class=\"sep\"></span><div class=\"docstring\"><p><strong>Subject reduction</strong>: a well-formed program is still well-formed after one real step, whichever\nbranch moved and however deep its own structure. This is what lets <code>step_combined</code> be invoked again at\nthe next step, and so lets the canonical-value invariant survive an entire <code>Reaches</code> derivation rather\nthan a single step.</p></div>",
+ "93":
+ "<code>Paralever.WellFormed_preserved {τ : Type} (P : ParM τ) (σ : State) :\n  WellFormed P σ → ∀ (P3 : ParM τ) (σ3 : State), Conf.run P3 σ3 ∈ stepC (Conf.run P σ) → WellFormed P3 σ3</code>",
+ "92":
+ "<code>Paralever.step_combined_all :\n  (∀ {τ : Type} (P : ParM τ) (σ : State),\n      WellFormed P σ →\n        ∀ (P3 : ParM τ) (σ3 : State),\n          Conf.run P3 σ3 ∈ stepC (Conf.run P σ) →\n            runSeq P3 σ3 = runSeq P σ ∧ ∀ (F : List Loc), FDisjoint F (accesses P σ) → FDisjoint F (accesses P3 σ3)) ∧\n    ∀ {αs : List Type} (cs : Childs ParM αs) (σ : State),\n      WellFormedChilds cs σ →\n        IndepAll (childFootprints cs σ) →\n          ∀ (cs3 : Childs ParM αs) (σ3 : State),\n            some (cs3, σ3) ∈ stepChilds cs σ →\n              runChilds cs3 σ3 = runChilds cs σ ∧\n                ∀ (F : List Loc), FDisjoint F (accessesChilds cs σ) → FDisjoint F (accessesChilds cs3 σ3)</code><span class=\"sep\"></span><div class=\"docstring\"><p><strong>The single-step canonical invariant.</strong> Under <code>WellFormed</code>, one real step never changes the\ncanonical outcome <code>runSeq</code> computes, and never lets a location outside the original footprint leak\ninto <code>accesses</code> — whichever <code>.par</code> branch moved, however deeply it is itself <code>.par</code>-structured.</p><p>The two conjuncts are one statement rather than two lemmas because the hard case needs both at once:\nthe branch moving <em>second</em>, replayed against its reference state via <code>step_locality</code>, agrees with that\nreplay only outside some set, and pinning the replayed state down <em>exactly</em> takes the footprint\nconjunct of this very conclusion, one level down through <code>ihq</code>. Splitting them would require each half\nbefore the other.</p><p>Chaining this along a whole <code>Reaches</code> derivation additionally needs <code>WellFormed</code> back at every\nintermediate step — that is <code>WellFormed_preserved</code>.</p></div>",
+ "91":
+ "<code>Paralever.FDisjoint (F : List Loc) (f : Footprint) : Prop</code><span class=\"sep\"></span><div class=\"docstring\"><p><code>F</code> shares no location with anything <code>f</code> touches. Stated as reads and writes disjoint from <code>F</code>\n<em>separately</em> rather than as one <code>Disjoint F (reads ++ writes)</code>: <code>Footprint.union</code> interleaves all the\nreads and then all the writes, so the combined form does not project through a nested union without\nfragile <code>Or</code>-shuffling, while this one projects in a line each way (<code>.left</code>/<code>.right</code>).\n-- ref: <code>docs/decomposition.md</code></p></div>",
+ "90": "<code>List Loc</code>",
  "9":
  "<code>Paralever.ParM : Type → Type 1</code><span class=\"sep\"></span><div class=\"docstring\"><p>A program as data: a finite tree of pure results, memory effects, and parallel forks.</p><p>Each effect node carries its own continuation (the <em>freer</em> presentation), so the root of the tree is\nalways the next action and no evaluation contexts are needed. <code>bind</code> is a defined graft rather than a\nconstructor. Being inductive, <code>ParM</code> can only express terminating programs.\nRationale: <code>docs/program-model.md</code>.</p></div>",
  "89":
- "<code>Paralever.WellFormed_preserved {τ : Type} (P : ParM τ) (σ : State) :\n  WellFormed P σ → ∀ (P3 : ParM τ) (σ3 : State), Conf.run P3 σ3 ∈ stepC (Conf.run P σ) → WellFormed P3 σ3</code>",
- "88":
- "<code>Paralever.step_combined_all :\n  (∀ {τ : Type} (P : ParM τ) (σ : State),\n      WellFormed P σ →\n        ∀ (P3 : ParM τ) (σ3 : State),\n          Conf.run P3 σ3 ∈ stepC (Conf.run P σ) →\n            runSeq P3 σ3 = runSeq P σ ∧ ∀ (F : List Loc), FDisjoint F (accesses P σ) → FDisjoint F (accesses P3 σ3)) ∧\n    ∀ {αs : List Type} (cs : Childs ParM αs) (σ : State),\n      WellFormedChilds cs σ →\n        IndepAll (childFootprints cs σ) →\n          ∀ (cs3 : Childs ParM αs) (σ3 : State),\n            some (cs3, σ3) ∈ stepChilds cs σ →\n              runChilds cs3 σ3 = runChilds cs σ ∧\n                ∀ (F : List Loc), FDisjoint F (accessesChilds cs σ) → FDisjoint F (accessesChilds cs3 σ3)</code><span class=\"sep\"></span><div class=\"docstring\"><p><strong>The single-step canonical invariant.</strong> Under <code>WellFormed</code>, one real step never changes the\ncanonical outcome <code>runSeq</code> computes, and never lets a location outside the original footprint leak\ninto <code>accesses</code> — whichever <code>.par</code> branch moved, however deeply it is itself <code>.par</code>-structured.</p><p>The two conjuncts are one statement rather than two lemmas because the hard case needs both at once:\nthe branch moving <em>second</em>, replayed against its reference state via <code>step_locality</code>, agrees with that\nreplay only outside some set, and pinning the replayed state down <em>exactly</em> takes the footprint\nconjunct of this very conclusion, one level down through <code>ihq</code>. Splitting them would require each half\nbefore the other.</p><p>Chaining this along a whole <code>Reaches</code> derivation additionally needs <code>WellFormed</code> back at every\nintermediate step — that is <code>WellFormed_preserved</code>.</p></div>",
- "87":
- "<code>Paralever.FDisjoint (F : List Loc) (f : Footprint) : Prop</code><span class=\"sep\"></span><div class=\"docstring\"><p><code>F</code> shares no location with anything <code>f</code> touches. Stated as reads and writes disjoint from <code>F</code>\n<em>separately</em> rather than as one <code>Disjoint F (reads ++ writes)</code>: <code>Footprint.union</code> interleaves all the\nreads and then all the writes, so the combined form does not project through a nested union without\nfragile <code>Or</code>-shuffling, while this one projects in a line each way (<code>.left</code>/<code>.right</code>).\n-- ref: <code>docs/decomposition.md</code></p></div>",
- "86": "<code>List Loc</code>",
- "85":
  "<code>Paralever.step_combined {τ : Type} (P : ParM τ) (σ : State) :\n  WellFormed P σ →\n    ∀ (P3 : ParM τ) (σ3 : State),\n      Conf.run P3 σ3 ∈ stepC (Conf.run P σ) →\n        runSeq P3 σ3 = runSeq P σ ∧ ∀ (F : List Loc), FDisjoint F (accesses P σ) → FDisjoint F (accesses P3 σ3)</code>",
- "84":
+ "88":
  "<code>And (a b : Prop) : Prop</code><span class=\"sep\"></span><div class=\"docstring\"><p><code>And a b</code>, or <code>a ∧ b</code>, is the conjunction of propositions. It can be\nconstructed and destructed like a pair: if <code>ha : a</code> and <code>hb : b</code> then\n<code>⟨ha, hb⟩ : a ∧ b</code>, and if <code>h : a ∧ b</code> then <code>h.left : a</code> and <code>h.right : b</code>.</p><p>Conventions for notations in identifiers:</p><ul><li>The recommended spelling of <code>∧</code> in identifiers is <code>and</code>.</li></ul></div>",
- "83":
+ "87":
  "<code>Eq.{u_1} {α : Sort u_1} : α → α → Prop</code><span class=\"sep\"></span><div class=\"docstring\"><p>The equality relation. It has one introduction rule, <code>Eq.refl</code>.\nWe use <code>a = b</code> as notation for <code>Eq a b</code>.\nA fundamental property of equality is that it is an equivalence relation.</p><pre><code>variable (α : Type) (a b c d : α)\nvariable (hab : a = b) (hcb : c = b) (hcd : c = d)\n\nexample : a = d :=\n  Eq.trans (Eq.trans hab (Eq.symm hcb)) hcd\n</code></pre><p>Equality is much more than an equivalence relation, however. It has the important property that every assertion\nrespects the equivalence, in the sense that we can substitute equal expressions without changing the truth value.\nThat is, given <code>h1 : a = b</code> and <code>h2 : p a</code>, we can construct a proof for <code>p b</code> using substitution: <code>Eq.subst h1 h2</code>.\nExample:</p><pre><code>example (α : Type) (a b : α) (p : α → Prop)\n        (h1 : a = b) (h2 : p a) : p b :=\n  Eq.subst h1 h2\n\nexample (α : Type) (a b : α) (p : α → Prop)\n    (h1 : a = b) (h2 : p a) : p b :=\n  h1 ▸ h2\n</code></pre><p>The triangle in the second presentation is a macro built on top of <code>Eq.subst</code> and <code>Eq.symm</code>, and you can enter it by typing <code>\\t</code>.\nFor more information: <a href=\"https://lean-lang.org/theorem_proving_in_lean4/quantifiers_and_equality.html#equality\">Equality</a></p><p>Conventions for notations in identifiers:</p><ul><li>The recommended spelling of <code>=</code> in identifiers is <code>eq</code>.</li></ul></div>",
- "82":
+ "86":
  "<div class=\"docstring\"><p><code>by tac</code> constructs a term of the expected type by running the tactic(s) <code>tac</code>.</p></div>",
- "81": "<code>Indep (accesses p σ) (accesses q (runSeq p σ).snd)</code>",
- "80": "<code>ParM β</code>",
+ "85": "<code>Indep (accesses p σ) (accesses q (runSeq p σ).snd)</code>",
+ "84": "<code>ParM β</code>",
+ "83": "<code>ParM α</code>",
+ "82":
+ "<code>Paralever.accesses_runSeq_isolated {α β : Type} (p : ParM α) (q : ParM β) (σ : State)\n  (h : Indep (accesses p σ) (accesses q (runSeq p σ).snd)) :\n  accesses q (runSeq p σ).snd = accesses q σ ∧ (runSeq q (runSeq p σ).snd).fst = (runSeq q σ).fst</code><span class=\"sep\"></span><div class=\"docstring\"><p><strong>Under <code>Indep</code>, <code>accesses</code>'s asymmetry disappears.</strong> <code>q</code>'s footprint and result measured from\n<code>σ₁ := (runSeq p σ).2</code> — the post-<code>p</code> state <code>accesses</code> conventionally uses for the right branch —\ncoincide with those measured from the original <code>σ</code>. So an independent <code>q</code> really is computed in\nisolation, which is Brookes' <code>σ₁ ∗ σ₂</code> splitting.</p><p>A corollary of <code>accesses_runSeq_locality</code> at <code>F := p</code>'s writes: <code>Indep</code>'s two write-disjointness\nclauses are exactly the <code>FDisjoint</code> hypothesis there, and <code>runSeq_frame</code> is exactly the agreement\nhypothesis. -- ref: <code>docs/access.md</code></p></div>",
+ "81":
+ "<code>Paralever.runSeq_frame_all :\n  (∀ {τ : Type} (p : ParM τ) (σ : State) (l : Loc), ¬l ∈ (accesses p σ).writes → (runSeq p σ).snd l = σ l) ∧\n    ∀ {αs : List Type} (cs : Childs ParM αs) (σ : State) (l : Loc),\n      ¬l ∈ (accessesChilds cs σ).writes → (runChilds cs σ).snd l = σ l</code><span class=\"sep\"></span><div class=\"docstring\"><p>Locations <code>p</code> doesn't write are untouched by its canonical run — the frame property for the\nreference execution, and the base fact <code>accesses_runSeq_locality</code> builds on.</p></div>",
+ "80":
+ "<code>Paralever.runSeq_frame {τ : Type} (p : ParM τ) (σ : State) (l : Loc) :\n  ¬l ∈ (accesses p σ).writes → (runSeq p σ).snd l = σ l</code>",
  "8":
  "<div class=\"docstring\"><p>In Lean, every concrete type other than the universes\nand every type constructor other than dependent arrows\nis an instance of a general family of type constructions known as inductive types.\nIt is remarkable that it is possible to construct a substantial edifice of mathematics\nbased on nothing more than the type universes, dependent arrow types, and inductive types;\neverything else follows from those.\nIntuitively, an inductive type is built up from a specified list of constructors.\nFor example, <code>List α</code> is the list of elements of type <code>α</code>, and is defined as follows:</p><pre><code>inductive List (α : Type u) where\n| nil\n| cons (head : α) (tail : List α)\n</code></pre><p>A list of elements of type <code>α</code> is either the empty list, <code>nil</code>,\nor an element <code>head : α</code> followed by a list <code>tail : List α</code>.\nSee <a href=\"https://lean-lang.org/theorem_proving_in_lean4/inductive_types.html\">Inductive types</a>\nfor more information.</p></div>",
- "79": "<code>ParM α</code>",
- "78":
- "<code>Paralever.accesses_runSeq_isolated {α β : Type} (p : ParM α) (q : ParM β) (σ : State)\n  (h : Indep (accesses p σ) (accesses q (runSeq p σ).snd)) :\n  accesses q (runSeq p σ).snd = accesses q σ ∧ (runSeq q (runSeq p σ).snd).fst = (runSeq q σ).fst</code><span class=\"sep\"></span><div class=\"docstring\"><p><strong>Under <code>Indep</code>, <code>accesses</code>'s asymmetry disappears.</strong> <code>q</code>'s footprint and result measured from\n<code>σ₁ := (runSeq p σ).2</code> — the post-<code>p</code> state <code>accesses</code> conventionally uses for the right branch —\ncoincide with those measured from the original <code>σ</code>. So an independent <code>q</code> really is computed in\nisolation, which is Brookes' <code>σ₁ ∗ σ₂</code> splitting.</p><p>A corollary of <code>accesses_runSeq_locality</code> at <code>F := p</code>'s writes: <code>Indep</code>'s two write-disjointness\nclauses are exactly the <code>FDisjoint</code> hypothesis there, and <code>runSeq_frame</code> is exactly the agreement\nhypothesis. -- ref: <code>docs/access.md</code></p></div>",
- "77":
- "<code>Paralever.runSeq_frame_all :\n  (∀ {τ : Type} (p : ParM τ) (σ : State) (l : Loc), ¬l ∈ (accesses p σ).writes → (runSeq p σ).snd l = σ l) ∧\n    ∀ {αs : List Type} (cs : Childs ParM αs) (σ : State) (l : Loc),\n      ¬l ∈ (accessesChilds cs σ).writes → (runChilds cs σ).snd l = σ l</code><span class=\"sep\"></span><div class=\"docstring\"><p>Locations <code>p</code> doesn't write are untouched by its canonical run — the frame property for the\nreference execution, and the base fact <code>accesses_runSeq_locality</code> builds on.</p></div>",
- "76":
- "<code>Paralever.runSeq_frame {τ : Type} (p : ParM τ) (σ : State) (l : Loc) :\n  ¬l ∈ (accesses p σ).writes → (runSeq p σ).snd l = σ l</code>",
- "75":
+ "79":
  "<code>And.left {a b : Prop} (self : a ∧ b) : a</code><span class=\"sep\"></span><div class=\"docstring\"><p>Extract the left conjunct from a conjunction. <code>h : a ∧ b</code> then\n<code>h.left</code>, also notated as <code>h.1</code>, is a proof of <code>a</code>.</p></div>",
- "74":
+ "78":
  "<code>Paralever.wellFormed_canonical_all :\n  (∀ {τ : Type} (p : ParM τ) (σ : State) (r : τ) (σ' : State),\n      WellFormed p σ → (Reaches (Conf.run p σ) (Conf.run (ParM.pure r) σ') ↔ (r, σ') = runSeq p σ)) ∧\n    ∀ {αs : List Type} (cs : Childs ParM αs) (σ : State),\n      WellFormedChilds cs σ →\n        IndepAll (childFootprints cs σ) → ReachesChilds cs σ (pureChilds αs (runChilds cs σ).fst) (runChilds cs σ).snd</code><span class=\"sep\"></span><div class=\"docstring\"><p><strong>A well-formed program has exactly one outcome, and it is the canonical one.</strong> Whatever the\nschedule, the only <code>(result, final-state)</code> pair the real nondeterministic <code>step</code>/<code>Reaches</code> relation\ncan reach from <code>p</code> and <code>σ</code> is <code>runSeq p σ</code> — and that pair is always reachable. Both directions, as an\n<code>↔</code>.</p><p>This is Brookes' Parallel Decomposition Lemma for this operational semantics, and the whole content of\nthe project: <code>par_seq_eq</code> and <code>parAll_par_seq_eq</code> are this theorem applied to both sides of an\nequivalence plus a definitional bridge. <code>pure</code>/<code>read</code>/<code>write</code> are immediate; the <code>par</code> case is the\nproof, assembled from <code>runSeq_invariant_chain</code> (→) and the explicitly constructed \"run <code>p</code> fully, then\n<code>q</code>, then step into <code>k</code>\" schedule (←).</p><p><code>WellFormed</code> cannot be weakened to top-level <code>Indep</code>: independence has to hold at every nested <code>par</code>\nnode, since a program can race with <em>itself</em> inside one branch while the two branches' total\nfootprints stay disjoint.</p><p>The second component is the children-level witness the <code>par</code> case needs: every child can be run to\ncompletion, left to right — the N-ary form of \"run <code>p</code> fully, then <code>q</code>\". Its <code>cons</code> case is the\n2-to-N step, and it is mutual with the theorem itself, because running a child to completion <em>is</em>\nthis theorem one level down. -- ref: Brookes CONCUR'04 §5–7; <code>docs/decomposition.md</code></p></div>",
- "73": "<code>ParM τ</code>",
- "72":
+ "77": "<code>ParM τ</code>",
+ "76":
  "<code>Paralever.wellFormed_canonical {τ : Type} (p : ParM τ) (σ : State) (r : τ) (σ' : State) :\n  WellFormed p σ → (Reaches (Conf.run p σ) (Conf.run (ParM.pure r) σ') ↔ (r, σ') = runSeq p σ)</code>",
- "71":
+ "75":
  "<code>Paralever.stepC {α : Type} : Conf α → List (Conf α)</code><span class=\"sep\"></span><div class=\"docstring\"><p><code>step</code>, lifted to configurations. <code>wrong</code> has no successors, hence it is absorbing.</p></div>",
- "70":
+ "74":
  "<code>Paralever.Reaches.tail {α : Type} {c c' c'' : Conf α} : Reaches c c' → c'' ∈ stepC c' → Reaches c c''</code>",
+ "73": "<code>Conf α</code>",
+ "72":
+ "<code>Paralever.Reaches.refl {α : Type} {c : Conf α} : Reaches c c</code>",
+ "71":
+ "<code>Paralever.Reaches {α : Type} : Conf α → Conf α → Prop</code><span class=\"sep\"></span><div class=\"docstring\"><p>Reflexive-transitive closure of <code>stepC</code>: \"<code>c</code> can execute to <code>c'</code> under some schedule.\" Every statement about <em>all</em> interleavings is a statement about this relation.</p></div>",
+ "70": "<code>Childs ParM αs✝ × State</code>",
  "7":
  "<div class=\"docstring\"><p><code>if c then t else e</code> is notation for <code>ite c t e</code>, \"if-then-else\", which decides to\nreturn <code>t</code> or <code>e</code> depending on whether <code>c</code> is true or false. The explicit argument\n<code>c : Prop</code> does not have any actual computational content, but there is an additional\n<code>[Decidable c]</code> argument synthesized by typeclass inference which actually\ndetermines how to evaluate <code>c</code> to true or false. Write <code>if h : c then t else e</code>\ninstead for a \"dependent if-then-else\" <code>dite</code>, which allows <code>t</code>/<code>e</code> to use the fact\nthat <code>c</code> is true/false.</p><p>Conventions for notations in identifiers:</p><ul><li>The recommended spelling of <code>if c then t else e</code> in identifiers is <code>ite</code> (use <code>left</code> for <code>t</code> and <code>right</code> for <code>e</code>).</li></ul></div>",
- "69": "<code>Conf α</code>",
+ "69": "<code>Option (Childs ParM αs✝ × State)</code>",
  "68":
- "<code>Paralever.Reaches.refl {α : Type} {c : Conf α} : Reaches c c</code>",
- "67":
- "<code>Paralever.Reaches {α : Type} : Conf α → Conf α → Prop</code><span class=\"sep\"></span><div class=\"docstring\"><p>Reflexive-transitive closure of <code>stepC</code>: \"<code>c</code> can execute to <code>c'</code> under some schedule.\" Every statement about <em>all</em> interleavings is a statement about this relation.</p></div>",
- "66": "<code>Childs ParM αs✝ × State</code>",
- "65": "<code>Option (Childs ParM αs✝ × State)</code>",
- "64":
  "<code>List.map.{u_1, u_2} {α : Type u_1} {β : Type u_2} (f : α → β) (l : List α) : List β</code><span class=\"sep\"></span><div class=\"docstring\"><p>Applies a function to each element of the list, returning the resulting list of values.</p><p><code>O(|l|)</code>.</p><p>Examples:</p><ul><li><code>[a, b, c].map f = [f a, f b, f c]</code></li><li><code>[].map Nat.succ = []</code></li><li><code>[\"one\", \"two\", \"three\"].map (·.length) = [3, 3, 5]</code></li><li><code>[\"one\", \"two\", \"three\"].map (·.reverse) = [\"eno\", \"owt\", \"eerht\"]</code></li></ul></div>",
- "63":
+ "67":
  "<code>Paralever.stepChilds {αs : List Type} : Childs ParM αs → State → List (Option (Childs ParM αs × State))</code><span class=\"sep\"></span><div class=\"docstring\"><p>Step any one child, rebuilding the spine around it. Type-preserving: <code>Childs ParM αs</code> in,\n<code>Childs ParM αs</code> out. <code>none</code> is that child aborting, which the whole fork inherits.</p></div>",
- "62":
+ "66":
  "<code>Option.none.{u} {α : Type u} : Option α</code><span class=\"sep\"></span><div class=\"docstring\"><p>No value.</p></div>",
- "61": "<code>Results αs✝</code>",
- "60":
+ "65": "<code>Results αs✝</code>",
+ "64":
  "<code>Option.some.{u} {α : Type u} (val : α) : Option α</code><span class=\"sep\"></span><div class=\"docstring\"><p>Some value of type <code>α</code>.</p></div>",
+ "63":
+ "<code>Paralever.allPure {αs : List Type} : Childs ParM αs → Option (Results αs)</code><span class=\"sep\"></span><div class=\"docstring\"><p>Every child has finished, with its tuple of results. <code>none</code> means at least one is still running,\nso the fork cannot join yet.</p></div>",
+ "62":
+ "<div class=\"docstring\"><p>Pattern matching. <code>match e, ... with | p, ... =&gt; f | ...</code> matches each given\nterm <code>e</code> against each pattern <code>p</code> of a match alternative. When all patterns\nof an alternative match, the <code>match</code> term evaluates to the value of the\ncorresponding right-hand side <code>f</code> with the pattern variables bound to the\nrespective matched values.\nIf used as <code>match h : e, ... with | p, ... =&gt; f | ...</code>, <code>h : e = p</code> is available\nwithin <code>f</code>.</p><p>When not constructing a proof, <code>match</code> does not automatically substitute variables\nmatched on in dependent variables' types. Use <code>match (generalizing := true) ...</code> to\nenforce this.</p><p>Syntax quotations can also be used in a pattern match.\nThis matches a <code>Syntax</code> value against quotations, pattern variables, or <code>_</code>.</p><p>Quoted identifiers only match identical identifiers - custom matching such as by the preresolved\nnames only should be done explicitly.</p><p><code>Syntax.atom</code>s are ignored during matching by default except when part of a built-in literal.\nFor users introducing new atoms, we recommend wrapping them in dedicated syntax kinds if they\nshould participate in matching.\nFor example, in</p><pre><code>syntax \"c\" (\"foo\" &lt;|&gt; \"bar\") ...\n</code></pre><p><code>foo</code> and <code>bar</code> are indistinguishable during matching, but in</p><pre><code>syntax foo := \"foo\"\nsyntax \"c\" (foo &lt;|&gt; \"bar\") ...\n</code></pre><p>they are not.</p></div>",
+ "61": "<code>Paralever.Conf.wrong {α : Type} : Conf α</code>",
+ "60":
+ "<code>Paralever.nextAccsChilds {αs : List Type} : Childs ParM αs → List (List Label)</code><span class=\"sep\"></span><div class=\"docstring\"><p>One label list <em>per child</em>, kept separate so the race check below can range over pairs.</p></div>",
  "6": "<code>Val</code>",
  "59":
- "<code>Paralever.allPure {αs : List Type} : Childs ParM αs → Option (Results αs)</code><span class=\"sep\"></span><div class=\"docstring\"><p>Every child has finished, with its tuple of results. <code>none</code> means at least one is still running,\nso the fork cannot join yet.</p></div>",
- "58":
- "<div class=\"docstring\"><p>Pattern matching. <code>match e, ... with | p, ... =&gt; f | ...</code> matches each given\nterm <code>e</code> against each pattern <code>p</code> of a match alternative. When all patterns\nof an alternative match, the <code>match</code> term evaluates to the value of the\ncorresponding right-hand side <code>f</code> with the pattern variables bound to the\nrespective matched values.\nIf used as <code>match h : e, ... with | p, ... =&gt; f | ...</code>, <code>h : e = p</code> is available\nwithin <code>f</code>.</p><p>When not constructing a proof, <code>match</code> does not automatically substitute variables\nmatched on in dependent variables' types. Use <code>match (generalizing := true) ...</code> to\nenforce this.</p><p>Syntax quotations can also be used in a pattern match.\nThis matches a <code>Syntax</code> value against quotations, pattern variables, or <code>_</code>.</p><p>Quoted identifiers only match identical identifiers - custom matching such as by the preresolved\nnames only should be done explicitly.</p><p><code>Syntax.atom</code>s are ignored during matching by default except when part of a built-in literal.\nFor users introducing new atoms, we recommend wrapping them in dedicated syntax kinds if they\nshould participate in matching.\nFor example, in</p><pre><code>syntax \"c\" (\"foo\" &lt;|&gt; \"bar\") ...\n</code></pre><p><code>foo</code> and <code>bar</code> are indistinguishable during matching, but in</p><pre><code>syntax foo := \"foo\"\nsyntax \"c\" (foo &lt;|&gt; \"bar\") ...\n</code></pre><p>they are not.</p></div>",
- "57": "<code>Paralever.Conf.wrong {α : Type} : Conf α</code>",
- "56":
- "<code>Paralever.nextAccsChilds {αs : List Type} : Childs ParM αs → List (List Label)</code><span class=\"sep\"></span><div class=\"docstring\"><p>One label list <em>per child</em>, kept separate so the race check below can range over pairs.</p></div>",
- "55":
  "<code>Paralever.racingAll : List (List Label) → Bool</code><span class=\"sep\"></span><div class=\"docstring\"><p>Whether any <em>two distinct children</em> conflict. <code>step</code> re-evaluates this at every <code>par</code> node on\nevery step, which is why a run that never reaches <code>wrong</code> is race-free at every instant rather than\nonly at the start. With one N-ary node all pairs are checked at once, rather than spread over\nnesting levels.</p></div>",
- "54": "<code>Results αs✝ → ParM α</code>",
- "53": "<code>Unit → ParM α</code>",
- "52": "<code>Paralever.Conf.run {α : Type} : ParM α → State → Conf α</code>",
- "51": "<code>Val → ParM α</code>",
- "50":
+ "58": "<code>Results αs✝ → ParM α</code>",
+ "57": "<code>Unit → ParM α</code>",
+ "56": "<code>Paralever.Conf.run {α : Type} : ParM α → State → Conf α</code>",
+ "55": "<code>Val → ParM α</code>",
+ "54":
  "<code>Paralever.Conf (α : Type) : Type 1</code><span class=\"sep\"></span><div class=\"docstring\"><p>An execution state: either a program paired with a heap, or <code>wrong</code>. <code>wrong</code> is where a detected\nrace lands, and it is terminal and absorbing — per Reynolds' grainless semantics, racy programs are\n<em>excluded</em> rather than assigned a behaviour, which is what makes the atomic grain irrelevant.</p></div>",
- "5": "<code>Loc</code>",
- "49":
+ "53":
  "<code>Paralever.step {α : Type} : ParM α → State → List (Conf α)</code><span class=\"sep\"></span><div class=\"docstring\"><p>One small step: every configuration the program could move to from this heap. The list is the\nnondeterminism — a <code>par</code> node offers <em>every</em> ready child, so all interleavings are covered. Empty\nmeans terminal; a singleton <code>[wrong]</code> means this step detected a race.</p></div>",
- "48":
+ "52":
  "<code>Paralever.WellFormedChilds {αs : List Type} : Childs ParM αs → State → Prop</code><span class=\"sep\"></span><div class=\"docstring\"><p>Every child is itself well-formed, from the heap the one before it left.</p></div>",
- "47":
+ "51":
  "<code>Paralever.IndepAll : List Footprint → Prop</code><span class=\"sep\"></span><div class=\"docstring\"><p><strong>Bernstein between every pair of children.</strong> The N-ary independence obligation, stated flatly\nrather than spread over nesting levels.</p></div>",
- "46":
+ "50":
  "<code>True : Prop</code><span class=\"sep\"></span><div class=\"docstring\"><p><code>True</code> is a proposition and has only an introduction rule, <code>True.intro : True</code>.\nIn other words, <code>True</code> is simply true, and has a canonical proof, <code>True.intro</code>\nFor more information: <a href=\"https://lean-lang.org/theorem_proving_in_lean4/propositions_and_proofs.html#propositional-logic\">Propositional Logic</a></p></div>",
- "45":
+ "5": "<code>Addr</code>",
+ "49":
  "<code>Paralever.WellFormed {τ : Type} : ParM τ → State → Prop</code><span class=\"sep\"></span><div class=\"docstring\"><p>Bernstein independence checked at <em>every</em> <code>par</code> node, each against the heap that node sees along\nthe canonical run. The outermost check alone would be unsound — <code>docs/decomposition.md</code> has the\ncounterexample.</p></div>",
- "44": "<code>Paralever.Footprint.reads (self : Footprint) : List Loc</code>",
- "43": "<code>Paralever.Footprint.writes (self : Footprint) : List Loc</code>",
- "42":
+ "48": "<code>Paralever.Footprint.reads (self : Footprint) : List Loc</code>",
+ "47": "<code>Paralever.Footprint.writes (self : Footprint) : List Loc</code>",
+ "46":
  "<code>Paralever.Disjoint (a b : List Loc) : Prop</code><span class=\"sep\"></span><div class=\"docstring\"><p>No location lies in both lists.</p></div>",
- "41":
+ "45":
  "<div class=\"docstring\"><p>The universe of propositions. <code>Prop ≡ Sort 0</code>.</p><p>Every proposition is propositionally equal to either <code>True</code> or <code>False</code>.</p></div>",
- "40": "<code>Footprint</code>",
+ "44": "<code>Footprint</code>",
+ "43":
+ "<code>Paralever.Indep (f₁ f₂ : Footprint) : Prop</code><span class=\"sep\"></span><div class=\"docstring\"><p><strong>Bernstein's conditions</strong>: two computations may run concurrently when neither writes what the\nother touches. Three clauses, not four — there is deliberately no <code>Disjoint f₁.reads f₂.reads</code>,\nbecause concurrent <em>reads</em> of the same cell are harmless. That omission is load-bearing: matrix\nmultiply writes disjoint output cells but reads overlapping rows and columns, so the stronger\n<code>∗</code>-style disjointness would reject it. -- ref: Bernstein 1966; <code>docs/access.md</code></p></div>",
+ "42":
+ "<code>Paralever.accesses {τ : Type} : ParM τ → State → Footprint</code><span class=\"sep\"></span><div class=\"docstring\"><p>Every location <code>p</code> reads or writes along the canonical run from <code>σ</code>.</p><p>A fold over the same tree <code>runSeq</code> walks, which is why it must carry a state: continuations are\nfunctions, so you cannot see what comes after a <code>read</code> without supplying the value it returns. Each\nchild is measured from the heap the one before it left; <code>accesses_runSeq_isolated</code> shows that\nstaggering vanishes under independence.</p></div>",
+ "41": "<code>ParM α✝</code>",
+ "40":
+ "<code>Paralever.Childs.cons {Node : Type → Type 1} {α : Type} {αs : List Type} :\n  Node α → Childs Node αs → Childs Node (α :: αs)</code>",
  "4": "<code>State</code>",
  "39":
- "<code>Paralever.Indep (f₁ f₂ : Footprint) : Prop</code><span class=\"sep\"></span><div class=\"docstring\"><p><strong>Bernstein's conditions</strong>: two computations may run concurrently when neither writes what the\nother touches. Three clauses, not four — there is deliberately no <code>Disjoint f₁.reads f₂.reads</code>,\nbecause concurrent <em>reads</em> of the same cell are harmless. That omission is load-bearing: matrix\nmultiply writes disjoint output cells but reads overlapping rows and columns, so the stronger\n<code>∗</code>-style disjointness would reject it. -- ref: Bernstein 1966; <code>docs/access.md</code></p></div>",
- "38":
- "<code>Paralever.accesses {τ : Type} : ParM τ → State → Footprint</code><span class=\"sep\"></span><div class=\"docstring\"><p>Every location <code>p</code> reads or writes along the canonical run from <code>σ</code>.</p><p>A fold over the same tree <code>runSeq</code> walks, which is why it must carry a state: continuations are\nfunctions, so you cannot see what comes after a <code>read</code> without supplying the value it returns. Each\nchild is measured from the heap the one before it left; <code>accesses_runSeq_isolated</code> shows that\nstaggering vanishes under independence.</p></div>",
- "37": "<code>ParM α✝</code>",
- "36":
- "<code>Paralever.Childs.cons {Node : Type → Type 1} {α : Type} {αs : List Type} :\n  Node α → Childs Node αs → Childs Node (α :: αs)</code>",
- "35":
  "<code>Paralever.Childs.nil {Node : Type → Type 1} : Childs Node []</code>",
- "34":
+ "38":
  "<code>Paralever.Footprint : Type</code><span class=\"sep\"></span><div class=\"docstring\"><p>The set of locations a computation reads and the set it writes.</p><p>Lists rather than finite sets: every use is a membership or a disjointness check, so duplicates are\nharmless, and concrete footprints stay <code>decide</code>-able.</p></div>",
- "33":
+ "37":
  "<code>Paralever.childFootprints {αs : List Type} : Childs ParM αs → State → List Footprint</code><span class=\"sep\"></span><div class=\"docstring\"><p>Each child's footprint <strong>on its own</strong>, measured from the heap the one before it left. What the\nall-pairs independence check ranges over.</p></div>",
- "32":
+ "36":
  "<code>Prod.snd.{u, v} {α : Type u} {β : Type v} (self : α × β) : β</code><span class=\"sep\"></span><div class=\"docstring\"><p>The second element of a pair.</p></div>",
- "31":
+ "35":
  "<code>Prod.fst.{u, v} {α : Type u} {β : Type v} (self : α × β) : α</code><span class=\"sep\"></span><div class=\"docstring\"><p>The first element of a pair.</p></div>",
- "30":
+ "34":
  "<code>Paralever.runChilds {αs : List Type} : Childs ParM αs → State → Results αs × State</code><span class=\"sep\"></span><div class=\"docstring\"><p>The children, left to right, threading the heap. The reference order a fork is measured against.</p></div>",
- "3":
- "<code>Paralever.State.update (σ : State) (l : Loc) (v : Val) : State</code><span class=\"sep\"></span><div class=\"docstring\"><p><code>σ</code> with location <code>l</code> set to <code>v</code>.</p></div>",
- "29": "<code>Results αs✝ × State</code>",
- "28":
+ "33": "<code>Results αs✝ × State</code>",
+ "32":
  "<div class=\"docstring\"><p><code>let</code> is used to declare a local definition. Example:</p><pre><code>let x := 1\nlet y := x + 1\nx + y\n</code></pre><p>Since functions are first class citizens in Lean, you can use <code>let</code> to declare\nlocal functions too.</p><pre><code>let double := fun x =&gt; 2*x\ndouble (double 3)\n</code></pre><p>For recursive definitions, you should use <code>let rec</code>.\nYou can also perform pattern matching using <code>let</code>. For example,\nassume <code>p</code> has type <code>Nat × Nat</code>, then you can write</p><pre><code>let (x, y) := p\nx + y\n</code></pre><p>The <em>anaphoric let</em> <code>let := v</code> defines a variable called <code>this</code>.</p></div>",
- "27": "<code>Results αs✝ → ParM τ</code>",
- "26": "<code>Childs ParM αs✝</code>",
- "25": "<code>Unit → ParM τ</code>",
- "24": "<code>Val → ParM τ</code>",
- "23": "<code>τ</code>",
- "22":
+ "31": "<code>Results αs✝ → ParM τ</code>",
+ "30": "<code>Childs ParM αs✝</code>",
+ "3":
+ "<code>Paralever.State.update (σ : State) (a : Addr) (v : Val) : State</code><span class=\"sep\"></span><div class=\"docstring\"><p><code>σ</code> with physical address <code>a</code> set to <code>v</code>.</p></div>",
+ "29":
+ "<code>Paralever.State.update (σ : State) (l : Loc) (v : Val) : State</code><span class=\"sep\"></span><div class=\"docstring\"><p><code>σ</code> with location <code>l</code> set to <code>v</code>.</p></div>",
+ "28": "<code>Unit → ParM τ</code>",
+ "27": "<code>Val → ParM τ</code>",
+ "26": "<code>Loc</code>",
+ "25": "<code>τ</code>",
+ "24":
+ "<code>Paralever.State : Type</code><span class=\"sep\"></span><div class=\"docstring\"><p>The heap: a total map from location to value. Total on purpose — there is no allocation and no\npartiality, so every read succeeds and <code>accesses</code> never has to reason about definedness. Ownership\nis expressed by footprints (<code>Core/Access.lean</code>), not by the heap's domain.</p></div>",
+ "23":
  "<code>Paralever.runSeq {τ : Type} : ParM τ → State → τ × State</code><span class=\"sep\"></span><div class=\"docstring\"><p>Run <code>p</code> from <code>σ</code> under the canonical left-to-right schedule, returning its result and the final\nheap. This is the <em>reference</em> execution: <code>accesses</code> and <code>WellFormed</code> are stated against it, and\n<code>wellFormed_canonical</code> proves every real interleaving of a well-formed program agrees with it.</p></div>",
- "21":
+ "22":
  "<code>Paralever.Results : List Type → Type</code><span class=\"sep\"></span><div class=\"docstring\"><p>The results a fork's children produce: one value per child, at that child's own result type.\n<code>[] ↦ Unit</code> is where the trailing <code>Unit</code> in <code>α × β × Unit</code> comes from.</p></div>",
- "20":
+ "21":
  "<code>Paralever.Childs (Node : Type → Type 1) : List Type → Type 1</code><span class=\"sep\"></span><div class=\"docstring\"><p>A heterogeneous list of <code>Node</code>-things, indexed by the types they return.\nN-ary Children on a fork from parent, an inductive type to add a new child to the parent instead of another child branch(like binary tree)</p></div>",
+ "20":
+ "<code>List.{u} (α : Type u) : Type u</code><span class=\"sep\"></span><div class=\"docstring\"><p>Linked lists: ordered lists, in which each element has a reference to the next element.</p><p>Most operations on linked lists take time proportional to the length of the list, because each\nelement must be traversed to find the next element.</p><p><code>List α</code> is isomorphic to <code>Array α</code>, but they are useful for different things:</p><ul><li><code>List α</code> is easier for reasoning, and <code>Array α</code> is modeled as a wrapper around <code>List α</code>.</li><li><code>List α</code> works well as a persistent data structure, when many copies of the tail are shared. When\nthe value is not shared, <code>Array α</code> will have better performance because it can do destructive\nupdates.</li></ul></div>",
  "2":
  "<code>Paralever.Val : Type</code><span class=\"sep\"></span><div class=\"docstring\"><p>The heap's value universe. Deliberately small: <code>Storable α</code> (<code>Lib/TypedRead.lean</code>) encodes\nricher types into it, so adding a constructor here is never the right fix.</p></div>",
- "19":
- "<code>List.{u} (α : Type u) : Type u</code><span class=\"sep\"></span><div class=\"docstring\"><p>Linked lists: ordered lists, in which each element has a reference to the next element.</p><p>Most operations on linked lists take time proportional to the length of the list, because each\nelement must be traversed to find the next element.</p><p><code>List α</code> is isomorphic to <code>Array α</code>, but they are useful for different things:</p><ul><li><code>List α</code> is easier for reasoning, and <code>Array α</code> is modeled as a wrapper around <code>List α</code>.</li><li><code>List α</code> works well as a persistent data structure, when many copies of the tail are shared. When\nthe value is not shared, <code>Array α</code> will have better performance because it can do destructive\nupdates.</li></ul></div>",
- "18": "<code>List Type</code>",
- "17":
+ "19": "<code>List Type</code>",
+ "18":
  "<code>Paralever.ParM.par {β : Type} {αs : List Type} : Childs ParM αs → (Results αs → ParM β) → ParM β</code><span class=\"sep\"></span><div class=\"docstring\"><p>Fork every child at once, then continue with all their results. The only constructor whose\nmeaning Lean does not already fix: <code>run</code> interprets it by interleaving, which is what makes the\nsequentialization theorem non-vacuous.</p></div>",
- "16":
+ "17":
  "<code>Unit : Type</code><span class=\"sep\"></span><div class=\"docstring\"><p>The canonical type with one element. This element is written <code>()</code>.</p><p><code>Unit</code> has a number of uses:</p><ul><li>It can be used to model control flow that returns from a function call without providing other\ninformation.</li><li>Monadic actions that return <code>Unit</code> have side effects without computing values.</li><li>In polymorphic types, it can be used to indicate that no data is to be stored in a particular\nfield.</li></ul></div>",
- "15":
+ "16":
  "<code>Paralever.ParM.write {α : Type} : Loc → Val → (Unit → ParM α) → ParM α</code>",
+ "15":
+ "<code>Paralever.Loc : Type</code><span class=\"sep\"></span><div class=\"docstring\"><p>A heap address. <code>Nat</code> rather than an opaque type so that region arithmetic — \"is <code>i*n+j</code> inside\n<code>[base, base+len)</code>?\" — is <code>omega</code>-friendly.</p></div>",
+ "144":
+ "<code>Paralever.AutoPar.rewrite (p : ParProg) : ParProg</code><span class=\"sep\"></span><div class=\"docstring\"><p><strong>The rewrite.</strong> The analysis is untrusted; <code>rewriteOk</code> is the proved gate, and a program whose\nplan does not pass it is returned unchanged.</p></div>",
+ "143":
+ "<code>Paralever.AutoPar.rewrite_sound (p : ParProg) (ρ : Regs) (σ : State) :\n  (runSeq ((rewrite p).execPar ρ) σ).snd = (runSeq (p.execSeq ρ) σ).snd</code><span class=\"sep\"></span><div class=\"docstring\"><p><strong><code>seq = par</code> for the rewrite, unconditionally.</strong> The rewritten program, read in parallel,\nleaves exactly the heap the original leaves read sequentially — for every program, with no\nhypothesis, because the gate is checked inside <code>rewrite</code>.</p></div>",
+ "142":
+ "<code>Paralever.Lang.ParProg.par_seq_eq {s : ParProg} (h : s.wfB = true) (ρ : Regs) (σ : State) :\n  s.execPar ρ ∥≡ s.execSeq ρ from σ</code><span class=\"sep\"></span><div class=\"docstring\"><p><strong>Write the program, check one <code>Bool</code>, get the theorem.</strong> If every <code>parallel</code> block in <code>s</code> has\npairwise-independent threads and every address is a literal — one decidable check on the syntax —\nthen running it with all threads at once reaches exactly the outcomes running them in order does,\nunder every schedule.</p><p>Data-dependent addressing costs <em>precision</em>, not soundness: <code>A[e]</code>'s syntactic footprint is all of\n<code>A</code>, so two threads indexing the same array are rejected even when their indices never meet. When\nthat matters, the exact per-heap check is <code>wellFormedB</code> (<code>Search/RaceSearch.lean</code>), which is both\nsound and complete.</p></div>",
+ "141":
+ "<code>Paralever.Lang.ParProg.execSeq : ParProg → Regs → ParM Regs</code><span class=\"sep\"></span><div class=\"docstring\"><p>The sequential reading: <code>parallel</code> means \"in order\".</p></div>",
+ "140":
+ "<code>Paralever.Lang.ParProg.execPar : ParProg → Regs → ParM Regs</code><span class=\"sep\"></span><div class=\"docstring\"><p>Lower a statement, threading the register file. A <code>parallel</code> block gives every thread the\n<em>current</em> register file and keeps its own afterwards: register updates inside a thread are private\nto it.</p></div>",
  "14":
  "<code>Paralever.ParM.read {α : Type} : Loc → (Val → ParM α) → ParM α</code>",
  "139":
- "<code>Paralever.AutoPar.rewrite (p : ParProg) : ParProg</code><span class=\"sep\"></span><div class=\"docstring\"><p><strong>The rewrite.</strong> The analysis is untrusted; <code>rewriteOk</code> is the proved gate, and a program whose\nplan does not pass it is returned unchanged.</p></div>",
+ "<code>Paralever.ParSeqEq {α : Type} (p q : ParM α) (σ : State) : Prop</code><span class=\"sep\"></span><div class=\"docstring\"><p><code>p</code> and <code>q</code> reach exactly the same outcomes from <code>σ</code> — the same reachable\n<code>(result, final-state)</code> pairs, regardless of which one actually runs. This is what \"parallel and\nsequential agree\" <em>means</em> in this project: every headline theorem below is stated in this\nvocabulary rather than spelling out <code>Reaches</code>/<code>Conf.run</code>/<code>ParM.pure</code> directly.</p></div>",
  "138":
- "<code>Paralever.AutoPar.rewrite_sound (p : ParProg) (ρ : Regs) (σ : State) :\n  (runSeq ((rewrite p).execPar ρ) σ).snd = (runSeq (p.execSeq ρ) σ).snd</code><span class=\"sep\"></span><div class=\"docstring\"><p><strong><code>seq = par</code> for the rewrite, unconditionally.</strong> The rewritten program, read in parallel,\nleaves exactly the heap the original leaves read sequentially — for every program, with no\nhypothesis, because the gate is checked inside <code>rewrite</code>.</p></div>",
- "137":
- "<code>Paralever.Lang.ParProg.par_seq_eq {s : ParProg} (h : s.wfB = true) (ρ : Regs) (σ : State) :\n  s.execPar ρ ∥≡ s.execSeq ρ from σ</code><span class=\"sep\"></span><div class=\"docstring\"><p><strong>Write the program, check one <code>Bool</code>, get the theorem.</strong> If every <code>parallel</code> block in <code>s</code> has\npairwise-independent threads and every address is a literal — one decidable check on the syntax —\nthen running it with all threads at once reaches exactly the outcomes running them in order does,\nunder every schedule.</p><p>Data-dependent addressing costs <em>precision</em>, not soundness: <code>A[e]</code>'s syntactic footprint is all of\n<code>A</code>, so two threads indexing the same array are rejected even when their indices never meet. When\nthat matters, the exact per-heap check is <code>wellFormedB</code> (<code>Search/RaceSearch.lean</code>), which is both\nsound and complete.</p></div>",
- "136":
- "<code>Paralever.Lang.ParProg.execSeq : ParProg → Regs → ParM Regs</code><span class=\"sep\"></span><div class=\"docstring\"><p>The sequential reading: <code>parallel</code> means \"in order\".</p></div>",
- "135":
- "<code>Paralever.Lang.ParProg.execPar : ParProg → Regs → ParM Regs</code><span class=\"sep\"></span><div class=\"docstring\"><p>Lower a statement, threading the register file. A <code>parallel</code> block gives every thread the\n<em>current</em> register file and keeps its own afterwards: register updates inside a thread are private\nto it.</p></div>",
- "134":
  "<code>Paralever.Regs : Type</code><span class=\"sep\"></span><div class=\"docstring\"><p>The register file. Registers hold <code>Int</code>, are not memory, and never appear in a footprint.</p></div>",
- "133": "<code>Regs</code>",
- "132":
+ "137": "<code>Regs</code>",
+ "136":
  "<code>Paralever.Examples.MatMul.Surface.par_seq_eq_2 (ρ : Regs) (σ : State) :\n  (matmul 2).execPar ρ ∥≡ (matmul 2).execSeq ρ from σ</code><span class=\"sep\"></span><div class=\"docstring\"><p>…and the equivalence follows with nothing further to supply.</p></div>",
- "131":
+ "135":
  "<div class=\"docstring\"><p><code>decide</code> attempts to prove the main goal (with target type <code>p</code>) by synthesizing an instance of <code>Decidable p</code>\nand then reducing that instance to evaluate the truth value of <code>p</code>.\nIf it reduces to <code>isTrue h</code>, then <code>h</code> is a proof of <code>p</code> that closes the goal.</p><p>The target is not allowed to contain local variables or metavariables.\nIf there are local variables, you can first try using the <code>revert</code> tactic with these local variables to move them into the target,\nor you can use the <code>+revert</code> option, described below.</p><p>Options:</p><ul><li><code>decide +revert</code> begins by reverting local variables that the target depends on,\nafter cleaning up the local context of irrelevant variables.\nA variable is <em>relevant</em> if it appears in the target, if it appears in a relevant variable,\nor if it is a proposition that refers to a relevant variable.</li><li><code>decide +kernel</code> uses kernel for reduction instead of the elaborator.\nIt has two key properties: (1) since it uses the kernel, it ignores transparency and can unfold everything,\nand (2) it reduces the <code>Decidable</code> instance only once instead of twice.</li><li><code>decide +native</code> uses the native code compiler (<code>#eval</code>) to evaluate the <code>Decidable</code> instance,\nadmitting the result via an axiom.\nThis can be significantly more efficient than using reduction, but it is at the cost of increasing the size\nof the trusted code base.\nNamely, it depends on the correctness of the Lean compiler and all definitions with an <code>@[implemented_by]</code> attribute.\nLike with <code>+kernel</code>, the <code>Decidable</code> instance is evaluated only once.</li></ul><p>Limitation: In the default mode or <code>+kernel</code> mode, since <code>decide</code> uses reduction to evaluate the term,\n<code>Decidable</code> instances defined by well-founded recursion might not work because evaluating them requires reducing proofs.\nReduction can also get stuck on <code>Decidable</code> instances with <code>Eq.rec</code> terms.\nThese can appear in instances defined using tactics (such as <code>rw</code> and <code>simp</code>).\nTo avoid this, create such instances using definitions such as <code>decidable_of_iff</code> instead.</p><h1>Examples</h1><p>Proving inequalities:</p><pre><code>example : 2 + 2 ≠ 5 := by decide\n</code></pre><p>Trying to prove a false proposition:</p><pre><code>example : 1 ≠ 1 := by decide\n/-\ntactic 'decide' proved that the proposition\n  1 ≠ 1\nis false\n-/\n</code></pre><p>Trying to prove a proposition whose <code>Decidable</code> instance fails to reduce</p><pre><code>opaque unknownProp : Prop\n\nopen scoped Classical in\nexample : unknownProp := by decide\n/-\ntactic 'decide' failed for proposition\n  unknownProp\nsince its 'Decidable' instance reduced to\n  Classical.choice ⋯\nrather than to the 'isTrue' constructor.\n-/\n</code></pre><h1>Properties and relations</h1><p>For equality goals for types with decidable equality, usually <code>rfl</code> can be used in place of <code>decide</code>.</p><pre><code>example : 1 + 1 = 2 := by decide\nexample : 1 + 1 = 2 := by rfl\n</code></pre></div>",
- "130": "<code>Nat</code>",
+ "134": "<code>Nat</code>",
+ "133":
+ "<code>Paralever.Examples.MatMul.Surface.matmul (n : Nat) : ParProg</code><span class=\"sep\"></span><div class=\"docstring\"><p>One thread per output cell: zero the accumulator, fold <code>A[i,k] * B[k,j]</code> over <code>k</code>, store. The\naccumulator is a <strong>register</strong>, so the thread's whole write set is the single cell <code>C[i,j]</code> — which\nis what lets different cells read overlapping rows and columns.</p></div>",
+ "132":
+ "<code>Paralever.Lang.ParProg.print : List PrintItem → ParProg</code><span class=\"sep\"></span><div class=\"docstring\"><p><code>print k</code> — output, and nothing else. It has no footprint and no effect on the heap: both\ninterpreters erase it, so every theorem about a program is a theorem about the program with its\nprints removed. What it does carry is a barrier, exactly as <code>synchronize</code> does, so the parallelizer\ncannot move a statement across the point where its value was observed.\n-- ref: <code>docs/print.md</code> § Erased, and a barrier</p></div>",
+ "131":
+ "<code>Paralever.Lang.ParProg.synchronize : ParProg</code><span class=\"sep\"></span><div class=\"docstring\"><p><code>synchronize</code> — a barrier the parallelizer may not cross. A no-op at run time: <code>par</code> already\njoins its threads, so there is nothing left to wait for. Its content is the constraint it puts on\n<code>autoPar</code>, which plans each phase on its own. -- ref: <code>docs/autopar.md</code> § Synchronization</p></div>",
+ "130":
+ "<code>Paralever.Lang.ParProg.ifElse : AExp → ParProg → ParProg → ParProg</code><span class=\"sep\"></span><div class=\"docstring\"><p><code>if c then t else e</code>. <code>0</code> is false; the footprint is the union of both branches, since which\none runs is not known statically.</p></div>",
  "13": "<code>Type</code>",
  "129":
- "<code>Paralever.Examples.MatMul.Surface.matmul (n : Nat) : ParProg</code><span class=\"sep\"></span><div class=\"docstring\"><p>One thread per output cell: zero the accumulator, fold <code>A[i,k] * B[k,j]</code> over <code>k</code>, store. The\naccumulator is a <strong>register</strong>, so the thread's whole write set is the single cell <code>C[i,j]</code> — which\nis what lets different cells read overlapping rows and columns.</p></div>",
- "128":
- "<code>Paralever.Lang.ParProg.print : List PrintItem → ParProg</code><span class=\"sep\"></span><div class=\"docstring\"><p><code>print k</code> — output, and nothing else. It has no footprint and no effect on the heap: both\ninterpreters erase it, so every theorem about a program is a theorem about the program with its\nprints removed. What it does carry is a barrier, exactly as <code>synchronize</code> does, so the parallelizer\ncannot move a statement across the point where its value was observed.\n-- ref: <code>docs/print.md</code> § Erased, and a barrier</p></div>",
- "127":
- "<code>Paralever.Lang.ParProg.synchronize : ParProg</code><span class=\"sep\"></span><div class=\"docstring\"><p><code>synchronize</code> — a barrier the parallelizer may not cross. A no-op at run time: <code>par</code> already\njoins its threads, so there is nothing left to wait for. Its content is the constraint it puts on\n<code>autoPar</code>, which plans each phase on its own. -- ref: <code>docs/autopar.md</code> § Synchronization</p></div>",
- "126":
- "<code>Paralever.Lang.ParProg.ifElse : AExp → ParProg → ParProg → ParProg</code><span class=\"sep\"></span><div class=\"docstring\"><p><code>if c then t else e</code>. <code>0</code> is false; the footprint is the union of both branches, since which\none runs is not known statically.</p></div>",
- "125":
  "<code>Paralever.Lang.ParProg.storeAt : ArrRef → AExp → AExp → ParProg</code><span class=\"sep\"></span><div class=\"docstring\"><p><code>A[e] := e'</code> — a data-dependent store.</p></div>",
- "124":
+ "128":
  "<code>Paralever.Lang.ParProg.loadAt : Reg → ArrRef → AExp → ParProg</code><span class=\"sep\"></span><div class=\"docstring\"><p><code>t := A[e]</code> — a <strong>data-dependent</strong> load. The index wraps on <code>A.len</code>, so the access is\nconfined to <code>A</code> by construction (<code>ArrRef.addr_mem_cells</code>).</p></div>",
- "123":
+ "127":
  "<code>Paralever.Lang.ParProg.label : String → ParProg → ParProg</code><span class=\"sep\"></span><div class=\"docstring\"><p><code>s :: name</code> — a named region. Semantically transparent: <code>execPar</code> ignores it. It exists so a\nregion can be <em>referred to</em>, proved about on its own, and found again inside a larger program.</p></div>",
- "122": "<code>Paralever.Lang.ParProg.wfAllB : List ParProg → Bool</code>",
- "121":
+ "126": "<code>Paralever.Lang.ParProg.wfAllB : List ParProg → Bool</code>",
+ "125":
  "<code>Paralever.Lang.ParProg.threadFootprints : List ParProg → List Footprint</code><span class=\"sep\"></span><div class=\"docstring\"><p>Each thread's footprint on its own — what the independence check ranges over.</p></div>",
- "120":
+ "124":
  "<code>Paralever.indepAllB : List Footprint → Bool</code><span class=\"sep\"></span><div class=\"docstring\"><p>Decidable <code>IndepAll</code>.</p></div>",
- "12": "<code>Paralever.ParM.pure {α : Type} : α → ParM α</code>",
- "119": "<code>List ParProg</code>",
- "118":
+ "123": "<code>List ParProg</code>",
+ "122":
  "<code>Paralever.Lang.ParProg.par : List ParProg → ParProg</code><span class=\"sep\"></span><div class=\"docstring\"><p><code>parallel { … }</code> with one thread per element</p></div>",
- "117": "<code>ParProg</code>",
- "116":
+ "121": "<code>ParProg</code>",
+ "120":
  "<code>Paralever.Lang.ParProg.seq : ParProg → ParProg → ParProg</code><span class=\"sep\"></span><div class=\"docstring\"><p><code>a ; b</code></p></div>",
- "115":
+ "12": "<code>Paralever.ParM.pure {α : Type} : α → ParM α</code>",
+ "119":
  "<code>Paralever.Lang.ParProg.set : Reg → AExp → ParProg</code><span class=\"sep\"></span><div class=\"docstring\"><p><code>t := e</code> — pure arithmetic, touches no memory</p></div>",
- "114":
+ "118":
  "<code>Paralever.Lang.ParProg.store : Loc → AExp → ParProg</code><span class=\"sep\"></span><div class=\"docstring\"><p><code>M[l] := e</code></p></div>",
- "113":
+ "117":
  "<code>Bool.true : Bool</code><span class=\"sep\"></span><div class=\"docstring\"><p>The Boolean value <code>true</code>, not to be confused with the proposition <code>True</code>.</p></div>",
- "112":
+ "116":
  "<code>Paralever.Lang.ParProg.load : Reg → Loc → ParProg</code><span class=\"sep\"></span><div class=\"docstring\"><p><code>t := M[l]</code></p></div>",
- "111":
+ "115":
  "<code>Bool : Type</code><span class=\"sep\"></span><div class=\"docstring\"><p>The Boolean values, <code>true</code> and <code>false</code>.</p><p>Logically speaking, this is equivalent to <code>Prop</code> (the type of propositions). The distinction is\npublic important for programming: both propositions and their proofs are erased in the code generator,\nwhile <code>Bool</code> corresponds to the Boolean type in most programming languages and carries precisely one\nbit of run-time information.</p></div>",
- "110":
+ "114":
  "<code>Paralever.Lang.ParProg : Type</code><span class=\"sep\"></span><div class=\"docstring\"><p>The program statements. Addresses are literals, which is what keeps <code>footprintOf</code> syntactic; a loop over\nindices is written in Lean, producing one fully-instantiated thread per index.</p></div>",
+ "113":
+ "<code>Paralever.Lang.ParProg.wfB : ParProg → Bool</code><span class=\"sep\"></span><div class=\"docstring\"><p>Whether every <code>parallel</code> block in the statement has pairwise-independent threads.</p></div>",
+ "112":
+ "<code>Paralever.runSeq_parAll_eq_seqAll {τ : Type} (ps : List (ParM τ)) (σ : State) :\n  runSeq (ParM.parAll ps) σ = runSeq (ParM.seqAll ps) σ</code><span class=\"sep\"></span><div class=\"docstring\"><p>The two sides of the N-ary equivalence have the same canonical run — the definitional bridge for\n<code>parAll_par_seq_eq</code>. No <code>Indep</code> needed.</p></div>",
+ "111":
+ "<code>Paralever.wellFormed_of_seqAll {τ : Type} (ps : List (ParM τ)) (σ : State) (h : WellFormed (ParM.parAll ps) σ) :\n  WellFormed (ParM.seqAll ps) σ</code><span class=\"sep\"></span><div class=\"docstring\"><p>Well-formedness transfers from <code>parAll</code> to <code>seqAll</code> — the N-ary <code>wellFormed_of_seqPair</code>.</p></div>",
+ "110":
+ "<code>Prod.mk.{u, v} {α : Type u} {β : Type v} (fst : α) (snd : β) : α × β</code><span class=\"sep\"></span><div class=\"docstring\"><p>Constructs a pair. This is usually written <code>(x, y)</code> instead of <code>Prod.mk x y</code>.</p></div>",
  "11": "<div class=\"docstring\"><p>The universe level 1</p></div>",
  "109":
- "<code>Paralever.Lang.ParProg.wfB : ParProg → Bool</code><span class=\"sep\"></span><div class=\"docstring\"><p>Whether every <code>parallel</code> block in the statement has pairwise-independent threads.</p></div>",
- "108":
- "<code>Paralever.runSeq_parAll_eq_seqAll {τ : Type} (ps : List (ParM τ)) (σ : State) :\n  runSeq (ParM.parAll ps) σ = runSeq (ParM.seqAll ps) σ</code><span class=\"sep\"></span><div class=\"docstring\"><p>The two sides of the N-ary equivalence have the same canonical run — the definitional bridge for\n<code>parAll_par_seq_eq</code>. No <code>Indep</code> needed.</p></div>",
- "107":
- "<code>Paralever.wellFormed_of_seqAll {τ : Type} (ps : List (ParM τ)) (σ : State) (h : WellFormed (ParM.parAll ps) σ) :\n  WellFormed (ParM.seqAll ps) σ</code><span class=\"sep\"></span><div class=\"docstring\"><p>Well-formedness transfers from <code>parAll</code> to <code>seqAll</code> — the N-ary <code>wellFormed_of_seqPair</code>.</p></div>",
- "106":
- "<code>Prod.mk.{u, v} {α : Type u} {β : Type v} (fst : α) (snd : β) : α × β</code><span class=\"sep\"></span><div class=\"docstring\"><p>Constructs a pair. This is usually written <code>(x, y)</code> instead of <code>Prod.mk x y</code>.</p></div>",
- "105":
  "<div class=\"docstring\"><p><code>rw</code> is like <code>rewrite</code>, but also tries to close the goal by \"cheap\" (reducible) <code>rfl</code> afterwards.</p></div>",
- "104":
+ "108":
  "<code>Iff (a b : Prop) : Prop</code><span class=\"sep\"></span><div class=\"docstring\"><p>If and only if, or logical bi-implication. <code>a ↔ b</code> means that <code>a</code> implies <code>b</code> and vice versa.\nBy <code>propext</code>, this implies that <code>a</code> and <code>b</code> are equal and hence any expression involving <code>a</code>\nis equivalent to the corresponding expression with <code>b</code> instead.</p><p>Conventions for notations in identifiers:</p><ul><li><p>The recommended spelling of <code>↔</code> in identifiers is <code>iff</code>.</p></li><li><p>The recommended spelling of <code>&lt;-&gt;</code> in identifiers is <code>iff</code> (prefer <code>↔</code> over <code>&lt;-&gt;</code>).</p></li></ul></div>",
- "103": "<code>List τ</code>",
- "102":
+ "107": "<code>List τ</code>",
+ "106":
  "<div class=\"docstring\"><p>Introduces one or more hypotheses, optionally naming and/or pattern-matching them.\nFor each hypothesis to be introduced, the remaining main goal's target type must\nbe a <code>let</code> or function type.</p><ul><li><code>intro</code> by itself introduces one anonymous hypothesis, which can be accessed\nby e.g. <code>assumption</code>. It is equivalent to <code>intro _</code>.</li><li><code>intro x y</code> introduces two hypotheses and names them. Individual hypotheses\ncan be anonymized via <code>_</code>, given a type ascription, or matched against a pattern:<pre><code>-- ... ⊢ α × β → ...\nintro (a, b)\n-- ..., a : α, b : β ⊢ ...\n</code></pre></li><li><code>intro rfl</code> is short for <code>intro h; subst h</code>, if <code>h</code> is an equality where the left-hand or right-hand side\nis a variable.</li><li>Alternatively, <code>intro</code> can be combined with pattern matching much like <code>fun</code>:<pre><code>intro\n| n + 1, 0 =&gt; tac\n| ...\n</code></pre></li></ul></div>",
- "101":
+ "105":
  "<code>Paralever.ParM.seqAll {α : Type} : List (ParM α) → ParM (List α)</code><span class=\"sep\"></span><div class=\"docstring\"><p>Sequential counterpart of <code>parAll</code>: run the list left to right, collecting the results.</p></div>",
- "100":
+ "104":
  "<code>Paralever.ParM.parAll {α : Type} (ps : List (ParM α)) : ParM (List α)</code><span class=\"sep\"></span><div class=\"docstring\"><p>Run every program in the list in parallel, collecting the results. <strong>One</strong> <code>par</code> node, whatever\nthe length — not a nest of binary forks.</p></div>",
+ "103": "<code>WellFormed (ParM.parAll ps) σ</code>",
+ "102": "<code>List (ParM τ)</code>",
+ "101":
+ "<code>Paralever.parAll_par_seq_eq {τ : Type} (ps : List (ParM τ)) (σ : State) (h : WellFormed (ParM.parAll ps) σ) :\n  ParSeqEq (ParM.parAll ps) (ParM.seqAll ps) σ</code><span class=\"sep\"></span><div class=\"docstring\"><p><strong>The metatheorem for a list of branches</strong>: running <code>ps</code> all in parallel reaches exactly the\noutcomes running them one after another does, under every schedule, given well-formedness. Now a\ngenuine N-ary statement about one <code>par</code> node, not a corollary of nesting. This is what\n<code>#parallel_for</code> and every chunked example ultimately appeals to.</p></div>",
+ "100": "<code>α</code>",
  "10":
  "<div class=\"docstring\"><p>A type universe. <code>Type ≡ Type 0</code>, <code>Type u ≡ Sort (u + 1)</code>.</p></div>",
  "1":
- "<code>Paralever.Loc : Type</code><span class=\"sep\"></span><div class=\"docstring\"><p>A heap address. <code>Nat</code> rather than an opaque type so that region arithmetic — \"is <code>i*n+j</code> inside\n<code>[base, base+len)</code>?\" — is <code>omega</code>-friendly.</p></div>",
+ "<code>Paralever.Addr : Type</code><span class=\"sep\"></span><div class=\"docstring\"><p>A physical address. Same carrier as <code>Loc</code>, a different role: <code>Loc</code> is what the program names,\n<code>Addr</code> is where that name lands. Distinct abbrevs so a signature says which side of the\ntranslation it is on.</p></div>",
  "0":
- "<code>Paralever.State : Type</code><span class=\"sep\"></span><div class=\"docstring\"><p>The heap: a total map from location to value. Total on purpose — there is no allocation and no\npartiality, so every read succeeds and <code>accesses</code> never has to reason about definedness. Ownership\nis expressed by footprints (<code>Core/Access.lean</code>), not by the heap's domain.</p></div>"}
+ "<code>Paralever.State : Type</code><span class=\"sep\"></span><div class=\"docstring\"><p>The heap: a total map from <strong>physical address</strong> to value. Total on purpose — no allocation, no\npartiality, so every read succeeds.</p></div>"}
