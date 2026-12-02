@@ -78,56 +78,10 @@ state := "overview"
 
 ```html
 <div class="figwrap bmw">
-<svg viewBox="0 0 540 300" role="img" aria-label="a BMW boxer motorcycle in side view, its Paralever rear end picked out in blue">
-  <g fill="none" stroke="#94a3b8">
-    <circle cx="130" cy="210" r="64" stroke-width="10"/>
-    <circle cx="130" cy="210" r="48" stroke-width="2"/>
-    <circle cx="410" cy="210" r="64" stroke-width="10"/>
-    <circle cx="410" cy="210" r="48" stroke-width="2"/>
-    <g stroke-width="1.2">
-      <path d="M 130 162 L 130 258 M 82 210 L 178 210 M 96 176 L 164 244 M 164 176 L 96 244"/>
-      <path d="M 410 162 L 410 258 M 362 210 L 458 210 M 376 176 L 444 244 M 444 176 L 376 244"/>
-    </g>
-  </g>
-  <path d="M 299 226 C 260 240 215 240 186 230" stroke="#cbd5e1" stroke-width="9"
-        stroke-linecap="round" fill="none"/>
-  <g stroke="#2563eb" fill="none" stroke-linecap="round">
-    <path d="M 243 203 L 132 210" stroke-width="12"/>
-    <path d="M 240 228 L 136 234" stroke-width="6"/>
-  </g>
-  <g fill="#f8fafc" stroke="#1e3a8a" stroke-width="2">
-    <circle cx="243" cy="203" r="5"/><circle cx="240" cy="228" r="5"/>
-  </g>
-  <g stroke="#64748b" fill="none" stroke-width="3" stroke-linecap="round">
-    <path d="M 214 162 L 211 176"/>
-    <path d="M 205 176 l 13 6 l -15 7 l 15 7 l -15 7 l 12 5"/>
-    <path d="M 203 208 L 201 216"/>
-  </g>
-  <rect x="232" y="172" width="78" height="56" rx="11" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
-  <rect x="214" y="182" width="58" height="42" rx="13" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
-  <g stroke="#94a3b8" stroke-width="1.4">
-    <path d="M 220 193 L 266 193 M 220 203 L 266 203 M 220 213 L 266 213"/>
-  </g>
-  <path d="M 262 166 C 282 136 326 128 358 138 L 366 164 C 330 176 292 177 262 170 Z"
-        fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
-  <path d="M 168 150 L 258 146 L 261 163 L 172 169 Z" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
-  <path d="M 112 146 L 170 144 L 171 162 L 118 166 Z" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
-  <path d="M 176 166 L 240 180" stroke="#475569" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <g stroke="#475569" stroke-width="6" fill="none" stroke-linecap="round">
-    <path d="M 378 134 L 404 202"/><path d="M 394 130 L 420 202"/>
-  </g>
-  <rect x="362" y="108" width="44" height="30" rx="9" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
-  <path d="M 376 108 L 390 66 L 412 71 L 400 110 Z" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
-  <path d="M 356 104 L 424 94" stroke="#475569" stroke-width="5" fill="none" stroke-linecap="round"/>
-  <path d="M 398 160 C 428 148 452 146 466 154 L 462 168 C 442 162 420 166 404 176 Z"
-        fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
-  <path d="M 172 222 L 160 254" stroke="#1d4ed8" stroke-width="1.6" fill="none"/>
-  <g font-family="var(--sans)" font-size="15" font-weight="600" text-anchor="middle" fill="#1d4ed8">
-    <text x="152" y="272">Paralever</text>
-  </g>
-</svg>
+<img src="assets/bmw-gs.jpg" alt="a BMW R 1250 GS, whose rear end is a Paralever"/>
 <p>Paralever is BMW&#39;s rear drive architecture of most modern BMW shaft-driven motorcycles&hellip;
 But it runs sequentially&hellip;</p>
+<small>BMW R 1250 GS &middot; Cjp24, CC BY-SA 4.0, via Wikimedia Commons</small>
 </div>
 ```
 :::::

@@ -643,3 +643,13 @@
 .reveal section[data-state="parm"] .r-hstack > * { flex: 1 1 0; min-width: 0; }
 .reveal section[data-state="parm"] .figwrap { margin: 0; }
 .reveal section[data-state="parm"] .figwrap svg { width: 100%; height: auto; max-height: 560px; }
+.reveal section[data-state="overview"] .bmw { display: block; width: 100%; }
+.reveal section[data-state="overview"] .bmw img {
+  width: auto; max-width: 100%; max-height: 300px; border-radius: 10px;
+  display: block; margin: 0 auto; box-shadow: 0 2px 12px rgba(15, 23, 42, 0.2);
+}
+.reveal section[data-state="overview"] .bmw small {
+  display: block; text-align: center; font-family: var(--sans);
+  font-size: 0.4em; color: #94a3b8; margin-top: 0.25em;
+}
+.reveal section[data-state="overview"] .r-hstack > .figwrap.bmw { margin: 0; }

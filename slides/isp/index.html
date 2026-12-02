@@ -1,55 +1,9 @@
 <!doctype html>
 <html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Paralever — ISP</title><link rel="stylesheet" href="../lib/reveal.js/dist/reset.css"/><link rel="stylesheet" href="../lib/reveal.js/dist/reveal.css"/><link rel="stylesheet" href="../lean.css"/><link rel="stylesheet" href="../lib/github.css"/><link rel="stylesheet" href="../paralever.css"/><link rel="stylesheet" href="../lib/highlighting.css"/><link rel="stylesheet" href="../lib/tippy-border.css"/><link rel="stylesheet" href="../lib/slides-highlight.css"/><link rel="stylesheet" href="../lib/panel.css"/><link rel="stylesheet" href="../lib/lightbox.css"/><link rel="stylesheet" href="../lib/diagram.css"/><link rel="stylesheet" href="../lib/illuminate-anim.css"/><link rel="stylesheet" href="../lib/table.css"/><link rel="stylesheet" href="../lib/katex/dist/katex.min.css"/></head><body><div class="reveal"><div class="slides"><section data-state="title"><h2>paralever</h2><p class="subheader">Verifying Equivalence of Parallel Program and its Sequential Counterpart — in Lean 4</p><p class="byline lead">Anirudh Gupta</p><p class="byline">4th-year B.Tech Mathematics and Computing</p><p class="byline">Indian Institute of Science, Bengaluru</p><p class="event ruled">ISP - I Presentation</p><p class="byline">Advised by Prof. Siddhartha Gadgil</p><p class="links"><a href="https://github.com/AnirudhG07/paralever">github.com/AnirudhG07/paralever</a></p></section><section data-state="overview"><h2>Overview</h2><div class="r-hstack"><ul class="steps"><li><p><strong>Motivation</strong></p></li><li><p><strong>Independence and Wellformedness of Parallel Programs</strong></p></li><li><p><strong>Paralever Language</strong></p></li><li><p><strong>Proof of Equivalence</strong></p></li><li><p><strong>Parallel Programs are Faster</strong></p></li><li><p><strong>Examples</strong></p></li><li><p><strong>Autoparallelization</strong></p></li><li><p><strong>Races</strong></p></li><li><p><strong>MLIR</strong></p></li><li><p><strong>Performance of Paralever</strong></p></li><li><p><strong>Limitations</strong></p></li></ul><div class="figwrap bmw">
-<svg viewBox="0 0 540 300" role="img" aria-label="a BMW boxer motorcycle in side view, its Paralever rear end picked out in blue">
-  <g fill="none" stroke="#94a3b8">
-    <circle cx="130" cy="210" r="64" stroke-width="10"/>
-    <circle cx="130" cy="210" r="48" stroke-width="2"/>
-    <circle cx="410" cy="210" r="64" stroke-width="10"/>
-    <circle cx="410" cy="210" r="48" stroke-width="2"/>
-    <g stroke-width="1.2">
-      <path d="M 130 162 L 130 258 M 82 210 L 178 210 M 96 176 L 164 244 M 164 176 L 96 244"/>
-      <path d="M 410 162 L 410 258 M 362 210 L 458 210 M 376 176 L 444 244 M 444 176 L 376 244"/>
-    </g>
-  </g>
-  <path d="M 299 226 C 260 240 215 240 186 230" stroke="#cbd5e1" stroke-width="9"
-        stroke-linecap="round" fill="none"/>
-  <g stroke="#2563eb" fill="none" stroke-linecap="round">
-    <path d="M 243 203 L 132 210" stroke-width="12"/>
-    <path d="M 240 228 L 136 234" stroke-width="6"/>
-  </g>
-  <g fill="#f8fafc" stroke="#1e3a8a" stroke-width="2">
-    <circle cx="243" cy="203" r="5"/><circle cx="240" cy="228" r="5"/>
-  </g>
-  <g stroke="#64748b" fill="none" stroke-width="3" stroke-linecap="round">
-    <path d="M 214 162 L 211 176"/>
-    <path d="M 205 176 l 13 6 l -15 7 l 15 7 l -15 7 l 12 5"/>
-    <path d="M 203 208 L 201 216"/>
-  </g>
-  <rect x="232" y="172" width="78" height="56" rx="11" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
-  <rect x="214" y="182" width="58" height="42" rx="13" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
-  <g stroke="#94a3b8" stroke-width="1.4">
-    <path d="M 220 193 L 266 193 M 220 203 L 266 203 M 220 213 L 266 213"/>
-  </g>
-  <path d="M 262 166 C 282 136 326 128 358 138 L 366 164 C 330 176 292 177 262 170 Z"
-        fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
-  <path d="M 168 150 L 258 146 L 261 163 L 172 169 Z" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
-  <path d="M 112 146 L 170 144 L 171 162 L 118 166 Z" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
-  <path d="M 176 166 L 240 180" stroke="#475569" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <g stroke="#475569" stroke-width="6" fill="none" stroke-linecap="round">
-    <path d="M 378 134 L 404 202"/><path d="M 394 130 L 420 202"/>
-  </g>
-  <rect x="362" y="108" width="44" height="30" rx="9" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
-  <path d="M 376 108 L 390 66 L 412 71 L 400 110 Z" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
-  <path d="M 356 104 L 424 94" stroke="#475569" stroke-width="5" fill="none" stroke-linecap="round"/>
-  <path d="M 398 160 C 428 148 452 146 466 154 L 462 168 C 442 162 420 166 404 176 Z"
-        fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
-  <path d="M 172 222 L 160 254" stroke="#1d4ed8" stroke-width="1.6" fill="none"/>
-  <g font-family="var(--sans)" font-size="15" font-weight="600" text-anchor="middle" fill="#1d4ed8">
-    <text x="152" y="272">Paralever</text>
-  </g>
-</svg>
+<img src="../assets/bmw-gs.jpg" alt="a BMW R 1250 GS, whose rear end is a Paralever"/>
 <p>Paralever is BMW&#39;s rear drive architecture of most modern BMW shaft-driven motorcycles&hellip;
 But it runs sequentially&hellip;</p>
+<small>BMW R 1250 GS &middot; Cjp24, CC BY-SA 4.0, via Wikimedia Commons</small>
 </div>
 </div></section><section data-state="section"><h2>Motivation</h2><ul class="steps"><li><p>Consider the two jobs run sequentially separately or parallely(in arbitrary order).  Does the memory come out the same?</p></li></ul><div class="dgm col big">
   <div class="dgm tight">
