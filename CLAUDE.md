@@ -234,6 +234,10 @@ Examples/    every demonstrable thing in one tree, with the .prl and .mlir sourc
              Lean that reads them — see Examples/README.md. No module docstring headers here
              (deliberate: the README is the map).
   Tour.lean    the whole project on one program: write, check, prove, break, autoparallelize
+  Showcase/    one kernel written several ways, each with its proof, no .prl — TiledMatmul
+               (cell, tile, shared tile with __syncthreads, launched, grid-wide barrier) and
+               SelfAttention (materialized scores, fused, per output cell, FlashAttention's
+               tiling); the negative twins are gated too
   Programs/    the method on real algorithms — SharedReads, MapArray, SumArray, RowSums,
                CompareSwap, MergeSort, MatMul, SortBatches, OpaqueAgents, Pipeline
   Language/    the *.prl files, plus Files (ten read by `prl_file`, branch.prl among them
@@ -279,9 +283,9 @@ docs/        design rationale, in six sections with README.md as the index —
              and where they synchronize: thread-model, loop-barriers), extending/ (the
              generalizations under way: memory-model, atomics),
              evaluation/ (bench, scale, cost)
-index.html   the published site's cover; `web/` its pages, `slides/main` and `slides/isp` the
-             two decks, with the files they share in `slides/` beside them — all generated.
-             Every slide source is `slides/src/` (SlidesMain.lean, main/, isp/, the two
+index.html   the published site's cover; `web/` its pages, `slides/isp` the one deck, with
+             the files it shares in `slides/` beside it — all generated.
+             Every slide source is `slides/src/` (SlidesMain.lean, isp/, the two
              stylesheets, autofit.js, assets/, dev.sh); nothing hand-written sits at a
              generated file's path, because `shareWithParent` deletes its destination
 web/         concept, language, autopar, races, mlir, cli, lean + css/site.css,

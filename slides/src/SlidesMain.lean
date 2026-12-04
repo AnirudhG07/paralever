@@ -1,5 +1,4 @@
 import VersoSlides
-import Slides
 import IspSlides
 
 open VersoSlides
@@ -36,7 +35,6 @@ def loadTheme : IO CustomTheme := do
   -- autofit.js is loaded: it reshapes reveal's slide box to the window and shrinks a
   -- slide whose content still overruns it. `extraJs` carries URLs rather than contents,
   -- so the file ships here and `main` names that URL.
-  -- ref: docs/website.md § The deck's sizes
   -- highlight.js paints `.prl` and `.mlir` blocks with the token classes
   -- `Lang/Compile/Print.lean` uses for ANSI. One painter, a language table.
   let autofit ← IO.FS.readBinFile (base / "autofit.js")
@@ -91,9 +89,9 @@ def shareWithParent (deck : System.FilePath) (names : Array String := sharedFile
   IO.FS.writeFile page html
 
 /-- Build every deck. **Add one line per new deck**: give it a sub-folder of `slides/`, point it at
-that deck's `#doc` with `%doc <ModuleName>` (the bare Lean module name — e.g. `Slides`, not
-`Slides.lean`), and hoist its shared files. `slides/index.html`, which lists the decks, is written
-by hand and is not generated here. -/
+that deck's `#doc` with `%doc <ModuleName>` (the bare Lean module name — e.g. `IspSlides`, not
+`IspSlides.lean`), and hoist its shared files. `slides/index.html`, which lists the decks, is
+written by hand and is not generated here. -/
 def main : IO UInt32 := do
   let base ← findBase
   let theme ← loadTheme
@@ -102,8 +100,6 @@ def main : IO UInt32 := do
   let deck (out : System.FilePath) : Config := { cfg theme out with
     extraCss := #[{ filename := "paralever.css", contents := ⟨deckCss⟩ }],
     extraJs  := #["assets/autofit.js", "assets/highlight.js"] }
-  discard <| slidesMain (deck "slides/main") (doc := %doc Slides)
-  shareWithParent "slides/main"
   discard <| slidesMain (deck "slides/isp") (doc := %doc IspSlides)
   shareWithParent "slides/isp"
   return 0

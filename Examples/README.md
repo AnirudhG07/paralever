@@ -10,6 +10,7 @@ Start with **[`Tour.lean`](Tour.lean)**: five claims on one program, each evalua
 ```
 Tour.lean          the whole project on one program — start here
 
+Showcase/          how do CUDA's own kernels come out?
 Programs/          how do I prove my own algorithm equivalent?
 Language/          how do I write and check a .prl file?
 Mlir/              how do I bring a program in from MLIR?
@@ -23,6 +24,32 @@ Build any of it with `lake build Examples`. Open a file in an editor with Lean's
 `#eval`s print beside the code.
 
 ---
+
+## `Showcase/` — one kernel, several decompositions
+
+Two files, each one problem written several ways, all of them gated against the same answer and
+each carrying its own proof. No `.prl` here: the program and the theorem about it sit in the same
+Lean file, which is what makes the comparison readable.
+
+| file | the problem | the ways |
+|---|---|---|
+| `TiledMatmul.lean` | `C = A · B`, 4 × 4 | cell per thread, 2 × 2 tile per thread, a shared tile with `__syncthreads()`, that kernel launched from outside, and the same with a grid-wide barrier |
+| `SelfAttention.lean` | single-head self-attention, 4 tokens × 2 channels | the textbook `S = Q Kᵀ` with the scores materialized, a fused thread per query, a thread per output cell, and FlashAttention's tiling over keys |
+
+The point of each file is the column the ways do *not* share: which theorem discharges them.
+Ways with no barrier go through `wfB` and `par_seq_eq` directly, and the tiled matmul's goes
+through `wfB_tiledMatmulK`, which holds for every matrix size and every tile size rather than for
+the 4 × 4 case on the page. Ways that stage a tile in scratch memory are a race as one fork —
+`wfB` refuses them, and the files gate that refusal — and become independent only after
+`splitScoped` has compiled the barrier into nested forks, phase before phase.
+
+Both files also gate the negative. Erase the barrier from the tiled matmul and every entry of the
+product is wrong; erase it from the attention kernel and all twelve output numbers are. Reach into
+a neighbouring block's scratch and the check refuses the split. In `SelfAttention.lean` the thread
+per output cell comes with its racy twin, the version where both channels of a query write the
+normalizer — the obvious way to write that kernel, and the one `wfB` turns down.
+
+Background: `docs/threading/thread-model.md` and `docs/threading/loop-barriers.md`.
 
 ## `Programs/` — the method, on real algorithms
 

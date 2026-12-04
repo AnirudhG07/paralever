@@ -2,6 +2,7 @@ import VersoSlides
 import Verso.Doc.Concrete
 import Paralever
 import Lang.Core.Cost
+import Lang.Core.Launch
 import Examples.Programs.MatMul
 import Examples.Programs.MergeSort
 import Examples.Programs.SumArray
@@ -16,7 +17,7 @@ set_option verso.slides.warnOnImage false
 open VersoSlides
 open Paralever
 
-#doc (Slides) "Paralever — ISP" =>
+#doc (Slides) "Paralever" =>
 # paralever
 
 %%%
@@ -39,12 +40,7 @@ Anirudh Gupta
 Indian Institute of Science, Bengaluru
 :::
 
-
-:::class "event ruled"
-ISP - I Presentation
-:::
-
-:::class "byline"
+:::class "byline ruled"
 Advised by Prof. Siddhartha Gadgil
 :::
 
@@ -52,8 +48,6 @@ Advised by Prof. Siddhartha Gadgil
 :::class "links"
 [github.com/AnirudhG07/paralever](https://github.com/AnirudhG07/paralever)
 :::
-
-
 
 # Overview
 
@@ -71,6 +65,8 @@ state := "overview"
 * *Examples*
 * *Autoparallelization*
 * *Races*
+* *The Memory Model*
+* *The Thread Model*
 * *MLIR*
 * *Performance of Paralever*
 * *Limitations*
@@ -176,11 +172,10 @@ We define every symbol the statement uses.
 ```
 :::::
 
-# Independence and Wellformedness of Parallel Programs
+# Independence is Bernstein's condition, and shared reads are allowed
 
 %%%
 state := "section"
-vertical := some true
 %%%
 
 ```leanLibCode Paralever.Core.Access (package := paralever) (startLine := 65) (endLine := 66) -stretch
@@ -220,12 +215,7 @@ def Indep (f₁ f₂ : Footprint) : Prop :=
   Bernstein's condition, and it is decidable.
 :::
 
-:::class "more"
-Scroll Down ↓ for more details
-:::
-
-
-## A program is well formed when every parallel pair in it is independent
+# A program is well formed when every parallel pair in it is independent
 
 %%%
 state := "wf"
@@ -329,7 +319,64 @@ print out, %k  -- %k = 10, not 99</div>
 Scroll Down ↓ for more details
 :::
 
-## A program is an element of an inductive type
+## We decide independence and report a verdict
+
+%%%
+state := "lang"
+%%%
+
+:::::hstack
+```html
+<div class="nd mono prl">buf A[2, 3] = 1, 2, 3, 4, 5, 6
+buf out[3]
+
+%k := 10
+
+parallel {
+  %s := 0
+  for j in 3 {
+    %v := A[0, j]
+    if %v &gt; 2 { %s := %s + %v * %k }
+    else       { %s := %s + %v }
+  }
+  %k := 99
+  out[0] := %s
+} | {
+  parallel {
+    %a := A[1, 0]
+    out[1] := %a
+  } | {
+    %b := A[1, 2]
+    out[2] := %b * %k
+  }
+}
+
+print out, %k</div>
+```
+
+::::vstack
+```html
+<div class="nd mono blue">reads    {A[0,0] … A[1,2]}
+writes   {out[0], out[1], out[2]}
+threads  2
+rounds   4 parallel, 8 sequential
+verdict  every heap  Proved: Yes
+
+out = [33, 4, 60]   10<em>← <b>10</b>, not 99</em></div>
+```
+
+:::class "steps"
+* Buffers are shared and registers are not: `out[i] := %s` is what `Indep` measures, `%s` and `%k`
+  are invisible to it.
+* Registers are firstprivate, at every depth. All four threads read `%k = 10` — which is why
+  `out[2]` is 60. Thread 0 sets `%k := 99` and the join discards it.
+* `if … else` branches per location; `print` is erased from both interpreters, and is a barrier the
+  parallelizer may not cross.
+:::
+::::
+:::::
+
+# A program is an element of an inductive type
 
 %%%
 state := "parm"
@@ -420,64 +467,7 @@ inductive ParM : Type → Type 1 where
 ```
 :::::
 
-## We decide independence and report a verdict
-
-%%%
-state := "lang"
-%%%
-
-:::::hstack
-```html
-<div class="nd mono prl">buf A[2, 3] = 1, 2, 3, 4, 5, 6
-buf out[3]
-
-%k := 10
-
-parallel {
-  %s := 0
-  for j in 3 {
-    %v := A[0, j]
-    if %v &gt; 2 { %s := %s + %v * %k }
-    else       { %s := %s + %v }
-  }
-  %k := 99
-  out[0] := %s
-} | {
-  parallel {
-    %a := A[1, 0]
-    out[1] := %a
-  } | {
-    %b := A[1, 2]
-    out[2] := %b * %k
-  }
-}
-
-print out, %k</div>
-```
-
-::::vstack
-```html
-<div class="nd mono blue">reads    {A[0,0] … A[1,2]}
-writes   {out[0], out[1], out[2]}
-threads  2
-rounds   4 parallel, 8 sequential
-verdict  every heap  Proved: Yes
-
-out = [33, 4, 60]   10<em>← <b>10</b>, not 99</em></div>
-```
-
-:::class "steps"
-* Buffers are shared and registers are not: `out[i] := %s` is what `Indep` measures, `%s` and `%k`
-  are invisible to it.
-* Registers are firstprivate, at every depth. All four threads read `%k = 10` — which is why
-  `out[2]` is 60. Thread 0 sets `%k := 99` and the join discards it.
-* `if … else` branches per location; `print` is erased from both interpreters, and is a barrier the
-  parallelizer may not cross.
-:::
-::::
-:::::
-
-## The semantics is a step relation on configurations
+# The semantics is a step relation on configurations
 
 %%%
 state := "defs"
@@ -532,7 +522,7 @@ def ParSeqEq {α : Type} (parProgram seqProgram : ParM α) (σ : State) : Prop :
         ↔ Reaches (.run seqProgram σ) (.run (.pure r) σ')
 ```
 
-```leanLibCode Lang.Core.Prog (package := paralever) (startLine := 674) (endLine := 675) -stretch
+```leanLibCode Lang.Core.Prog (package := paralever) (startLine := 697) (endLine := 698) -stretch
 theorem par_seq_eq {s : ParProg} (h : wfB s = true) (ρ : Regs) (σ : State) :
     ParSeqEq (execPar s ρ) (execSeq s ρ) σ := by
 ```
@@ -583,21 +573,6 @@ Scroll Down ↓ for more details
 state := "proof"
 %%%
 
-```leanLibCode Paralever.Core.Semantics (package := paralever) (startLine := 99) (endLine := 110) -panel -stretch
-def step {α : Type} : ParM α → State → List (Conf α)
-  | .pure _,      _ => []
-  | .read l k,    σ => [.run (k (σ l)) σ]
-  | .write l v k, σ => [.run (k ()) (σ.update l v)]
-  | .par cs k,    σ =>
-      if racingAll (nextAccsChilds cs) then [.wrong]
-      else match allPure cs with
-        | some vs => [.run (k vs) σ]
-        | none    => (stepChilds cs σ).map fun r =>
-            match r with
-            | some x => .run (.par x.1 k) x.2
-            | none   => .wrong
-```
-
 ```html
 <div class="dgm col">
   <div class="nd key">the list <b>is</b> the nondeterminism<em>empty = terminal · one entry = no choice · a fork = <b>one entry per ready child</b></em></div>
@@ -639,7 +614,7 @@ runChilds (p :: ps) σ  =  run p, then run ps from the heap p left<em>a fork’s
 state := "proof"
 %%%
 
-```leanLibCode Paralever.Theory.WellFormedCanonical (package := paralever) (startLine := 902) (endLine := 906) -stretch
+```leanLibCode Paralever.Theory.WellFormedCanonical (package := paralever) (startLine := 905) (endLine := 909) -stretch
 theorem step_combined {τ : Type} (P : ParM τ) :
     ∀ σ, WellFormed P σ → ∀ P3 σ3, Conf.run P3 σ3 ∈ stepC (Conf.run P σ) →
       runSeq P3 σ3 = runSeq P σ ∧
@@ -689,7 +664,7 @@ theorem step_combined {τ : Type} (P : ParM τ) :
 state := "proof"
 %%%
 
-```leanLibCode Paralever.Theory.WellFormedCanonical (package := paralever) (startLine := 1464) (endLine := 1466) -stretch
+```leanLibCode Paralever.Theory.WellFormedCanonical (package := paralever) (startLine := 1467) (endLine := 1469) -stretch
 theorem wellFormed_canonical {τ : Type} (p : ParM τ) :
     ∀ σ r σ', WellFormed p σ → (Reaches (.run p σ) (.run (.pure r) σ') ↔ (r, σ') = runSeq p σ) :=
   wellFormed_canonical_all.1 p
@@ -739,7 +714,7 @@ state := "proof"
 state := "section"
 %%%
 
-```leanLibCode Lang.Core.Cost (package := paralever) (startLine := 103) (endLine := 104) -stretch
+```leanLibCode Lang.Core.Cost (package := paralever) (startLine := 105) (endLine := 106) -stretch
 theorem time_le {s : ParProg} (h : wfB s = true) (ρ : Regs) (σ : State) :
     time (execPar s ρ) σ ≤ time (execSeq s ρ) σ := time_execPar_le_all.1 s ρ σ h
 ```
@@ -759,25 +734,7 @@ The *Proof* idea is very simple:
 * Consider arbitrary 2 nodes(use induction for proof). 2 parallel nodes take 1 round to execute while the sequential nodes take 2 rounds. It is possible no parallelism can exist due to data dependency. Hence the parallel execution is not slower than the sequential execution.
 :::
 
-# Examples
-
-%%%
-state := "section"
-vertical := some true
-%%%
-
-:::class "steps"
-* Matrix multiply — disjoint writes over overlapping reads.
-* Summing an array — quantified over the chunk plan.
-* Merge sort — the fork is the recursion.
-* A neural net — layers in sequence, threads inside each.
-:::
-
-:::class "more"
-Scroll Down ↓ for more details
-:::
-
-## Matrix multiply
+# Matrix multiply writes disjoint cells over overlapping reads
 
 %%%
 state := "matmul"
@@ -825,7 +782,7 @@ Thread `i` writes row `i` of `C` and reads row `i` of `A` and all of `B`. (C1) h
 `i ↦ i*n + j` is injective across threads; (C2) and (C3) hold because `A` and `B` are never written.
 The file above carries the same theorem as `matmul_parseqeq`, read through `prl_file`.
 
-## Sum of an array
+# Summing an array is proved for every chunk plan at once
 
 ```html
 <div class="figwrap">
@@ -861,7 +818,7 @@ theorem seq_eq_par (chunks : ChunkPlan) (σ : State) :
 Universally quantified over the chunk plan and the heap. This is the shape `∗`-disjointness cannot
 state at all: four threads reading one array.
 
-## Merge sort
+# Merge sort’s fork is its recursion, and the halves never meet
 
 ```html
 <div class="figwrap">
@@ -898,7 +855,7 @@ theorem seq_eq_par (N lo hi : Nat) (hhiN : hi ≤ N) (σ : State) :
 Quantified over the array size and over every range, with no `decide`: each level's obligation is
 one interval fact, and the recursion carries it down.
 
-## Neural net
+# A layer’s threads share every weight they read
 
 ```html
 <div class="figwrap">
@@ -942,18 +899,15 @@ theorem forward_par_seq_eq (ρ : Regs) (σ : State) :
 The weights are shared reads, so (C2) and (C3) are free inside a layer. Between layers the
 composition is sequential, and `wfB` recurses into each arm.
 
-# Autoparallelization
+# A chain of statements is regrouped into parallel groups
 
 %%%
 state := "section"
-vertical := some true
 %%%
 
 :::class "steps"
-* A sequential program is a chain of statements.
-* We compute its dependences: here, five units and four dependences.
-* The chain is rebuilt as three parallel groups, and the rebuilding is proved sound with no
-  hypothesis.
+* `autoPar` reads the dependences off the statements' footprints and regroups the chain. It
+  reorders nothing, so `rewrite_sound` carries no hypothesis.
 :::
 
 ```html
@@ -989,12 +943,7 @@ vertical := some true
 </div>
 ```
 
-:::class "more"
-Scroll Down ↓ for more details
-:::
-
-
-## A sequential program is a chain of statements
+# A sequential program is a chain of statements
 
 %%%
 state := "spine"
@@ -1077,7 +1026,7 @@ the tree's right spine. The pass first cuts that spine into five register-closed
 and `a[2] := %0 * %0` may not be separated, because a register is thread-private — and one scoreboard
 pass reads every dependence off them: `[[], [], [0], [1], [2, 3]]`.
 
-## We compute the dependences between the statements
+# We compute the dependences between the statements
 
 ```html
 <div class="figwrap">
@@ -1131,7 +1080,7 @@ not the statement, is what a thread is built from. One left-to-right scoreboard 
 every dependence off the units' footprints — `[[], [], [0], [1], [2, 3]]`. Four of the ten pairs
 carry one; `u0, u1` share no location, as do `u2, u3`. That is the whole of the parallelism this program has.
 
-## The chain is rebuilt as a sequence of parallel groups
+# The chain is rebuilt as a sequence of parallel groups
 
 ```html
 <div class="two-col">
@@ -1396,6 +1345,340 @@ findWrongGuided targets fuel c:               -- phase 2
   so the counterexample is checked rather than trusted.
 :::
 
+# Memory is a translation and a separation relation
+
+%%%
+state := "section"
+%%%
+
+```leanLibCode Paralever.Memory.Basic (package := paralever) (startLine := 64) (endLine := 73) -stretch
+class MemModel where
+  /-- The physical address a virtual one translates to; non-injective exactly when the model has
+  aliasing. -/
+  addr : Loc → Addr
+  /-- "These two virtual addresses cannot translate to one physical address." -/
+  MemSep : Loc → Loc → Prop
+  memSepB : Loc → Loc → Bool
+  memSepB_iff : ∀ {l k : Loc}, memSepB l k = true ↔ MemSep l k
+  memSep_addr : ∀ {l k : Loc}, MemSep l k → addr l ≠ addr k
+  memSep_symm : ∀ {l k : Loc}, MemSep l k → MemSep k l
+```
+
+:::class "steps"
+* A `Loc` is a *virtual* address — what the program writes. An `Addr` is a *physical* address —
+  where the value lives. `addr : Loc → Addr` is the translation between them.
+* `MemSep l k` is what the alias analysis can prove: *these two names cannot be one cell*.
+* `get σ l = σ (addr l)` and `set σ l v = σ.update (addr l) v` are derived, and so are the frame
+  laws over them.
+:::
+
+# Two virtual names for one cell break the frame law
+
+```html
+<div class="figwrap">
+<svg viewBox="0 0 560 250" role="img" aria-label="two virtual addresses translating down to one physical cell, so a write through one is read through the other">
+  <defs>
+    <marker id="aliasar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <g font-family="ui-monospace, monospace" font-size="14" text-anchor="middle" fill="#0f172a">
+    <rect x="80"  y="14" width="150" height="34" rx="6" fill="#f8fafc" stroke="#94a3b8"/><text x="155" y="36">Loc 0</text>
+    <rect x="330" y="14" width="150" height="34" rx="6" fill="#f8fafc" stroke="#94a3b8"/><text x="405" y="36">Loc b</text>
+    <rect x="205" y="152" width="150" height="34" rx="6" fill="rgba(220,38,38,0.09)" stroke="#dc2626" stroke-width="2"/><text x="280" y="174">Addr 0</text>
+  </g>
+  <g stroke="#dc2626" stroke-width="2" fill="none" marker-end="url(#aliasar)">
+    <path d="M 155 48 L 155 110 L 250 110 L 250 150"/>
+    <path d="M 405 48 L 405 110 L 310 110 L 310 150"/>
+  </g>
+  <g font-family="var(--sans)" font-size="13" text-anchor="middle">
+    <text x="280" y="100" fill="#dc2626">mirrorAddr b</text>
+    <text x="280" y="212" fill="#dc2626">0 ≠ b holds, and the frame law fails</text>
+    <text x="280" y="234" fill="#475569">so separation is a parameter, never ≠</text>
+  </g>
+</svg>
+</div>
+```
+
+```leanLibCode Paralever.Memory.Alias (package := paralever) (startLine := 40) (endLine := 44) -stretch
+theorem mirrored_write_visible {b : Nat} (hb : 0 < b) (σ : State) (v : Val) :
+    @MemModel.get (mirrored b) (@MemModel.set (mirrored b) σ 0 v) b = v := by
+  show (σ.update (mirrorAddr b 0) v) (mirrorAddr b b) = v
+  rw [← mirror_alias hb]
+  exact State.update_same _ _ _
+```
+
+A write through `Loc 0` is read back through `Loc b`. If `MemSep` were `≠` the model would be
+installable and `get_set_other` would be false, so the whole sequentialization proof would rest on
+a lemma that does not hold.
+
+# The memory condition is one Prop with two attributed conjuncts
+
+```leanLibCode Paralever.Memory.Basic (package := paralever) (startLine := 155) (endLine := 156) -stretch
+def MemSound (addr : Loc → Addr) (MemSep : Loc → Loc → Prop) : Prop :=
+  (∀ {l k}, MemSep l k → addr l ≠ addr k) ∧ (∀ {l k}, MemSep l k → MemSep k l)
+```
+
+```html
+<div class="dgm col">
+  <div class="nd key">separation soundness · <code>MemSep l k → addr l ≠ addr k</code><em><code>MemSep</code> is <b>must-not-alias</b>, so the analysis may fail to separate two addresses that differ, and may never separate two that coincide — Landi &amp; Ryder, PLDI 1992</em></div>
+  <div class="nd key blue">separation symmetry · <code>MemSep l k → MemSep k l</code><em>an axiom of a separation algebra, and what makes the two sides of a fork interchangeable — Calcagno, O&#39;Hearn &amp; Yang, LICS 2007 § 2</em></div>
+</div>
+```
+
+```leanLibCode Paralever.Memory.Basic (package := paralever) (startLine := 158) (endLine := 159) -stretch
+theorem memSound [M : MemModel] : MemSound M.addr M.MemSep :=
+  ⟨MemModel.memSep_addr, MemModel.memSep_symm⟩
+```
+
+A registered model carries both as fields, so `memSound` discharges the condition for free. An
+unsound alias analysis cannot be installed — the laws do not typecheck.
+
+# Three registered models, three real memory systems
+
+```html
+<table class="dgmt ruled-table">
+<thead><tr><th>model</th><th><code>addr l</code></th><th><code>MemSep l k</code></th><th>the system it stands for</th><th>precise</th></tr></thead>
+<tbody>
+<tr><td><code>flat</code></td><td><code>l</code></td><td><code>l ≠ k</code></td><td>a flat array — the memory the project had before the model became a parameter</td><td><b>yes</b></td></tr>
+<tr><td><code>paged p</code></td><td><code>l</code></td><td><code>l / p ≠ k / p</code></td><td>a page table that resolves a frame but not an offset</td><td>no, at <code>p ≥ 2</code></td></tr>
+<tr><td><code>mirrored b</code></td><td><code>if l &lt; b then l else l - b</code></td><td><code>addr l ≠ addr k</code></td><td>one physical frame <code>mmap</code>ped at two addresses</td><td>no</td></tr>
+</tbody>
+</table>
+```
+
+:::class "steps"
+* `MemModel.Precise` is the extra class `l ≠ k → MemSep l k`. `flat` has it; `paged` and
+  `mirrored` provably do not — `paged_not_precise`, `mirrored_not_precise`.
+* The theorem is the same under all three. What the model fixes is *precision* — which programs
+  pass — and *cost*, since `MemSep` runs inside `wfB` under `decide`.
+:::
+
+# A thread model is an index space grouped by scopes
+
+%%%
+state := "section"
+%%%
+
+```leanLibCode Paralever.Threads.Basic (package := paralever) (startLine := 38) (endLine := 52) -stretch
+class ThreadModel where
+  /-- The index space the model's coordinates range over. -/
+  dims : List Nat
+  /-- "These two threads share a group at scope `k`." -/
+  Shares : Scope → Tid → Tid → Prop
+  sharesB : Scope → Tid → Tid → Bool
+  sharesB_iff : ∀ {k : Scope} {p q : Tid}, sharesB k p q = true ↔ Shares k p q
+  shares_refl : ∀ {k : Scope} {p : Tid}, Shares k p p
+  shares_symm : ∀ {k : Scope} {p q : Tid}, Shares k p q → Shares k q p
+  shares_trans : ∀ {k : Scope} {p q r : Tid}, Shares k p q → Shares k q r → Shares k p r
+  /-- **Scope inclusion**: sharing a fine group implies sharing every coarser one. -/
+  shares_mono : ∀ {k k' : Scope} {p q : Tid}, k' ≤ k → Shares k p q → Shares k' p q
+  /-- **The thread is the finest resource**: at the bottom scope a group is one thread. Restricted
+  to points of `dims`, since a coordinate outside the box names no thread. -/
+  shares_bot : ∀ {p q : Tid}, InBox dims p → InBox dims q → Shares dims.length p q → p = q
+```
+
+:::class "steps"
+* A `Tid` is a coordinate in `dims`, outermost level first — `[blockIdx, threadIdx]`. A `Scope` is
+  a level of the hierarchy: `0` is the whole space, `dims.length` is one thread.
+* `Shares k p q` says *these two threads are in one group at level `k`* — what a barrier at that
+  scope stops and what a buffer at that scope is replicated across.
+:::
+
+# The thread condition is one Prop with five attributed conjuncts
+
+```leanLibCode Paralever.Threads.Basic (package := paralever) (startLine := 116) (endLine := 121) -stretch
+def ThreadSound (dims : List Nat) (Shares : Scope → Tid → Tid → Prop) : Prop :=
+  (∀ {k : Scope} {p : Tid}, Shares k p p)
+∧ (∀ {k : Scope} {p q : Tid}, Shares k p q → Shares k q p)
+∧ (∀ {k : Scope} {p q r : Tid}, Shares k p q → Shares k q r → Shares k p r)
+∧ (∀ {k k' : Scope} {p q : Tid}, k' ≤ k → Shares k p q → Shares k' p q)
+∧ (∀ {p q : Tid}, InBox dims p → InBox dims q → Shares dims.length p q → p = q)
+```
+
+```html
+<div class="dgm col">
+  <div class="nd key">1–3 · the groups partition<em><code>Shares k</code> is reflexive, symmetric and transitive, so a scope&#39;s groups are its equivalence classes — Köpcke, Gorlatch &amp; Steuwer, <i>Descend</i>, PLDI 2024</em></div>
+  <div class="nd key blue">4 · scope inclusion<em>a finer group sits inside a coarser one, which is when paired synchronization at two scopes is still race-free — Hower et al., <i>Heterogeneous-Race-Free Memory Models</i>, ASPLOS 2014</em></div>
+  <div class="nd key">5 · the thread is the finest resource<em>at <code>dims.length</code> a group has one member, so no level below the thread groups two coordinates</em></div>
+</div>
+```
+
+A registered model carries all five as fields, so `threadSound` discharges the condition for free.
+
+# A scope is a contiguous run of threads, so a barrier compiles by slicing
+
+```html
+<div class="two-col">
+```
+
+```html
+<div class="figwrap">
+<svg viewBox="0 0 560 300" role="img" aria-label="one fork carrying a barrier, rewritten downward into a fork over groups whose phases run in order">
+  <defs>
+    <marker id="splitar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4f46e5"/>
+    </marker>
+  </defs>
+  <g font-family="ui-monospace, monospace" font-size="12.5" text-anchor="middle" fill="#0f172a">
+    <rect x="125" y="10" width="310" height="34" rx="6" fill="rgba(220,38,38,0.09)" stroke="#dc2626" stroke-width="2"/>
+    <text x="280" y="32">par ns ( A p ; syncAt k ; B p )</text>
+
+    <rect x="240" y="120" width="80" height="30" rx="6" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+    <text x="280" y="140" fill="#3730a3" font-weight="700">par</text>
+
+    <rect x="38"  y="190" width="90" height="28" rx="5" fill="#f8fafc" stroke="#94a3b8"/><text x="83" y="209">seq</text>
+    <rect x="235" y="190" width="90" height="28" rx="5" fill="#f8fafc" stroke="#94a3b8"/><text x="280" y="209">seq</text>
+    <rect x="432" y="190" width="90" height="28" rx="5" fill="#f8fafc" stroke="#94a3b8"/><text x="477" y="209">seq</text>
+
+    <rect x="20"  y="250" width="58" height="28" rx="5" fill="#eff6ff" stroke="#2563eb"/><text x="49" y="269">par A</text>
+    <rect x="88"  y="250" width="58" height="28" rx="5" fill="#eff6ff" stroke="#2563eb"/><text x="117" y="269">par B</text>
+    <rect x="217" y="250" width="58" height="28" rx="5" fill="#eff6ff" stroke="#2563eb"/><text x="246" y="269">par A</text>
+    <rect x="285" y="250" width="58" height="28" rx="5" fill="#eff6ff" stroke="#2563eb"/><text x="314" y="269">par B</text>
+    <rect x="414" y="250" width="58" height="28" rx="5" fill="#eff6ff" stroke="#2563eb"/><text x="443" y="269">par A</text>
+    <rect x="482" y="250" width="58" height="28" rx="5" fill="#eff6ff" stroke="#2563eb"/><text x="511" y="269">par B</text>
+  </g>
+  <g stroke="#4f46e5" stroke-width="1.8" fill="none" marker-end="url(#splitar)">
+    <path d="M 280 44 L 280 118"/>
+  </g>
+  <g stroke="#64748b" stroke-width="1.4" fill="none">
+    <path d="M 280 150 L 280 170 L 83 170 L 83 190"/>
+    <path d="M 280 150 L 280 190"/>
+    <path d="M 280 150 L 280 170 L 477 170 L 477 190"/>
+    <path d="M 83 218 L 83 234 L 49 234 L 49 250"/><path d="M 83 218 L 83 234 L 117 234 L 117 250"/>
+    <path d="M 280 218 L 280 234 L 246 234 L 246 250"/><path d="M 280 218 L 280 234 L 314 234 L 314 250"/>
+    <path d="M 477 218 L 477 234 L 443 234 L 443 250"/><path d="M 477 218 L 477 234 L 511 234 L 511 250"/>
+  </g>
+  <g font-family="var(--sans)" font-size="12.5" fill="#4f46e5">
+    <text x="292" y="86">splitScoped ns k</text>
+  </g>
+  <g font-family="var(--sans)" font-size="12" fill="#475569" text-anchor="middle">
+    <text x="280" y="183">one child per group — the groups stay parallel with each other</text>
+  </g>
+</svg>
+</div>
+```
+
+```html
+<table class="dgmt ruled-table">
+<thead><tr><th>scope</th><th>CUDA</th><th>the group</th></tr></thead>
+<tbody>
+<tr><td><code>syncAt 0</code></td><td><code>grid.sync()</code></td><td>every thread of the launch</td></tr>
+<tr><td><code>syncAt 1</code></td><td><code>__syncthreads()</code></td><td>the threads of one block</td></tr>
+<tr><td><code>syncAt 2</code></td><td><code>__syncwarp()</code></td><td>the lanes of one warp</td></tr>
+</tbody>
+</table>
+```
+
+```html
+</div>
+```
+
+```leanLibCode Paralever.Threads.Boxed (package := paralever) (startLine := 54) (endLine := 57) -stretch
+theorem shares_iff_chunk (ns : List Nat) (k : Scope) (hk : k ≤ ns.length) {p q : Tid}
+    (hp : InBox ns p) (hq : InBox ns q) :
+    (boxed ns).Shares k p q ↔
+      linBox ns p / groupSize ns k = linBox ns q / groupSize ns k := by
+```
+
+A scope-`k` group is a run of `groupSize ns k` consecutive threads, so the grouping is a *slice* of
+the thread list: no search, no per-pair test. `splitScopedPar_syncAtFree` proves the compiled fork
+carries no `syncAt`, which is what separates compiling the barrier from ignoring it — both
+interpreters erase one. `splitScoped_parSeqEq` then adds no hypothesis to `par_seq_eq`.
+
+# A value that must survive a barrier lives in a memory cell
+
+```html
+<div class="dgm tight">
+  <div class="nd key">a fork hands each thread a <b>copy</b> of the register file<em>and discards whatever the thread leaves</em></div>
+  <div class="arr">→</div>
+  <div class="nd key bad">a register written before the barrier and read after it is <b>gone</b></div>
+  <div class="arr">→</div>
+  <div class="nd key blue">so a carried value gets its own cell<em>one per thread, a distinct literal address, which the footprint check already decides</em></div>
+</div>
+```
+
+```leanLibCode Lang.Core.Scoped (package := paralever) (startLine := 114) (endLine := 119) -stretch
+def uniformB (k : Scope) : ParProg → Bool
+  | .par ss    => ss.all (fun s => threadUniformB k s && threadCutOKB s)
+                    && ss.all (fun s => (syncPhases s).length == (syncPhases (ss.headD .synchronize)).length)
+  | .seq a b   => uniformB k a && uniformB k b
+  | .label _ s => uniformB k s
+  | s          => syncAtFreeB s
+```
+
+`threadCutOKB` is that liveness check at every cut; `threadUniformB` is the other half of the gate,
+that every thread cuts at scope `k` in straight-line position the same number of times.
+
+# One 4 × 4 product, written five ways
+
+```html
+<table class="dgmt ruled-table">
+<thead><tr><th>way</th><th>fork shape</th><th>barrier</th><th>the theorem</th></tr></thead>
+<tbody>
+<tr><td><code>Cellwise</code></td><td>16 threads, one output cell each</td><td>none</td><td><code>wfB_tiledMatmulK</code>, for every size</td></tr>
+<tr><td><code>Blocked</code></td><td>4 threads, one 2 × 2 tile each</td><td>none</td><td>the same theorem, the same hypotheses</td></tr>
+<tr><td><code>Shared</code></td><td>4 blocks × 4 threads</td><td><code>syncBlock</code></td><td><code>splitScoped_parSeqEq</code></td></tr>
+<tr><td><code>Launched</code></td><td>a function of the coordinate</td><td><code>syncBlock</code></td><td><code>launchScoped_parSeqEq</code></td></tr>
+<tr><td><code>GridWide</code></td><td>4 blocks × 4 threads</td><td><code>syncGrid</code></td><td><code>splitScoped_parSeqEq</code></td></tr>
+</tbody>
+</table>
+```
+
+```leanLibCode Examples.Showcase.TiledMatmul (package := paralever) (startLine := 161) (endLine := 172) -stretch
+-- as one fork it is a race: the tile a thread reads was written by its block-mates
+#guard !wfB kernel
+
+-- split at the block scope, every fork is independent, and no barrier survives
+#guard wfB prog
+#guard syncAtFreeB prog
+#guard (match prog with | .par gs => gs.length | _ => 0) == 4
+
+#guard readC prog == answer
+
+example (ρ : Regs) (σ : State) : ParSeqEq (execPar prog ρ) (execSeq prog ρ) σ :=
+  splitScoped_parSeqEq dims 1 kernel (by decide) ρ σ
+```
+
+:::class "steps"
+* All five leave `C = [[90, 100, 110, 120], …, [426, 484, 542, 600]]`, gated against the fold
+  `Σₖ A[i,k] · B[k,j]` rather than against numbers written by hand.
+* Erase the barrier — which is what the unsplit program means to both interpreters — and *every
+  entry of the product is wrong*. That is the anti-vacuity witness for the barrier itself.
+* Reach into a neighbouring block's tile and the split is refused: the groups are the outer fork's
+  threads, and their footprints then overlap.
+:::
+
+# Single-head attention, written four ways
+
+```html
+<table class="dgmt ruled-table">
+<thead><tr><th>way</th><th>fork shape</th><th>scratch</th><th>barrier</th><th>the theorem</th></tr></thead>
+<tbody>
+<tr><td><code>Materialized</code></td><td>16 then 4 threads</td><td><code>S</code>, the <code>N × N</code> scores</td><td><code>synchronize</code></td><td><code>wfB</code> on each fork</td></tr>
+<tr><td><code>Fused</code></td><td>4 threads, one query each</td><td>none</td><td>none</td><td><code>wfB</code>, one fork</td></tr>
+<tr><td><code>PerChannel</code></td><td>8 threads, one output cell each</td><td>none</td><td>none</td><td><code>wfB</code>, weights recomputed</td></tr>
+<tr><td><code>Flash</code></td><td>2 blocks × 2 threads, tiled over keys</td><td>a <code>K</code>/<code>V</code> tile per block</td><td><code>syncAt 1</code></td><td><code>launchScoped_parSeqEq</code></td></tr>
+</tbody>
+</table>
+```
+
+```leanLibCode Examples.Showcase.SelfAttention (package := paralever) (startLine := 275) (endLine := 278) -stretch
+def tile (p : List Nat) : ParProg :=
+  let b := p.getD 0 0; let t := p.getD 1 0
+  block (loadTile b t 0 ++ [syncBlock] ++ stream b t ++ [syncBlock]
+      ++ loadTile b t 1 ++ [syncBlock] ++ stream b t ++ normalize b t)
+```
+
+:::class "steps"
+* `Flash` carries three values across every barrier — the normalizer and one accumulator per
+  channel — each in the cell it will finally occupy, one per thread. That is why the fork is
+  independent once the barrier is compiled.
+* All four leave `O = [[322, 422], [350, 450], [385, 485], [433, 533]]` and `L = [90, 80, 70, 60]`.
+* Erase the barrier and *all twelve numbers are wrong* — `L` alone comes back `[52, 72, 36, 64]`.
+:::
+
+
 # We read MLIR modules and translate them
 
 %%%
@@ -1450,18 +1733,41 @@ iterations become three threads of one fork. Nine labelled pilots are `#guard`ed
 matrix — `tp = 3, fp = 0, fn = 0, tn = 4` over the seven generic-form ones — and emitting the
 program back as MLIR compares memory, footprint, verdict and heap.
 
-# Performance of Paralever
+# The check costs the iteration space, and certifies a speedup of n threads
 
 %%%
-state := "section"
 vertical := some true
 %%%
 
+```html
+<table class="dgmt ruled-table">
+<thead><tr><th><code>n</code></th><th>locations</th><th>threads</th><th>rounds par</th><th>rounds seq</th><th>speedup</th><th>check</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>12</td><td>2</td><td>10</td><td>20</td><td><b>2×</b></td><td>0 ms</td></tr>
+<tr><td>4</td><td>48</td><td>4</td><td>36</td><td>144</td><td><b>4×</b></td><td>0 ms</td></tr>
+<tr><td>8</td><td>192</td><td>8</td><td>136</td><td>1 088</td><td><b>8×</b></td><td>20 ms</td></tr>
+<tr><td>12</td><td>432</td><td>12</td><td>300</td><td>3 600</td><td><b>12×</b></td><td>120 ms</td></tr>
+<tr><td>16</td><td>768</td><td>16</td><td>528</td><td>8 448</td><td><b>16×</b></td><td>520 ms</td></tr>
+<tr><td>20</td><td>1 200</td><td>20</td><td>820</td><td>16 400</td><td><b>20×</b></td><td>1 600 ms</td></tr>
+</tbody>
+</table>
+```
+
 :::class "steps"
-* We measure how long the check takes on matrix multiplication, and what speedup it certifies.
-* On a program with no structure the pass runs to completion and finds almost nothing.
-* We place a race at the very bottom of a run and measure what reaching it costs.
+* The verdict is *every heap · Proved: Yes* at every size: `wfB` accepts, so the threads'
+  footprints are pairwise independent whatever the heap holds.
+* The speedup is exactly `n`, the thread count, and it is certified rather than measured —
+  these are the two `time` values the cost theorem orders, not a wall clock.
+* The check grows with the iteration space it writes out, not with the speedup: `n = 20` is 1 200
+  locations and 1.6 s.
 :::
+
+:::class "more"
+Scroll Down ↓ for more details
+:::
+
+
+## An unstructured program yields little parallelism
 
 :::::hstack
 ```html
@@ -1504,6 +1810,38 @@ vertical := some true
 ```
 
 ```html
+<table class="dgmt ruled-table">
+<thead><tr><th><code>d</code></th><th>instructions</th><th>as written</th><th>autopar, markers off</th><th>regions only</th></tr></thead>
+<tbody>
+<tr><td>32</td><td>63 234</td><td>3 ms</td><td>19 ms — <b>0.15×</b></td><td>5 ms — 0.60×</td></tr>
+<tr><td>128</td><td>173 826</td><td>9 ms</td><td>22 ms — 0.40×</td><td>8 ms — 1.12×</td></tr>
+<tr><td>512</td><td>616 194</td><td>36 ms</td><td>36 ms — <b>1.00×</b></td><td>21 ms — 1.71×</td></tr>
+<tr><td>2048</td><td>2 385 666</td><td>142 ms</td><td>91 ms — 1.56×</td><td>73 ms — <b>1.94×</b></td></tr>
+</tbody>
+</table>
+```
+:::::
+
+:::class "steps"
+* `equiv.prl` — 36 lines, 224 sequential rounds, a serial chain of dependences rather than a
+  loop nest.
+* `autopar` takes *1.63 s* and returns 2 threads at *196* parallel rounds: a speedup of
+  *1.14×*, against 4× on `phases.prl`, which is the same length and *does* split.
+* The pass is sound either way. Where the dependences forbid a split it finds nothing, and says so,
+  rather than reporting a parallelism that is not there.
+:::
+
+:::class "notation"
+`chaos.prl` — a thousand lines, nothing in it parallel. Forking every statement puts 2 072 children
+in and does not break even until `d = 512`; forking only inside the marked regions puts 280 in and
+is ahead from `d = 128`. `n = 8`, `m = 32`, sixteen cores, median of five runs; planning is a
+compile-time cost and is in neither column.
+:::
+
+# A race at the very end of a run is still found
+
+:::::hstack
+```html
 <div class="figwrap">
 <svg viewBox="0 0 430 262" role="img" aria-label="race search time against the number of independent writes before the race">
   <text x="56" y="20" font-size="12.5" font-family="var(--sans)" fill="#334155" font-weight="600">race found — search time (ms)</text>
@@ -1535,84 +1873,6 @@ vertical := some true
 </svg>
 </div>
 ```
-:::::
-
-:::class "more"
-Scroll Down ↓ for more details
-:::
-
-## Matrix multiplication is checked, and its speedup is certified
-
-```html
-<table class="dgmt ruled-table">
-<thead><tr><th><code>n</code></th><th>locations</th><th>threads</th><th>rounds par</th><th>rounds seq</th><th>speedup</th><th>check</th></tr></thead>
-<tbody>
-<tr><td>2</td><td>12</td><td>2</td><td>10</td><td>20</td><td><b>2×</b></td><td>0 ms</td></tr>
-<tr><td>4</td><td>48</td><td>4</td><td>36</td><td>144</td><td><b>4×</b></td><td>0 ms</td></tr>
-<tr><td>8</td><td>192</td><td>8</td><td>136</td><td>1 088</td><td><b>8×</b></td><td>20 ms</td></tr>
-<tr><td>12</td><td>432</td><td>12</td><td>300</td><td>3 600</td><td><b>12×</b></td><td>120 ms</td></tr>
-<tr><td>16</td><td>768</td><td>16</td><td>528</td><td>8 448</td><td><b>16×</b></td><td>520 ms</td></tr>
-<tr><td>20</td><td>1 200</td><td>20</td><td>820</td><td>16 400</td><td><b>20×</b></td><td>1 600 ms</td></tr>
-</tbody>
-</table>
-```
-
-:::class "steps"
-* The verdict is *every heap · Proved: Yes* at every size: `wfB` accepts, so the threads'
-  footprints are pairwise independent whatever the heap holds.
-* The speedup is exactly `n`, the thread count, and it is certified rather than measured —
-  these are the two `time` values the cost theorem orders, not a wall clock.
-* The check grows with the iteration space it writes out, not with the speedup: `n = 20` is 1 200
-  locations and 1.6 s.
-:::
-
-## An unstructured program yields little parallelism
-
-:::class "steps"
-* `equiv.prl` — 36 lines, 224 sequential rounds, a serial chain of dependences rather than a
-  loop nest.
-* `autopar` takes *1.63 s* and returns 2 threads at *196* parallel rounds: a speedup of
-  *1.14×*, against 4× on `phases.prl`, which is the same length and *does* split.
-* The pass is sound either way. Where the dependences forbid a split it finds nothing, and says so,
-  rather than reporting a parallelism that is not there.
-:::
-
-```html
-<div class="dgm">
-  <div class="nd mono">phases.prl<em>16 seq rounds → 4 threads, 4 par · <b>4×</b></em></div>
-  <div class="nd mono bad">equiv.prl<em>224 seq rounds → 2 threads, 196 par · <b>1.14×</b></em></div>
-  <div class="nd mono bad">tally.prl, strength.prl<em>loop-carried → no split at all · <b>1×</b></em></div>
-</div>
-```
-
-```html
-<table class="dgmt ruled-table">
-<thead><tr><th><code>d</code></th><th>instructions</th><th>as written</th><th>autopar, markers off</th><th>regions only</th></tr></thead>
-<tbody>
-<tr><td>32</td><td>63 234</td><td>3 ms</td><td>19 ms — <b>0.15×</b></td><td>5 ms — 0.60×</td></tr>
-<tr><td>128</td><td>173 826</td><td>9 ms</td><td>22 ms — 0.40×</td><td>8 ms — 1.12×</td></tr>
-<tr><td>512</td><td>616 194</td><td>36 ms</td><td>36 ms — <b>1.00×</b></td><td>21 ms — 1.71×</td></tr>
-<tr><td>2048</td><td>2 385 666</td><td>142 ms</td><td>91 ms — 1.56×</td><td>73 ms — <b>1.94×</b></td></tr>
-</tbody>
-</table>
-```
-
-:::class "notation"
-`chaos.prl` — a thousand lines, nothing in it parallel. Forking every statement puts 2 072 children
-in and does not break even until `d = 512`; forking only inside the marked regions puts 280 in and
-is ahead from `d = 128`. `n = 8`, `m = 32`, sixteen cores, median of five runs; planning is a
-compile-time cost and is in neither column.
-:::
-
-
-## A race at the very end of a run is still found
-
-:::class "steps"
-* Two arms each do `k` independent writes, then both write one shared location: the only race is the
-  very last statement either arm runs, at step `2k`.
-* The search reaches it in every case — it replays the schedule against the semantics rather
-  than guessing, so the depth is the cost.
-:::
 
 ```html
 <table class="dgmt ruled-table">
@@ -1626,11 +1886,13 @@ compile-time cost and is in neither column.
 </tbody>
 </table>
 ```
+:::::
 
-:::class "notation"
-On `race.prl` the two readings are separated as well as refused: parallel leaves `x[0] ↦ 7`,
-sequential leaves `x[0] ↦ 9`, and the refusal names the locations and the threads —
-`T0, T1 write to: {x[0]}`.
+:::class "steps"
+* Two arms each do `k` independent writes, then both write one shared location: the only race is the
+  very last statement either arm runs, at step `2k`.
+* The search reaches it in every case — it replays the schedule against the semantics rather
+  than guessing, so the depth is the cost.
 :::
 
 # Limitations and Future Work
@@ -1648,10 +1910,12 @@ state := "section"
   * `ParM` is an inductive type, so every program it can express terminates.
 * *A computed address widens the footprint.*
   * `A[B[i]]` has a subscript the text does not determine, so the syntactic footprint might claim all of `A`.
-* *TODO:* Expand the "program" representation for practical usage.
-  * Introduce locks, atomics annd other synchronization primitives.
-  * Expand memory model to generalized conditions so that any backend memory model(like stack-heap, any memory hierarchy, counting sheeps, etc.) can be supported.
-  * Expand the thread model to support a generalized conditions, so that any model satisfying them like grids and blocks, similar to CUDA and TPU frameworks, will work.
+* *Independence is not commutativity.*
+  * Two atomic increments of one cell commute, and Bernstein refuses them. Admitting atomics means
+    weakening `Indep` to `Commutes`, which is the next generalization after the two models.
+* *A barrier inside a loop is out of reach of the split.*
+  * `syncPhases` cuts a flat statement list, and a loop is one statement in it. A bounded `for` is
+    written out before the split sees it, so the cost is code size linear in the trip count.
 :::
 
 # Thank you

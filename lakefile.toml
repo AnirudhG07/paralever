@@ -78,43 +78,20 @@ name = "verso-slides"
 scope = "leanprover"
 rev = "v4.37.0-rc2"
 
-# The decks, as libraries so `import Slides` and `import IspSlides` resolve from SlidesMain.
-# Without these, Lake builds SlidesMain but never builds the decks, and the imports fail.
-# One lib per deck, each rooted in its own folder: the module name stays the bare deck name,
-# and each deck declares exactly the highlighted facets its own slides read.
+# The deck, as a library so `import IspSlides` resolves from SlidesMain. Without it, Lake builds
+# SlidesMain but never builds the deck, and the import fails. The deck declares exactly the
+# highlighted facets its own slides read.
 #
 # `leanLibCode` blocks read the highlighted source of Paralever declarations, so Lake must build
-# that facet before elaborating a deck. Named per module, not `@paralever:highlighted` — a deck is
-# itself a lib in this package, so the whole-package form makes it depend on its own highlighted
+# that facet before elaborating the deck. Named per module, not `@paralever:highlighted` — the deck
+# is itself a lib in this package, so the whole-package form makes it depend on its own highlighted
 # facet (build cycle).
 #
-# `allowNonModules` is set on all three slide units: `verso-slides` sets `requiresModuleSystem`, so
+# `allowNonModules` is set on both slide units: `verso-slides` sets `requiresModuleSystem`, so
 # every importer without a `module` header draws a warning. A deck cannot take one — under the
-# module system a declaration is private by default, and `%doc Slides` in SlidesMain reads the
+# module system a declaration is private by default, and `%doc IspSlides` in SlidesMain reads the
 # deck's `#doc` across module boundaries. The opt-out is Lake's own, documented beside
 # `requiresModuleSystem` in Lake/Config/LeanConfig.lean.
-[[lean_lib]]
-name = "Slides"
-srcDir = "slides/src/main"
-allowNonModules = true
-needs = [
-  "@paralever/+Paralever.Core.ParM:highlighted",
-  "@paralever/+Paralever.Core.Semantics:highlighted",
-  "@paralever/+Paralever.Core.Access:highlighted",
-  "@paralever/+Paralever.Theory.Sequentialize:highlighted",
-  "@paralever/+Paralever.Theory.WellFormedCanonical:highlighted",
-  "@paralever/+Paralever.Lib.Block:highlighted",
-  "@paralever/+Examples.Programs.SumArray:highlighted",
-  "@paralever/+Examples.Programs.CompareSwap:highlighted",
-  "@paralever/+Examples.Programs.MatMul:highlighted",
-  "@paralever/+Lang.Core.Prog:highlighted",
-  "@paralever/+Lang.Core.Analysis:highlighted",
-  "@paralever/+Paralever.AutoPar.Plan:highlighted",
-  "@paralever/+Paralever.AutoPar.Dag:highlighted",
-  "@paralever/+Paralever.AutoPar.Sound:highlighted",
-  "@paralever/+Paralever.AutoPar.Rewrite:highlighted",
-]
-
 [[lean_lib]]
 name = "IspSlides"
 srcDir = "slides/src/isp"
@@ -123,6 +100,13 @@ needs = [
   "@paralever/+Paralever.Core.ParM:highlighted",
   "@paralever/+Paralever.Core.Semantics:highlighted",
   "@paralever/+Paralever.Core.Access:highlighted",
+  "@paralever/+Paralever.Memory.Basic:highlighted",
+  "@paralever/+Paralever.Memory.Alias:highlighted",
+  "@paralever/+Paralever.Threads.Basic:highlighted",
+  "@paralever/+Paralever.Threads.Boxed:highlighted",
+  "@paralever/+Lang.Core.Scoped:highlighted",
+  "@paralever/+Examples.Showcase.TiledMatmul:highlighted",
+  "@paralever/+Examples.Showcase.SelfAttention:highlighted",
   "@paralever/+Paralever.Theory.Sequentialize:highlighted",
   "@paralever/+Paralever.Theory.WellFormedCanonical:highlighted",
   "@paralever/+Paralever.AutoPar.Rewrite:highlighted",
