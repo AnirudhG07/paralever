@@ -7,7 +7,7 @@ import Paralever.AutoPar.Rewrite
 
 Three programs whose rewrite used to change the answer. Each one pins a different reason a register
 may not cross a fork boundary. The last section compares the two routes on all three.
--- ref: docs/autopar.md -/
+-- ref: docs/proving/autopar.md -/
 
 namespace Paralever.Test.AutoPar
 open Paralever Paralever.Lang Paralever.Lang.ParProg Paralever.AutoPar
@@ -86,7 +86,7 @@ example : noRegFlow [paralever { [10] := 1 }, paralever { [11] := 2 }] = true :=
 `autoPar` proposes and `wfB` checks, per program; `AutoPar.rewrite` is proved for every program and
 so refuses more. These gates pin where the two disagree, and they are expected to **fail** when the
 gate is weakened — that failure is the notification, not a break.
--- ref: docs/autopar.md § The two routes -/
+-- ref: docs/proving/autopar.md § The two routes -/
 
 /-- The N: both routes fork it, and `rewrite` reaches the dependence DAG's bound. -/
 example : hasPar (autoPar nShape) = true := by decide

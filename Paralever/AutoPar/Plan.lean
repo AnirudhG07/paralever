@@ -5,7 +5,7 @@ import Paralever.AutoPar.Chain
 A `Plan` is a **two-level consecutive partition** of the unit chain: units group into threads,
 threads group into stages, and nothing is ever reordered. That restriction is what makes the rewrite
 provable with `par_block_heap` alone — a scheduler that moved units past one another would need a
-commutation theorem instead. -- ref: docs/autopar-algorithm.md § The shape of a plan -/
+commutation theorem instead. -- ref: docs/proving/autopar-algorithm.md § The shape of a plan -/
 
 namespace Paralever.AutoPar
 open Paralever Paralever.Lang Paralever.Lang.ParProg
@@ -27,7 +27,7 @@ def planUnits (pl : Plan) : List ParProg := pl.flatten.flatten
 
 One left-to-right pass. Each unit either extends the current thread, opens a new thread beside it,
 or forces a new stage — and the three cases are exactly the three ways a dependence can fall.
--- ref: docs/autopar-algorithm.md § The pass -/
+-- ref: docs/proving/autopar-algorithm.md § The pass -/
 
 /-- Does `x` conflict with anything in `ts`, so that no fork may hold them side by side?
 -- ref: Lang/Core/Analysis.lean `canParSeg` -/

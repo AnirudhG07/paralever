@@ -4,7 +4,7 @@ import Lang.Report
 /-! # The `.prl` examples, as build gates
 
 Every example reads, compiles, prints back as itself, and carries the verdict its header claims.
--- ref: `docs/prl.md` -/
+-- ref: `docs/language/prl.md` -/
 
 namespace Test.Lang
 open Paralever Paralever.Lang
@@ -44,7 +44,7 @@ private def compiled (e : Entry) : Option Compiled := (ofString e.src).toOption
   (fun c => c.layout.wfB && c.layout.covers (ParProg.footprintOf c.prog)))
 
 -- `race` is racy at the heap it declares; `scatter` and `branch` are not, which is what the
--- syntactic footprint's over-approximation costs -- ref: docs/block-ir.md
+-- syntactic footprint's over-approximation costs -- ref: docs/language/block-ir.md
 #guard (corpus.find? (·.name == "race")).all (fun e => (compiled e).all
   (fun c => !(raceSites (ParProg.execPar c.prog (fun _ => 0)) c.layout.state).isEmpty))
 #guard ["scatter", "branch"].all (fun nm => (corpus.find? (·.name == nm)).all (fun e =>
@@ -167,7 +167,7 @@ private def arenaBases (ds : List LDecl) : List Loc := (Arena.of ds).bufs.map (f
 A `synchronize` ends a phase: `autoPar` plans each phase on its own and keeps the barrier. The pair
 below is why the construct exists — the two phases write disjoint buffers and only read `A`, so
 Bernstein accepts one fork of eight, and the barrier is the only thing that splits it.
--- ref: `docs/autopar.md` § Synchronization -/
+-- ref: `docs/proving/autopar.md` § Synchronization -/
 
 private def phasesSrc : String := include_str "../Examples/Language/phases.prl"
 private def withoutSynchronize : String :=
@@ -203,7 +203,7 @@ example (us : List ParProg) : ParProg.joinPhases (ParProg.phases us) = us :=
 `{ … } :: "name"` is a `ParProg.label`, so nothing a theorem can see changes: the footprint, the
 verdict and the heap are those of the same statements written bare. `flatten` stops at a label, so
 to `autoPar` a region is one opaque unit; `autoParIn` is what looks inside one.
--- ref: `docs/autopar.md` § Regions -/
+-- ref: `docs/proving/autopar.md` § Regions -/
 
 private def regionSrc : String :=
   "buf A[4]\nbuf B[4]\n\nA[0] := 1\nA[1] := 2\n\n{\n  B[0] := 3\n  B[1] := 4\n} :: \"fill B\"\n"
@@ -242,9 +242,9 @@ private def compiledOf (src : String) : Option Compiled := (ofString src).toOpti
 
 `AutoPar.rewrite` uses `atoms`, which `AutoPar/Chain.lean` proves flattens back to the chain the
 pass was given. The greedy route uses `atomsFast`, which cuts in the same places in one pass
-instead of `n²` (`docs/autopar.md` § Regions). Nothing proves them equal, so every example in the
+instead of `n²` (`docs/proving/autopar.md` § Regions). Nothing proves them equal, so every example in the
 corpus checks it, phase by phase, on the program and on its parallelization.
--- ref: `docs/autopar.md` § Regions -/
+-- ref: `docs/proving/autopar.md` § Regions -/
 
 private def sameAtoms (p : ParProg) : Bool :=
   (ParProg.phases (ParProg.flatten p)).all fun ph => ParProg.atomsFast ph == ParProg.atoms ph
@@ -260,7 +260,7 @@ private def sameAtoms (p : ParProg) : Bool :=
 
 `A[0] := 1` and the two stores after it are pairwise independent, so without the print `autoPar`
 forks all three. The print groups with nothing, so the store it follows cannot be forked past the
-point its value was observed. -- ref: `docs/print.md` § Erased, and a barrier -/
+point its value was observed. -- ref: `docs/language/print.md` § Erased, and a barrier -/
 
 private def withoutPrint : String :=
   "buf A[4]
@@ -288,7 +288,7 @@ A[2] := 3
 /-! ## `else if` is the nest
 
 `ParProg` has one `ifElse`, so a chain is sugar for the nest and prints back as one.
--- ref: `docs/prl.md` § Conditions -/
+-- ref: `docs/language/prl.md` § Conditions -/
 
 #guard progOf "buf A[1]\n%k := A[0]\nif %k == 0 { [0] := 1 } else if %k == 1 { [0] := 2 }"
      == progOf "buf A[1]\n%k := A[0]\nif %k == 0 { [0] := 1 } else { if %k == 1 { [0] := 2 } }"
@@ -298,7 +298,7 @@ A[2] := 3
 /-! ## A call is its body, written out
 
 A `def` reaches no `ParProg` node, so the program a file with calls compiles to is the program the
-written-out file compiles to — register indices included. -- ref: `docs/prl.md` § Functions -/
+written-out file compiles to — register indices included. -- ref: `docs/language/prl.md` § Functions -/
 
 private def sqDef : String :=
   "def square(A, i) {\n  %t := A[i]\n  A[i] := %t * %t\n}\nbuf A[4] = 1, 2, 3, 4\n"
@@ -340,9 +340,9 @@ private def forkedCalls : String :=
 
 /-! ## Hygiene is what lets the pass fork two calls
 
-`noRegFlow` refuses to split a chain whose statements share a register (`docs/autopar.md`), so three
+`noRegFlow` refuses to split a chain whose statements share a register (`docs/proving/autopar.md`), so three
 calls that all wrote the body's `%v` would be sequential by construction. Each call's registers are
-its own, so the pass puts the three in one fork. -- ref: `docs/prl.md` § Hygiene -/
+its own, so the pass puts the three in one fork. -- ref: `docs/language/prl.md` § Hygiene -/
 
 private def threeCalls : String :=
   "def step(Out, In, i) { %v := In[i]\n  Out[i] := %v + 1 }\n" ++
@@ -355,7 +355,7 @@ private def threeCalls : String :=
 
 The claim compiles the file twice, with each side's body written out where the `assert` stands.
 Everything else is shared, which is what gives the two programs one initial heap — the gate below
-is that the declarations come out identical, not merely equivalent. -- ref: `docs/equivalence.md` -/
+is that the declarations come out identical, not merely equivalent. -- ref: `docs/proving/equivalence.md` -/
 
 private def claimOf (src : String) : Option Claim := (ofString src).toOption.bind (·.claim)
 
@@ -390,7 +390,7 @@ private def twoSorts : String :=
 
 The keyword is the only difference in the surface, and the strength is the only difference in the
 `Claim`. What it adds is `regs`: both sides' *written* registers, derived rather than named, and a
-fork writes none the parent can see. -- ref: `docs/equivalence.md` § What `assertParSeq` adds -/
+fork writes none the parent can see. -- ref: `docs/proving/equivalence.md` § What `assertParSeq` adds -/
 
 private def strongSrc : String :=
   "def up(A) { %x := A[0]\n  A[0] := %x }\ndef dn(A) { %x := A[0]\n  %z := %x + 1\n  A[0] := %x }\n" ++
@@ -538,7 +538,7 @@ private def rejected (src : String) : Bool := (ofString src).toOption.isNone
 
 /-! ## `let` is `buf` with the shape read off the initializer
 
--- ref: `docs/prl.md` § Variables -/
+-- ref: `docs/language/prl.md` § Variables -/
 
 private def printOf (src : String) : Option String := (ofString src).toOption.map toPrl
 
@@ -577,7 +577,7 @@ A slice is a *view*: the cells are the buffer's and nothing is copied, so the bo
 subscript gets is the slice's cells rather than the whole buffer's. That is what turns a
 per-thread computed index from an over-approximation into an independence proof.
 
--- ref: `docs/prl.md` § Slices; `Paralever/Lib/ArrRef.lean` -/
+-- ref: `docs/language/prl.md` § Slices; `Paralever/Lib/ArrRef.lean` -/
 
 /-- `wfB` on a compiled source, or `none` when it does not compile. -/
 private def wfOf (src : String) : Option Bool :=
@@ -643,7 +643,7 @@ private def whole : String :=
 
 `%r := n + 1` read `n` as an address and then could not continue, so a `const` or a loop variable
 could not be computed with at all. The rule the reader enforces is about *loads*
-(`docs/block-ir.md`), and a `const` is not one — only the environment knows which a bare name is. -/
+(`docs/language/block-ir.md`), and a `const` is not one — only the environment knows which a bare name is. -/
 
 -- the `const` folds to its value, and the expression around it is the one that was written
 #guard printOf "const n = 4\nbuf A[1]\n%p := n + 1\nA[0] := %p"
@@ -669,7 +669,7 @@ could not be computed with at all. The rule the reader enforces is about *loads*
 That totality is why no theorem about a register carries a definedness side condition, and it is
 also why the check belongs in `Lower`, where the program text is still there to look at: a read
 is refused when no assignment reaches it on every path (`P115`).
--- ref: `docs/prl.md` § Registers -/
+-- ref: `docs/language/prl.md` § Registers -/
 
 private def rejects (src : String) : Bool :=
   match ofString src with

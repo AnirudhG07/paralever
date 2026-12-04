@@ -8,7 +8,7 @@ consumption itself is in `Lang/Compile/Lower.lean`, because it happens at loweri
 becomes a literal before any program exists, so no `ParProg` constructor and no `ParM` constructor
 is spent on it.
 
-Rationale, and why not a run-time read: `docs/prl.md` § Input. -/
+Rationale, and why not a run-time read: `docs/language/prl.md` § Input. -/
 
 namespace Paralever.Lang
 

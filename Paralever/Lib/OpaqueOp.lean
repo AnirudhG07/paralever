@@ -8,11 +8,11 @@ interface, `reads R / writes W / net effect f`. The footprint is then a *theorem
 (`opaqueOp_accesses`), not an annotation, because `f` is an ordinary pure function and pure
 functions have no footprint.
 
-Rationale: `docs/opaque-ops.md`. -/
+Rationale: `docs/proving/opaque-ops.md`. -/
 
 namespace Paralever
 
--- ref: docs/opaque-ops.md; DPJ OOPSLA'09 §2-3 (region declarations, effect over-approximation)
+-- ref: docs/proving/opaque-ops.md; DPJ OOPSLA'09 §2-3 (region declarations, effect over-approximation)
 
 /-! ### Building blocks -/
 
@@ -80,7 +80,7 @@ theorem writeAll_wellformed (ps : List (Loc × Val)) (σ : State) :
   | cons p ps ih => obtain ⟨l, v⟩ := p; simp only [writeAll, WellFormed]; exact ih _
 
 /-- `zip` can only shorten, so the locations actually written are a sub-list of `W`. This is why
-`opaqueOp`'s writes are `⊆ W` rather than `= W` — the sound direction, see `docs/opaque-ops.md`. -/
+`opaqueOp`'s writes are `⊆ W` rather than `= W` — the sound direction, see `docs/proving/opaque-ops.md`. -/
 @[grind .]
 theorem zip_fst_subset (W : List Loc) (vals : List Val) :
     ∀ l ∈ (W.zip vals).map Prod.fst, l ∈ W := by
@@ -147,7 +147,7 @@ theorem opaqueOp_wellformed (R W : List Loc) (f : List Val → List Val) (σ : S
 
 /-- **The declared footprint is the real one**: reads are exactly `R`, writes lie within `W`. Proved
 for every `f`, so it is a theorem rather than an annotation — and a user who declares `W` too large
-gets a weaker theorem, never a wrong one. -- ref: `docs/opaque-ops.md` -/
+gets a weaker theorem, never a wrong one. -- ref: `docs/proving/opaque-ops.md` -/
 @[grind .]
 theorem opaqueOp_accesses (R W : List Loc) (f : List Val → List Val) (σ : State) :
     (accesses (opaqueOp R W f) σ).reads = R ∧

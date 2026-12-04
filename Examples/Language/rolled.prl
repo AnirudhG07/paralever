@@ -6,7 +6,7 @@
 -- write `C[i, j]` depends on the sequential coordinate and is still injective across threads,
 -- because thread `i` owns the twelve consecutive cells `C[i, 0..12)`.
 --
--- Gated by `Test/Roll.lean`. -- ref: `docs/loops.md`
+-- Gated by `Test/Roll.lean`. -- ref: `docs/language/loops.md`
 
 buf A[12, 12] = 3
 buf B[12, 12] = 4

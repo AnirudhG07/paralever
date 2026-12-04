@@ -18,7 +18,7 @@ the old single line misleading. **This heap** is the one the file's `buf` initia
 `raceSites` decides it exactly. **Any heap** is the universally quantified question, which `wfB`
 decides when it accepts and the bounded search of `Lang/Core/Heaps.lean` attacks when it does not.
 The two are printed as one line when they agree and as two when they differ.
--- ref: `docs/general-heap.md` § The two parts -/
+-- ref: `docs/language/general-heap.md` § The two parts -/
 
 /-- How a cell is contended: the three Bernstein clauses, in words. -/
 def conflictWord (st : RaceSite) (l : Loc) : String :=
@@ -40,7 +40,7 @@ def editText (c : Compiled) (h : Heap) : String :=
   else ", ".intercalate (h.edits.map (fun (l, v) => c.locName l ++ " = " ++ toString v))
 
 /-- Why the general question is still open: what `wfB` refused over, and how far the search looked.
--- ref: `docs/general-heap.md` § What `inconclusive` means -/
+-- ref: `docs/language/general-heap.md` § What `inconclusive` means -/
 def openText (c : Compiled) (probed : Nat) : String :=
   let site := match refusedAt c.prog with
     | some st => " over " ++ clipNames c.locName 6 st.conflicts
@@ -55,7 +55,7 @@ def openText (c : Compiled) (probed : Nat) : String :=
 **`wfB` accepting settles both halves without a run.** `wfB_wellFormed` holds at every heap, and the
 declared heap is one of them, so `raceSites` would return `[]` by theorem — asking it is the only
 step here whose cost is the program's own, and a rolled nest is exactly the program whose iteration
-space nothing else walks. -- ref: `docs/loops.md` § What rolling does not make cheap -/
+space nothing else walks. -- ref: `docs/language/loops.md` § What rolling does not make cheap -/
 def verdictParts (c : Compiled) : List (String × String) :=
   if ParProg.wfB c.prog then
     [("every heap", "Proved: Yes — wfB accepts: the threads' footprints are pairwise independent")]
@@ -80,7 +80,7 @@ def verdictParts (c : Compiled) : List (String × String) :=
 
 A claim is a second question about the same file, so it is reported as a second block rather than
 folded into the first: the `verdict` lines are about the left program alone, exactly as they are
-for a file with no claim. -- ref: `docs/equivalence.md` -/
+for a file with no claim. -- ref: `docs/proving/equivalence.md` -/
 
 /-- Whether a side's parallel reading is known well formed, which is what makes the claim's theorem
 available: `wfB` decides it at every heap, and the exact check decides it at this one. -/
@@ -99,7 +99,7 @@ def comparedWord (cl : Claim) : String :=
 declares, plus whether that comparison extends to every schedule of both. An `assertParSeq`
 compares the final register file as well, so its two halves are reported separately — a register
 disagreement is a different fault from a cell disagreement and names different things.
--- ref: `docs/equivalence.md` § What `assertParSeq` adds -/
+-- ref: `docs/proving/equivalence.md` § What `assertParSeq` adds -/
 def claimParts (c : Compiled) (cl : Claim) : String × String :=
   let ρ : Regs := fun _ => 0
   let σ := c.layout.state

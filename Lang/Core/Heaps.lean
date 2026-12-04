@@ -11,7 +11,7 @@ collide?* This file searches for one, by probing the cells whose loaded values b
 The search is bounded, so finding nothing is `unknown` and never `proved` — the complete answer for
 every heap is `wfB`, and this is what runs when `wfB` has refused. Finding something is decisive:
 `raceSites` is exact at the heap it is given (`raceSites_nil_iff`), so a hit refutes
-`∀ σ, ParSeqEq …` outright. -- ref: `docs/general-heap.md` -/
+`∀ σ, ParSeqEq …` outright. -- ref: `docs/language/general-heap.md` -/
 
 namespace Paralever.Lang
 open Paralever
@@ -54,6 +54,7 @@ def loadCells : ParProg → List Loc
   | .storeAt _ _ _ => []
   | .ifElse _ t e  => loadCells t ++ loadCells e
   | .synchronize   => []
+  | .syncAt _       => []
   | .print _       => []
   -- a nest's reads are at affine subscripts of a point, so probing one would mean guessing the
   -- point; left out rather than approximated, exactly as a `loadAt`'s own cell is
@@ -133,7 +134,7 @@ end
 
 /-- Why `footprintOf` is a bound and not the footprint. These are the only two constructors that
 widen it, and `footprintExact` is their conjunction read as one `Bool` — this says *which*, because
-that is what a reader needs to know to narrow it. -- ref: `docs/block-ir.md` -/
+that is what a reader needs to know to narrow it. -- ref: `docs/language/block-ir.md` -/
 def ParProg.widenedBy (s : ParProg) : List String :=
   (if hasComputed s then
      ["a computed address contributes every cell of its buffer"] else [])

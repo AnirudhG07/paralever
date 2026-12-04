@@ -20,7 +20,7 @@ Three things are gated, because each is a separate claim.
 * **The nest the front end built is the nest the theory decides.** `rolled.prl`'s program is read
   through `prl_file`, so `decide` sees a `LoopNest` literal and never the reader.
 
-Rationale: `docs/loops.md` § Rolling. -/
+Rationale: `docs/language/loops.md` § Rolling. -/
 
 namespace Paralever.Test.Roll
 open Paralever Paralever.Lang Paralever.Lang.ParProg

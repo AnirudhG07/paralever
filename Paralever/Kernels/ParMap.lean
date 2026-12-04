@@ -58,7 +58,7 @@ theorem parMap_par_seq_eq {α β : Type} (f : List α → β) (chunks : List (Li
 
 Every branch is a `ParM.pure`, so there is no memory traffic at all: `work = 0`, hence `time = 0` for
 both versions. A speedup from pure parallel work is invisible to this cost model, which counts
-memory rounds — see `docs/cost.md`. -/
+memory rounds — see `docs/evaluation/cost.md`. -/
 
 /-- `seqMap` computes `chunks.map f` and leaves the heap exactly as it found it. -/
 @[simp, grind .]
@@ -81,7 +81,7 @@ theorem parMap_eq_map {α β : Type} (f : List α → β) (chunks : List (List �
   exact seqMap_eq_map f chunks σ
 
 /-- Zero memory operations, for any chunking — `work` counts reads and writes, and there are none.
--- ref: `docs/cost.md` -/
+-- ref: `docs/evaluation/cost.md` -/
 theorem work_parMap_zero {α β : Type} (f : List α → β) (chunks : List (List α)) (σ : State) :
     work (parMap f chunks) σ = 0 := by
   show work (ParM.parAll (chunks.map (fun c => ParM.pure (f c)))) σ = 0

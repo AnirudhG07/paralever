@@ -10,7 +10,7 @@ same thing?
 They are not the same question and the second does not reduce to the first. What it reduces to is
 the first, twice, plus an equality between the two programs' **sequential** readings — and that
 last part has nothing to do with parallelism. Rationale, and the boundary of what is decided:
-`docs/equivalence.md`. -/
+`docs/proving/equivalence.md`. -/
 
 namespace Paralever.Lang
 open Paralever
@@ -27,7 +27,7 @@ private to its run. Nor is termination: `ParM` is inductive, so every program he
 The quantifier ranges over the outcomes each program *reaches*, so a program all of whose schedules
 race satisfies this vacuously — which is why both sides' well-formedness is a hypothesis of the
 theorem below and not a remark on it.
--- ref: `docs/equivalence.md` § What the statement says -/
+-- ref: `docs/proving/equivalence.md` § What the statement says -/
 def AgreeOn (cells : List Loc) (p q : ParProg) (ρ : Regs) (σ : State) : Prop :=
   ∀ r₁ σ₁ r₂ σ₂,
     Reaches (.run (execPar p ρ) σ) (.run (.pure r₁) σ₁) →
@@ -83,7 +83,7 @@ theorem agreeOn_of_wfB {p q : ParProg} {cells : List Loc} {ρ : Regs} {σ : Stat
 /-- **Reflexivity is not free.** A program agrees with *itself* only once its parallel reading is
 well formed: a fork can race and still reach two different heaps, so the relation fails at `p = q`
 without the hypothesis. This is the anti-vacuity check on `AgreeOn` — a relation every pair
-satisfied would say nothing. -- ref: `docs/equivalence.md` § What the statement says -/
+satisfied would say nothing. -- ref: `docs/proving/equivalence.md` § What the statement says -/
 theorem AgreeOn.refl_of_wellFormed {cells : List Loc} {p : ParProg} {ρ : Regs} {σ : State}
     (hp : WellFormed (execPar p ρ) σ) : AgreeOn cells p p ρ σ :=
   agreeOn_of_wellFormed hp hp (by simp [agreeB])
@@ -105,7 +105,7 @@ theorem AgreeOn.mono {cells sub : List Loc} {p q : ParProg} {ρ : Regs} {σ : St
 `AgreeOn` drops the register file because two programs need not name the same registers. When they
 do, dropping it hides a difference — a side can carry an extra `%r := …` and still agree at every
 cell. `AgreeParSeq` compares the pair `ParSeqEq` quantifies, so an `assert` can be stated at the
-metatheorem's own strength. -- ref: `docs/equivalence.md` § What `assertParSeq` adds -/
+metatheorem's own strength. -- ref: `docs/proving/equivalence.md` § What `assertParSeq` adds -/
 
 /-- **Two programs agree on `cells` and at `regs`.** `AgreeOn`'s conclusion together with the final
 register file compared at the named registers: the outcome `ParSeqEq` quantifies is the pair
@@ -114,7 +114,7 @@ register file compared at the named registers: the outcome `ParSeqEq` quantifies
 The registers are a *list* for the same reason the cells are: `Regs` is a function, so equality on
 all of it is not decidable, and a program's register file is only as observable as the registers
 named. `Lang/Compile/Lower.lean`'s `claimRegs` derives the list as both sides' written registers, so
-a file cannot name the wrong set. -- ref: `docs/equivalence.md` § What `assertParSeq` adds -/
+a file cannot name the wrong set. -- ref: `docs/proving/equivalence.md` § What `assertParSeq` adds -/
 def AgreeParSeq (cells : List Loc) (regs : List Reg) (p q : ParProg) (ρ : Regs) (σ : State) : Prop :=
   ∀ r₁ σ₁ r₂ σ₂,
     Reaches (.run (execPar p ρ) σ) (.run (.pure r₁) σ₁) →

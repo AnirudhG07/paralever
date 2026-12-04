@@ -159,7 +159,7 @@ does exactly that. The barrier is what keeps them apart.
 A barrier is outside this route: `emit` wraps every stage in a `par`, so one reaching the plan would
 land inside a thread, and carrying a register across it needs a liveness condition `rewriteOk` does
 not state. `ParProg.autoPar` is the route that honours a barrier, and `parReport` uses it for a
-program that has one. -- ref: `docs/autopar.md` § Synchronization -/
+program that has one. -- ref: `docs/proving/autopar.md` § Synchronization -/
 
 def synchronized : Compiled := prl_file "../Language/phases.prl"
 

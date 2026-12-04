@@ -16,7 +16,7 @@ instantiated for `ParProg` rather than for Coq's polyhedral IR. Independence is 
 is no read-versus-read clause — which is what lets gemm through, since a whole row of iterations
 shares `A`'s row.
 
-Rationale: `docs/loops.md`. -/
+Rationale: `docs/language/loops.md`. -/
 
 namespace Paralever.Nest
 open Paralever Paralever.Box
@@ -78,7 +78,7 @@ An address disjointness argument that compares buffers needs each address to be 
 
 `grind` rather than `omega` throughout: `Loc` is an `abbrev` for `Nat`, and `omega` does not unfold
 it when it decides which subterms are integer atoms, so `a.base` is opaque to it and every goal
-reads as "no usable constraints". `ArrRef.loc_mem` is the same wall. -- ref: `docs/loops.md` -/
+reads as "no usable constraints". `ArrRef.loc_mem` is the same wall. -- ref: `docs/language/loops.md` -/
 
 /-- **A point of the box never addresses higher than the box's largest point.** One induction on
 the bounds, which `InBox` ties to the point's own length -- so there is no ragged case to handle,
@@ -130,7 +130,7 @@ theorem base_le_addr (a : AffAccess) (p : List Nat) : a.base ≤ a.addr p := by
 `base + off + dotN coeffs (maxPoint sizes)`. Unconditional — no `inBounds` hypothesis — because
 `dotN_le_maxPoint` bounds the offset at every point of the box. This is the bound a rolled nest's
 footprint gets, exactly as `ArrRef.cells` is the bound a computed subscript gets.
--- ref: `docs/loops.md` § The footprint fallback -/
+-- ref: `docs/language/loops.md` § The footprint fallback -/
 def AffAccess.span (sizes : List Nat) (a : AffAccess) : List Loc :=
   (List.range (a.off + dotN a.coeffs (maxPoint sizes) + 1)).map (fun i => a.base + i)
 
@@ -230,7 +230,7 @@ sequential levels' span, so a thread's cells form a block of `innerSpan` consecu
 two threads own two blocks. At `innerSpan = 1` this is "row-major over the forked levels and blind
 to the rest" — `A[i]` accumulated over `j`; at `innerSpan = sizes.drop d`'s span it is row-major
 over the whole box — `C[i,j]` written by a nest that forks `i` only. Both are shapes PolyBench is
-made of, and one clause decides them. -- ref: `docs/loops.md` § Injective in the forked levels -/
+made of, and one clause decides them. -- ref: `docs/language/loops.md` § Injective in the forked levels -/
 def outerInjective (sizes : List Nat) (d : Nat) (a : AffAccess) : Bool :=
   a.coeffs.length == sizes.length
     && a.coeffs.take d == (strides (sizes.take d)).map (fun c => c * innerSpan sizes d a)
@@ -274,7 +274,7 @@ theorem mul_add_inj {S x t y t' : Nat} (ht : t < S) (ht' : t' < S)
 
 /-! ## The certificate
 
-Two clauses, and the two that were tried and rejected are recorded in `docs/loops.md`. The first
+Two clauses, and the two that were tried and rejected are recorded in `docs/language/loops.md`. The first
 accepted two accesses on one buffer when they had the same coefficients and *different* constant
 offsets, which accepted `A[i] := A[i-1] + 1`; the second guarded the write-versus-write loop with
 `w == w' ||` and so skipped the self-pair, which is the pair that matters most. Both were the same

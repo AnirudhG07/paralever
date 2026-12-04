@@ -11,12 +11,12 @@ facts: `dst` injective, and `dst` outside the read region.
 
 Does for `Σ` what `Kernels/MapArray.lean` does for elementwise map.
 
-Rationale: `docs/reductions.md`. -/
+Rationale: `docs/proving/reductions.md`. -/
 
 namespace Paralever
 open Paralever.Loop
 
--- ref: docs/reductions.md; Blom et al. STTT'21 §3 (iteration contracts encoding data dependences)
+-- ref: docs/proving/reductions.md; Blom et al. STTT'21 §3 (iteration contracts encoding data dependences)
 
 /-! ### The fold -/
 
@@ -40,7 +40,7 @@ def reduceInto {α : Type} (body : Nat → α → ParM α) (m : Nat) (init : α)
 /-! ### Fold lemmas — the fuel induction, written once
 
 Hypotheses are `∀ σ'` because a reduction body's footprint depends on indices, not on state;
-see `docs/reductions.md`. -/
+see `docs/proving/reductions.md`. -/
 
 /-- A fold of well-formed bodies is well-formed: the fold itself introduces no `par` node. -/
 @[grind .]

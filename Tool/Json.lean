@@ -4,7 +4,7 @@ import Lang.Report
 
 Hand-rolled, because the only dependency this project has is Mathlib and a JSON writer is forty
 lines. Nothing here decides anything: every field is a value `Lang.checkReport` already computes,
-so the text report and the JSON cannot disagree. -- ref: `docs/cli.md` § `--json` -/
+so the text report and the JSON cannot disagree. -- ref: `docs/language/cli.md` § `--json` -/
 
 namespace Paralever.Tool
 open Paralever Paralever.Lang

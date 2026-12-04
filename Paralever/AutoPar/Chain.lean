@@ -4,7 +4,7 @@ import Lang.Core.Analysis
 
 The rewrite moves statements between nesting levels and never changes their order: a chain becomes
 segments, segments become threads, threads become stages. Each step is one regrouping, so one lemma
-(`runSeq_block_map`) covers all of them. -- ref: docs/autopar-algorithm.md § Why regrouping -/
+(`runSeq_block_map`) covers all of them. -- ref: docs/proving/autopar-algorithm.md § Why regrouping -/
 
 namespace Paralever.AutoPar
 open Paralever Paralever.Lang Paralever.Lang.ParProg
@@ -62,7 +62,7 @@ theorem runSeq_flatten_all :
     (∀ (p : ParProg) (ρ : Regs) (σ : State),
         runSeq (execSeq (block (flatten p)) ρ) σ = runSeq (execSeq p ρ) σ)
     ∧ (∀ (_ : List ParProg), True) := by
-  refine mutualInduction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  refine mutualInduction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
   · intro r l ρ σ; rfl
   · intro l e ρ σ; rfl
   · intro r e ρ σ; rfl
@@ -80,6 +80,8 @@ theorem runSeq_flatten_all :
   · intro _ _ _ _; trivial
   · intro _ ρ σ; rfl
   · intro n ρ σ; rfl
+  -- `syncAt` is a no-op in both interpreters, exactly as `synchronize` is
+  · intro _ ρ σ; rfl
 
 /-- `runSeq_flatten_all`, for one program. -/
 theorem runSeq_flatten (p : ParProg) (ρ : Regs) (σ : State) :
@@ -89,7 +91,7 @@ theorem runSeq_flatten (p : ParProg) (ρ : Regs) (σ : State) :
 /-! ### Segments concatenate back
 
 `atoms` only inserts boundaries, so the segments it produces reassemble the chain it was given.
--- ref: docs/autopar-algorithm.md § Units -/
+-- ref: docs/proving/autopar-algorithm.md § Units -/
 
 /-- `atomsGo`'s pieces concatenate to the accumulator plus what is left. -/
 theorem atomsGo_flatten : ∀ (ss pre acc : List ParProg),

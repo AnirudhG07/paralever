@@ -104,7 +104,7 @@ example : Lang.ParProg.wfB (mlir_prog "reduction-yes.mlir") = false := by decide
 `affine.parallel (%i) = (0) to (8)`, with the subscripts inline — which is what `mlir-opt` prints
 and what people write. `mlir_prog` takes either form (`MLIR.parseAny`), and the custom reader
 desugars each construct to the operation generic form carries, so the lowered program is the same
-one: same footprint, same verdict, same cells. -- ref: `docs/mlir-pretty.md` -/
+one: same footprint, same verdict, same cells. -- ref: `docs/language/mlir-pretty.md` -/
 
 def prettyDoall : Lang.ParProg := mlir_prog "pretty-doall-no.mlir"
 

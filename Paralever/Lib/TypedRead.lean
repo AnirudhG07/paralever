@@ -12,11 +12,11 @@ decode *inside* `.pure` — `.read l (fun v => .pure (decode v))` rather than
 syntactically the same `.pure` node, so `accesses` and `WellFormed` hold by `rfl` with **no `Val`
 case analysis at all**. The match moved inside the value, where footprints cannot see it.
 
-Rationale: `docs/access.md` (footprints are folds over the tree). -/
+Rationale: `docs/theory/access.md` (footprints are folds over the tree). -/
 
 namespace Paralever
 
--- ref: docs/access.md; the encode/decode discipline is standard data refinement
+-- ref: docs/theory/access.md; the encode/decode discipline is standard data refinement
 
 /-- A type whose values fit in a heap cell: `encode` turns an `α` into a `Val` and `decode` tries to
 read one back. `decode` is partial because a cell may hold a `Val` of another shape, and

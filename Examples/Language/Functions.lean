@@ -3,7 +3,7 @@ import Lang.Report
 
 /-! # `funcs.prl` and `sortnet.prl` — programs written with `def`, and the theorems about them
 
-A call is written out where it stands (`docs/prl.md` § *Functions*), so the program this module is
+A call is written out where it stands (`docs/language/prl.md` § *Functions*), so the program this module is
 about is the expanded one: `wfB`, `par_seq_eq` and the register allocator see a `ParProg` with no
 trace of a `def` in it, exactly as they see no trace of a `for` once it is unrolled.
 
@@ -37,7 +37,7 @@ Not one register of this file is named by the file. `%s`, `%a` and `%b` belong t
 another is holding. A `parfor` body is one call site however many threads it unrolls to: the threads
 share the index, and registers are thread-private — each thread is handed the pre-fork register file
 and what it leaves is discarded — so sharing one index across threads is not sharing a value.
--- ref: `docs/prl.md` § Hygiene -/
+-- ref: `docs/language/prl.md` § Hygiene -/
 
 #guard file.regs.map Prod.fst == ["s'1", "a'2", "b'3", "x'4"]
 #guard file.regs.all (fun r => (r.1.splitOn "'").length == 2)
@@ -69,7 +69,7 @@ comparator touches a different pair, so a phase's comparators run at the same ti
 `synchronize` separates one phase from the next. The comparator is one `def`, called 28 times.
 
 Both arms of its `if` write both cells of the pair, so the footprint of a comparator is its pair
-whichever way the comparison goes (`docs/block-ir.md` § *Control flow*) — which is why `wfB` accepts
+whichever way the comparison goes (`docs/language/block-ir.md` § *Control flow*) — which is why `wfB` accepts
 at every heap rather than at this one. The theorem is therefore about every input: whatever the
 sequential network computes from a heap, every schedule of the parallel one computes the same
 thing. -/

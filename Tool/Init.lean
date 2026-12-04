@@ -6,7 +6,7 @@ Five files and no build system of our own: Lake resolves `paralever`, `paralever
 and `lake build` checks the generated module's theorem with the kernel. Nothing here runs `git` or
 `curl` — the files are written and the two commands to run are printed.
 
-What it writes and why: `docs/cli.md` § `init`. -/
+What it writes and why: `docs/language/cli.md` § `init`. -/
 
 namespace Paralever.Tool.Init
 
@@ -150,7 +150,7 @@ private def readme (pkg mod : String) : String :=
     , "`" ++ mod ++ ".lean`, and `lake exe paralever race hello.prl` prints the interleaving that"
     , "disagrees."
     , ""
-    , "The language: `docs/prl.md` in the dependency. The command line: `docs/cli.md`."
+    , "The language: `docs/language/prl.md` in the dependency. The command line: `docs/language/cli.md`."
     , "" ]
 
 /-- The files, as paths relative to the project directory. -/

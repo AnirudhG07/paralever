@@ -3,7 +3,7 @@ import Lang.Compile.Lower
 
 /-! # `Test/Diag.lean` — the registry, and what a diagnostic looks like
 
-Rationale: `docs/diagnostics.md`. -/
+Rationale: `docs/language/diagnostics.md`. -/
 
 namespace Paralever.Test.Diag
 open Paralever

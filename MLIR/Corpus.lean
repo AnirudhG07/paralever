@@ -8,7 +8,7 @@ Seven hand-written benchmarks, each covering a pattern DataRaceBench covers, wit
 filename exactly as DataRaceBench carries it: `-yes` means a race is expected and `-no` means none
 is. Hand-written on purpose — it decouples this step from a Polygeist build, so the reader, the
 lowering and the reference interpreter can be gated before any external toolchain exists.
--- ref: `docs/mlir.md` § The corpus
+-- ref: `docs/language/mlir.md` § The corpus
 
 Everything below is a `#guard`, so a regression fails the build rather than a report. The five
 numbers the plan asks a corpus report for are `summary`:
@@ -28,7 +28,7 @@ open Paralever.Bench (Entry)
 
 /-- One benchmark: a name, its source, and the label its filename carries. The structure is
 `Bench.Entry`, shared with every other corpus, so that one piece of code scores them all --
-`e.item` is the module text. -- ref: `docs/bench.md` -/
+`e.item` is the module text. -- ref: `docs/evaluation/bench.md` -/
 abbrev Entry := Bench.Entry String
 
 /-- The pilots, in the order the report lists them. Each covers a distinct pattern: a `doall`, an
@@ -82,7 +82,7 @@ obligation — so a false negative here is a bug in `raceSites`, not a tuning ma
 /-- The tool's answer: is this program racy? -/
 def detected (e : Entry) : Option Bool := (lowered e).map (fun p => !p.2.verdictExact)
 
-/-- The tool's answer over *every* heap, which is the other column `docs/bench.md` asks for:
+/-- The tool's answer over *every* heap, which is the other column `docs/evaluation/bench.md` asks for:
 `wfB` refusing is a race reported for all heaps, not just this one. -/
 def detectedAnyHeap (e : Entry) : Option Bool := (lowered e).map (fun p => !p.2.verdict)
 
@@ -111,7 +111,7 @@ def gap : List String := Bench.gapOf corpus detectedAnyHeap detected
 /-! **And the two checks are indistinguishable here.** Scored against `wfB` (every heap) and against
 `verdictExact` (this heap), seven pilots give the same four numbers and an empty gap. That is the
 measurement that makes a larger corpus necessary rather than merely desirable: the precision
-question this project is organised around is invisible at this size. -- ref: `docs/bench.md` -/
+question this project is organised around is invisible at this size. -- ref: `docs/evaluation/bench.md` -/
 
 #guard matrices.anyHeap == matrices.thisHeap
 #guard matrices.gap == []
@@ -247,7 +247,7 @@ The same two patterns written the way MLIR prints them — `affine.parallel (%i)
 than `"affine.parallel"() ({…}) {upperBoundsMap = …}`. `MLIR/Pretty.lean` desugars each construct to
 the operation generic form would have carried, so what is gated here is that the desugaring lands in
 the *same place*: the verdict, the footprint and the values agree with the generic twin, and the
-desugared tree is itself readable by the generic reader. -- ref: `docs/mlir-pretty.md` -/
+desugared tree is itself readable by the generic reader. -- ref: `docs/language/mlir-pretty.md` -/
 
 def prettyCorpus : List Entry :=
   [ Bench.entry "pretty-doall-no" (include_str "../Examples/Mlir/pretty-doall-no.mlir") false

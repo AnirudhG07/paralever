@@ -1,7 +1,7 @@
 /-! # SMT-LIB terms, as data
 
 An S-expression and its printer, so a query is built as a tree and rendered once. Nothing here
-knows what a verification condition is — see `Lang/Smt/Vc.lean` for that, and `docs/smt-vc.md` for
+knows what a verification condition is — see `Lang/Smt/Vc.lean` for that, and `docs/proving/smt-vc.md` for
 why the obligation is emitted at all. -/
 
 namespace Paralever.Smt

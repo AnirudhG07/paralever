@@ -31,7 +31,7 @@ def addrStr (L : Layout) (l : Loc) : String :=
 
 /-- The buffer holding this range, for a computed access: the name alone when the range is the
 whole buffer, and `A[lo..hi]` when it is a slice of one — which is the form that reads back.
--- ref: `docs/prl.md` § Slices -/
+-- ref: `docs/language/prl.md` § Slices -/
 private def refName (L : Layout) (a : ArrRef) : Option String :=
   (L.bufs.find? (fun p => p.base ≤ a.base && a.base + a.len ≤ p.base + p.toBuf.size)).map
     fun p =>
@@ -52,7 +52,7 @@ def isCond : AExp → Bool
 
 /-- An expression, in the `.prl` grammar. The derived conditions are printed as what they were
 written as — `!(a < b)` as `a >= b`, a `min` of two conditions as `&&` — so a program read back is
-the program as typed. -- ref: `docs/prl.md` § Conditions -/
+the program as typed. -- ref: `docs/language/prl.md` § Conditions -/
 def expStr : AExp → String
   | .not (.lt a b) => "(" ++ expStr a ++ " >= " ++ expStr b ++ ")"
   | .not (.eq a b) => "(" ++ expStr a ++ " != " ++ expStr b ++ ")"
@@ -109,9 +109,11 @@ partial def stmtLines (L : Layout) (d : Nat) : ParProg → List String
       (ind d ++ "if " ++ expStr c ++ " {") :: stmtLines L (d + 1) t
         ++ (if eb.isEmpty then [ind d ++ "}"] else (ind d ++ "} else {") :: eb ++ [ind d ++ "}"])
   | .synchronize         => [ind d ++ "synchronize"]
+  -- no surface keyword yet, so this is the Lean form's vocabulary, as `loop` is below
+  | .syncAt k            => [ind d ++ "syncAt " ++ toString k]
   | .print is            => [ind d ++ "print " ++ ", ".intercalate (is.map itemStr)]
   -- a rolled nest has no `.prl` form yet, so it is written in the Lean form's vocabulary
-  -- -- ref: `docs/loops.md`
+  -- -- ref: `docs/language/loops.md`
   | .loop nst            =>
       (ind d ++ "parfor "
         ++ ", ".intercalate (ParProg.showLevels nst.ivs nst.sizes nst.lo nst.step)
@@ -214,7 +216,7 @@ private def initStr (xs : List Int) : String :=
 Two forms of layout, and which one is printed is decided, not chosen. `Layout.of` places buffers
 consecutively from 0, so it reproduces the addresses the program was compiled against only when the
 file placed nothing by hand and freed nothing; otherwise the explicit bases are printed, which
-`docs/layout.md` allows for exactly this reason. A `.prl` program's addresses are already resolved,
+`docs/language/layout.md` allows for exactly this reason. A `.prl` program's addresses are already resolved,
 so a layout that moved them would be a different program. -/
 def toLean (c : Compiled) : String :=
   let bufs := c.layout.bufs
@@ -260,7 +262,7 @@ Concatenating the second components returns the input exactly, which `#guard` be
 
 A scan over the text rather than the AST, so a file that does not compile still prints and a
 fragment colours as well as a whole file. Both renderers below are folds over this one list, so
-ANSI and HTML can never disagree about where a token begins. -- ref: `docs/prl.md` § Colour -/
+ANSI and HTML can never disagree about where a token begins. -- ref: `docs/language/prl.md` § Colour -/
 partial def prlTokens (src : String) : List (String × String) := go src.toList
 where
   go : List Char → List (String × String)

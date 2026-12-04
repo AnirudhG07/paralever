@@ -6,7 +6,7 @@ open Paralever Paralever.Lang
 /-! ## 1 · A program that reads the shell
 
 `prl_file` cannot read this one: it compiles while *Lean* elaborates, and Lean has no pipe
-(`docs/prl.md` § Input). So the file is read as text and compiled with the input given here, which
+(`docs/language/prl.md` § Input). So the file is read as text and compiled with the input given here, which
 is what `ofString`'s second argument is for. -/
 
 def src : String := include_str "input.prl"

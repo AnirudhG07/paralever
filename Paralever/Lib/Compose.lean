@@ -6,7 +6,7 @@ Every program built from `ParM.bind` requires the same `rw [accesses_bind]; appl
 to compose its footprint bound from its parts. These lemmas do that once, so the user writes
 `footprintWithin_bind hp hf` instead of the two-line expansion.
 
-Rationale: `docs/access.md`. -/
+Rationale: `docs/theory/access.md`. -/
 
 namespace Paralever
 

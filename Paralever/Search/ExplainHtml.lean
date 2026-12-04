@@ -6,7 +6,7 @@ set_option linter.deprecated.syntax false
 /-! # The counterexample as an infoview widget
 
 The same `Report` as `Search/Explain.lean`, rendered through ProofWidgets. `reportOf` is shared, so
-this file contributes a renderer and nothing else. -- ref: `docs/race-search.md` -/
+this file contributes a renderer and nothing else. -- ref: `docs/proving/race-search.md` -/
 
 namespace Paralever
 open ProofWidgets (Html)
@@ -18,7 +18,7 @@ open scoped ProofWidgets.Jsx
 Inline, and that is forced: ProofWidgets renders a text node as a React Fragment, so a `<style>`
 element never receives the string React needs and the stylesheet is silently dropped. Colours are
 `--vscode-*` theme variables; `className` carries no weight but names the parts for the guards.
--- ref: `docs/race-search.md` -/
+-- ref: `docs/proving/race-search.md` -/
 
 private def sRoot : Lean.Json :=
   json% {display: "flex", flexDirection: "column", gap: "4px", padding: "2px 0",

@@ -27,18 +27,18 @@ The register/memory split is exactly the one LLVM's `mem2reg` makes: a value in 
 invisible to the footprint, a value in memory is not. Forcing every heap value through an explicit
 `load` is what makes the extraction syntactic.
 
-Rationale: `docs/block-ir.md`. -/
+Rationale: `docs/language/block-ir.md`. -/
 
 namespace Paralever
 
--- ref: docs/block-ir.md; register/memory split follows LLVM mem2reg
+-- ref: docs/language/block-ir.md; register/memory split follows LLVM mem2reg
 
 /-- A register name. Registers are not addressable, so a `Reg` is never a `Loc`. -/
 abbrev Reg := Nat
 
 /-- Arithmetic over registers and literals. Deliberately has **no** memory operand: every heap value
 must come through an explicit `load` first, which is what keeps `footprintOf` syntactic and keeps
-registers out of every footprint. -- ref: `docs/block-ir.md` -/
+registers out of every footprint. -- ref: `docs/language/block-ir.md` -/
 inductive AExp where
   | lit : Int → AExp
   | reg : Reg → AExp
@@ -47,7 +47,7 @@ inductive AExp where
   | mul : AExp → AExp → AExp
   /-- `min a b` and `max a b`. Present so a compare-exchange can be written **branch-free**: a
   sorting network never needs a conditional, so the language needs none and footprints stay exact.
-  -- ref: `docs/block-ir.md` -/
+  -- ref: `docs/language/block-ir.md` -/
   | min : AExp → AExp → AExp
   | max : AExp → AExp → AExp
   /-- Integer division, total: division by zero is `0`, as in Lean's `Int`. Present so a learning
@@ -57,7 +57,7 @@ inductive AExp where
   so `ifElse` and `whileAtMost` need no second grammar for their guards. Three primitives and not
   nine: `le`, `gt`, `ge`, `ne`, `and` and `or` are derived below, the last two from `min`/`max` on
   normalized values. Every match on `AExp` therefore grows by three cases, once.
-  -- ref: `docs/block-ir.md` § Conditions -/
+  -- ref: `docs/language/block-ir.md` § Conditions -/
   | lt  : AExp → AExp → AExp
   | eq  : AExp → AExp → AExp
   | not : AExp → AExp
@@ -99,7 +99,7 @@ def AExp.eval (ρ : Regs) : AExp → Int
 `ifElse`'s guard is `c.eval ρ != 0`, so each lemma below is of the form "this condition is nonzero
 exactly when the thing it is named after holds" — which is what a proof about a conditional program
 rewrites with. Without them `if %v < 3` would be a number a reader has to decode.
--- ref: `docs/block-ir.md` § Conditions -/
+-- ref: `docs/language/block-ir.md` § Conditions -/
 
 /-- `a ≠ 0` as a value: `1` when `a` is nonzero, `0` when it is zero. -/
 def AExp.nz (a : AExp) : AExp := .not (.not a)
@@ -229,7 +229,7 @@ theorem exec_wellformed : ∀ (b : Block) (ρ : Regs) (σ : State), WellFormed (
 
 A `Block` is data, so its pure counterpart is an ordinary state transformer — no monad, no
 footprints, registers and heap threaded by hand. `exec_eq_execPure` is the `Block` IR's half of the
-pure bridge, exactly parallel to `exec_accesses`. See `docs/block-ir.md`, `docs/pure-bridge.md`. -/
+pure bridge, exactly parallel to `exec_accesses`. See `docs/language/block-ir.md`, `docs/proving/pure-bridge.md`. -/
 
 /-- The `Int` a `load` observes — `readAs`'s decode, with its `0` fallback. -/
 def loadVal (σ : State) (l : Loc) : Int := (Storable.decode (σ l)).getD (0 : Int)

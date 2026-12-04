@@ -3,7 +3,7 @@ import Paralever.Core.Semantics
 /-! # Footprints and independence
 
 `accesses` is a reference interpreter (canonical left-to-right unfolding), not the operational
-semantics — it exists to state `Indep` against. Rationale: `docs/access.md`.
+semantics — it exists to state `Indep` against. Rationale: `docs/theory/access.md`.
 -/
 
 namespace Paralever
@@ -60,7 +60,7 @@ theorem disjointB_iff (a b : List Loc) : disjointB a b = true ↔ Disjoint a b :
 other touches. Three clauses, not four — there is deliberately no `Disjoint f₁.reads f₂.reads`,
 because concurrent *reads* of the same cell are harmless. That omission is load-bearing: matrix
 multiply writes disjoint output cells but reads overlapping rows and columns, so the stronger
-`∗`-style disjointness would reject it. -- ref: Bernstein 1966; `docs/access.md` -/
+`∗`-style disjointness would reject it. -- ref: Bernstein 1966; `docs/theory/access.md` -/
 @[simp, grind .]
 def Indep (f₁ f₂ : Footprint) : Prop :=
   Disjoint f₁.writes f₂.writes ∧ Disjoint f₁.writes f₂.reads ∧ Disjoint f₂.writes f₁.reads
@@ -205,7 +205,7 @@ def childFootprints {αs : List Type} : Childs ParM αs → State → List Footp
 /-! ### `WellFormed`
 
 The real per-program obligation: Bernstein at *every* `par` node, each against the heap that node
-sees along the canonical run. The outermost check alone is unsound — `docs/decomposition.md` has the
+sees along the canonical run. The outermost check alone is unsound — `docs/proving/decomposition.md` has the
 counterexample. -/
 /-- **Bernstein between every pair of children.** The N-ary independence obligation, stated flatly
 rather than spread over nesting levels. -/
@@ -229,7 +229,7 @@ theorem indepAllB_iff (fs : List Footprint) : indepAllB fs = true ↔ IndepAll f
 mutual
 
 /-- Bernstein independence checked at *every* `par` node, each against the heap that node sees along
-the canonical run. The outermost check alone would be unsound — `docs/decomposition.md` has the
+the canonical run. The outermost check alone would be unsound — `docs/proving/decomposition.md` has the
 counterexample. -/
 -- ANCHOR: site-wellformed
 @[simp, grind .]

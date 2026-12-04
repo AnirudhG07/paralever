@@ -9,7 +9,7 @@ file gates the *constructor*: that a nest runs, that `wfB` accepts and refuses t
 PolyBench sizes, that `par_seq_eq` instantiates at a rolled nest, and that the loop-carried case
 is refused with its conflict exhibited.
 
-Rationale: `docs/loops.md`. -/
+Rationale: `docs/language/loops.md`. -/
 
 namespace Paralever.Test.Loop
 open Paralever Paralever.Box Paralever.Nest Paralever.Lang Paralever.Lang.ParProg

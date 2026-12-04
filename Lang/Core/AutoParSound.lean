@@ -7,7 +7,7 @@ import Lang.Core.Analysis
 
 `wfB` cannot supply this. It rules out memory races, and the way a rewrite goes wrong here is not a
 race: a `par` node resets the register file, so a register written on one side of a fork boundary
-and read on the other reads a stale value, in **both** readings. -- ref: docs/autopar.md -/
+and read on the other reads a stale value, in **both** readings. -- ref: docs/proving/autopar.md -/
 
 namespace Paralever.Lang
 open Paralever
@@ -42,7 +42,7 @@ theorem regs_frame_all :
     (∀ (s : ParProg) (ρ : Regs) (σ : State) (r : Reg),
         r ∉ (regFootprint s).writes → (runSeq (execSeq s ρ) σ).1 r = ρ r)
     ∧ (∀ _ : List ParProg, True) := by
-  refine mutualInduction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  refine mutualInduction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
   · intro r' l ρ σ r hr
     simp only [regFootprint, List.mem_cons, List.not_mem_nil, or_false] at hr
     simp [execSeq, readAs, runSeq, Regs.set, hr]
@@ -72,6 +72,8 @@ theorem regs_frame_all :
   · intro _ ρ σ r _; rfl
   -- the nest: a fork hands back the file it was given, so nothing moved
   · intro n ρ σ r _; simp [execSeq, runSeq_bind]
+  -- `syncAt` is a no-op in both interpreters, exactly as `synchronize` is
+  · intro _ ρ σ r _; simp [execSeq, runSeq]
 
 /-- `regs_frame_all`, for one statement. -/
 theorem regs_frame (s : ParProg) (ρ : Regs) (σ : State) {r : Reg}
@@ -92,7 +94,7 @@ The nest case of `agree_run_all` below. A nest has no sub-statement, so the indu
 delegated: it runs over the body, then over the inner points, then over the threads. The invariant
 is the same one at all three levels — equal heaps, and files agreeing on `R`. A register written
 *inside* the body may lie outside `R`, which is harmless, because anything the body goes on to read
-is in `regsOfNest` and so in `R`. -- ref: `docs/loops.md` -/
+is in `regsOfNest` and so in `R`. -- ref: `docs/language/loops.md` -/
 
 private theorem agree_setIvs (R : List Reg) : ∀ (rs : List Reg) (los sts : List Int)
     (cs : List Nat) (ρ ρ' : Regs), (∀ r ∈ R, ρ r = ρ' r) →
@@ -197,7 +199,7 @@ theorem agree_run_all :
         (∀ r ∈ (regFootprintsOf ss).reads, r ∈ R) → (∀ r ∈ R, ρ r = ρ' r) →
           (runSeq (ParM.seqAll (execSeqAll ss ρ)) σ).2
             = (runSeq (ParM.seqAll (execSeqAll ss ρ')) σ).2) := by
-  refine mutualInduction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  refine mutualInduction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
   -- load: the address is a literal, so both sides read the same cell
   · intro r' l R ρ ρ' σ _ hR
     refine ⟨by simp [execSeq, readAs, runSeq], ?_⟩
@@ -285,6 +287,9 @@ theorem agree_run_all :
     simp only [execSeq, LoopNest.threads, runSeq_bind, runSeq]
     exact agree_threads n R (fun r hr => hsub r (by simpa [regFootprint] using hr))
       n.outerBox ρ ρ' σ hR
+  -- `syncAt` is a no-op in both interpreters, exactly as `synchronize` is
+  · intro _ R ρ ρ' σ _ hR
+    exact ⟨by simp [execSeq, runSeq], by intro r hr; simpa [execSeq, runSeq] using hR r hr⟩
 
 /-- `agree_run_all`, for one statement: agreement on what it reads gives the same heap. -/
 theorem agree_heap (s : ParProg) (R : List Reg) (ρ ρ' : Regs) (σ : State)

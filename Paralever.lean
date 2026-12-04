@@ -1,5 +1,11 @@
 
 import Paralever.Core.ParM
+import Paralever.Memory.Basic
+import Paralever.Memory.Separated
+import Paralever.Memory.Flat
+import Paralever.Memory.Paged
+import Paralever.Memory.Alias
+import Paralever.Memory.Default
 import Paralever.Core.Semantics
 import Paralever.Core.Access
 import Paralever.Theory.Decomposition
@@ -8,6 +14,11 @@ import Paralever.Theory.Sequentialize
 import Paralever.Theory.Intervals
 import Paralever.Theory.Box
 import Paralever.Theory.Nest
+import Paralever.Threads.Basic
+import Paralever.Threads.Boxed
+import Paralever.Threads.Cuda
+import Paralever.Threads.Coarse
+import Paralever.Threads.Default
 import Paralever.Compile.TaskFacts
 import Paralever.Compile.Exec
 import Paralever.Search.RaceSearch
@@ -58,6 +69,8 @@ Where things live:
 | directory | contents |
 |---|---|
 | `Core/` | `ParM` (programs as data), the small-step semantics, footprints and `Indep` |
+| `Memory/` | the memory model: `MemModel` (translation + separation) and its flat, paged, aliasing and separated instances |
+| `Threads/` | the thread model: `ThreadModel` (an index space grouped by scope) and the barrier split built on it |
 | `Theory/` | `par_seq_eq` and its machinery (`wellFormed_canonical`, footprint intervals) |
 | `Lib/` | the proof-burden layer: `ArrRef`, the `#parallel_for` loop validator, typed access, block IR, reductions, the pure bridge, cost |
 | `Kernels/` | named parallel shapes with one-shot theorems — `parEach`, `broadcastPar`, `gridReducePar`, `mapArray`, `parMap` |
@@ -67,7 +80,7 @@ Where things live:
 | `Search/` | counterexample search: race-site scan, schedules, `follow_sound`, `Explain` (the interleaving printed) and `ExplainHtml` (the same, as an infoview widget) |
 
 Design rationale lives in `docs/`, one file per topic; the plan is `PLAN.md` and the reading list is
-`papers.md`. Start at `docs/program-model.md`.
+`papers.md`. Start at `docs/theory/program-model.md`.
 -/
 
 -- Examples/ and Test/ are separate lean_lib entries (see lakefile.toml), not part of the

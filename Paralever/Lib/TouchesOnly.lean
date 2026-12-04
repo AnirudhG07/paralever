@@ -6,7 +6,7 @@ Generic `InRange lo hi` and `TouchesOnly lo hi N` (data + scratch channel) — l
 that compose with `FootprintWithin`/`indep_of_footprint_within` to discharge Bernstein obligations
 via `omega`. Extracted from `Examples/Programs/MergeSort.lean` where `TouchesOnly` was defined locally.
 
-Rationale: `docs/theory.md` §9 — footprints confined to predicates. -/
+Rationale: `docs/theory/theory.md` §9 — footprints confined to predicates. -/
 
 namespace Paralever
 

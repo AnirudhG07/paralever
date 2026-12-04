@@ -13,14 +13,14 @@ and the autoparallelizer apply unchanged.
 `buf` and `free` are **erased**: they place memory and end its lifetime, and neither emits a
 `ParProg` node, so no theorem about the program can depend on either. Rejected rather than
 approximated: a register in a bare address, a subscript outside its buffer, a live buffer overlapping
-another, a use after `free`, `%` in a value expression. -- ref: `docs/prl.md` -/
+another, a use after `free`, `%` in a value expression. -- ref: `docs/language/prl.md` -/
 
 namespace Paralever.Lang
 open Paralever
 
 /-- A named sub-range of a buffer: the buffer whose cells these are, and the cells. The parent is
 kept so that `free`ing a buffer ends the scope of every view of it, and it is always the buffer
-itself — slicing a slice inherits the root. -- ref: `docs/prl.md` § Slices -/
+itself — slicing a slice inherits the root. -- ref: `docs/language/prl.md` § Slices -/
 structure Slice where
   parent : String
   ref    : ArrRef
@@ -44,7 +44,7 @@ structure Env where
   inp    : Input := []
   /-- The loop variables of the enclosing *rolled* nests, innermost first. In a value expression
   such a variable is this register; in a subscript it is a coordinate, which is why rolling reads
-  subscripts itself instead of going through `Env.place`. -- ref: `docs/loops.md` -/
+  subscripts itself instead of going through `Env.place`. -- ref: `docs/language/loops.md` -/
   ivRegs : List (String × Reg) := []
   /-- One past the highest register index any occurrence in the file uses, so a rolled nest's
   induction registers cannot collide with the program's own. -/
@@ -58,7 +58,7 @@ structure Env where
 
 /-- **What an `assert` compiled to**: the other program, and the cells the two are compared on.
 The file's own `prog` is the left side, so everything that reads a `Compiled` reads the left
-program unchanged and a claim is extra. -- ref: `docs/equivalence.md` -/
+program unchanged and a claim is extra. -- ref: `docs/proving/equivalence.md` -/
 structure Claim where
   /-- The two callees, as a report names them. -/
   left  : String
@@ -104,7 +104,7 @@ def Compiled.locName (c : Compiled) (l : Loc) : String :=
 
 /-- What the file calls a register: its `%name` when the file gave it one, and `%index` otherwise —
 a register written as a number names its index, so it has no entry in the table.
--- ref: `docs/equivalence.md` § What `assertParSeq` adds -/
+-- ref: `docs/proving/equivalence.md` § What `assertParSeq` adds -/
 def Compiled.regName (c : Compiled) (r : Reg) : String :=
   match c.regs.find? (fun p => p.2 == r) with
   | some (n, _) => "%" ++ n
@@ -346,7 +346,7 @@ def Env.aexp (E : Env) : Exp → Except Diag.Diagnostic AExp
   | .mod _ _ =>
       .error (diag Diag.p107 "'%' is not a value operator: AExp has no modulo"
         (notes := ["an address is folded while the file compiles, so it has operators a run-time \
-value does not (docs/block-ir.md)"]))
+value does not (docs/language/block-ir.md)"]))
   | .input   =>
       .error (diag Diag.p108 "'input' reads one value and must be the whole right-hand side"
         (hints := ["write '%r := input', then use '%r' in the expression, so values are consumed \
@@ -366,7 +366,7 @@ def Env.readsPlace (E : Env) : Place → Except Diag.Diagnostic Unit
 
 /-- `A[lo..hi]` as a range of `A`'s cells, checked against it. `ArrRef.slice` is the range, so the
 cells a slice denotes are the ones `slice_inRange` and `disjoint_of_range` reason about.
--- ref: `Paralever/Lib/ArrRef.lean`; `docs/prl.md` § Slices -/
+-- ref: `Paralever/Lib/ArrRef.lean`; `docs/language/prl.md` § Slices -/
 def Env.subRange (E : Env) (nm : String) (r : ArrRef) (lo : Exp) (hi : Option Exp) :
     Except Diag.Diagnostic ArrRef := do
   let a ← E.foldNat lo
@@ -515,7 +515,7 @@ private def noConsume (E E' : Env) (what : String) : Except Diag.Diagnostic Unit
 
 /-- Refuse a `slice` name where only a re-readable spelling will do. A slice is erased once the
 file compiles, so `to-prl` cannot write it back and a printed program mentioning one would not read
-as itself. -- ref: `docs/print.md` § The surface form -/
+as itself. -- ref: `docs/language/print.md` § The surface form -/
 def Env.noSlice (E : Env) (nm : String) : Except Diag.Diagnostic Unit :=
   match E.slices.lookup nm with
   | none    => .ok ()
@@ -528,7 +528,7 @@ def Env.noSlice (E : Env) (nm : String) : Except Diag.Diagnostic Unit :=
 /-- One `print` argument, resolved against the declarations in scope. A bare name is the *whole*
 buffer — the one place in the language where a name without a subscript is not a cell — because
 `print k` is how a reader asks to see `k`. A `const` under the same spelling is its value.
--- ref: `docs/print.md` § The surface form -/
+-- ref: `docs/language/print.md` § The surface form -/
 def Env.printItem (E : Env) : PrintArg → Except Diag.Diagnostic PrintItem
   | .text t => pure (.text t)
   | .exp e  => do pure (.exp (← E.aexp e))
@@ -579,7 +579,7 @@ subscript maps rather than the iteration space. Below the threshold nothing chan
 pinned term in `Examples/` and `Test/` keeps its shape.
 
 Every step may fail, and a failure is a **fallback, not an error** — the unrolled route still
-accepts the program. So the recognizer returns `Option` throughout. -- ref: `docs/loops.md` -/
+accepts the program. So the recognizer returns `Option` throughout. -- ref: `docs/language/loops.md` -/
 
 /-- The perfect nest a statement opens: one level per loop, with the name the source gave it, and
 the innermost body. Descent stops at a *named* `parfor`, whose label a nest has nowhere to carry,
@@ -687,7 +687,7 @@ barrier between them"]))
   -- legal anywhere, a thread included: a print is erased from both interpreters and carries an
   -- empty footprint, and independent threads read no value another wrote, so what one prints is
   -- the value every schedule gives. What a schedule may still vary is the order of lines across
-  -- threads, which the walk fixes to the canonical one. -- ref: `docs/print.md`
+  -- threads, which the walk fixes to the canonical one. -- ref: `docs/language/print.md`
   | .print as => do
       let is ← as.mapM E.printItem
       let _ ← E.readsAll (printExps is)
@@ -809,10 +809,10 @@ partial def compileStmts (E : Env) (site : Site) :
 end
 
 /-- One program: every call written out, then lowered. Both sides of an `assert` go through this.
--- ref: `docs/prl.md` § Input -/
+-- ref: `docs/language/prl.md` § Input -/
 def compileOne (f : File) (stdin : String) : Except Diag.Diagnostic Compiled := do
   -- every call is written out first, so a register index is assigned to the program that runs
-  -- -- ref: `docs/prl.md` § Functions
+  -- -- ref: `docs/language/prl.md` § Functions
   let f ← expand f
   let (ss, E) ← compileStmts
     { regs := assignRegs f, nextReg := freshRegBase f, inp := stdin.toList } .file f.body
@@ -837,7 +837,7 @@ private def cutAt :
 `assert` stood, one holds a call to the left side and the other a call to the right. Everything
 else — every declaration, every initializer, every statement before and after — is shared, which
 is what makes the two programs start from one heap.
--- ref: `docs/equivalence.md` § Why the surface form is two calls -/
+-- ref: `docs/proving/equivalence.md` § Why the surface form is two calls -/
 def splitClaim (f : File) :
     Except Diag.Diagnostic (File × Option (File × Strength × Side × Side × List String)) :=
   match cutAt f.body with
@@ -876,7 +876,7 @@ def claimCells (L : Layout) (dead bufs : List String) :
 /-- **The registers a claim compares**, for `assertParSeq`: both sides' written registers. A
 register neither side writes holds `ρ r` in both outcomes, so leaving it out loses nothing, and
 deriving the list means a file cannot name the wrong set. A `.heap` claim compares none.
--- ref: `docs/equivalence.md` § What `assertParSeq` adds -/
+-- ref: `docs/proving/equivalence.md` § What `assertParSeq` adds -/
 def claimRegs : Strength → ParProg → ParProg → List Reg
   | .heap,   _, _ => []
   | .parSeq, p, q =>

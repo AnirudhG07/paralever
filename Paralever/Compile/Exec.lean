@@ -7,7 +7,7 @@ import Paralever.Compile.TaskFacts
 merges their post-states; `execTask_get` proves it computes `runSeq`'s answer.
 
 Nothing here proves anything about parallelism, and nothing can: `(Task.spawn f).get = f ()` holds
-by `rfl`. Rationale: `Compile/TaskFacts.lean`, `docs/program-model.md`. -/
+by `rfl`. Rationale: `Compile/TaskFacts.lean`, `docs/theory/program-model.md`. -/
 
 namespace Paralever
 
@@ -28,7 +28,7 @@ def joinAllStates (σ : State) : List State → State
 /-- **The merge is the sequential post-state**, for one child against the rest of the block. Two
 cases, each one frame property: a cell the block wrote is untouched by the head, so the block's two
 runs agree there (locality); a cell the block did not write keeps the head's value.
--- ref: `docs/semantics.md`, Brookes CONCUR'04 §5 -/
+-- ref: `docs/theory/semantics.md`, Brookes CONCUR'04 §5 -/
 theorem joinStates_eq_childs {α : Type} {αs : List Type} (p : ParM α) (ps : Childs ParM αs)
     (σ : State) (h : Indep (accesses p σ) (accessesChilds ps (runSeq p σ).2)) :
     joinStates σ (runSeq p σ).2 (runChilds ps σ).2 = (runChilds ps (runSeq p σ).2).2 := by

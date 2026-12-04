@@ -8,7 +8,7 @@ Recursive descent, and untrusted like `MLIR/Parse.lean`'s reader: what is believ
 `Lang/Compile/Print.lean`. A newline ends a statement, so `ws` crosses one only inside brackets (`depth > 0`)
 and `wsl` crosses one deliberately, before `|`, `::` or `else`.
 
-Grammar: `docs/prl.md`. -/
+Grammar: `docs/language/prl.md`. -/
 
 namespace Paralever.Lang
 
@@ -29,14 +29,14 @@ structure PState where
 /-- A failure: where it happened, and what was wrong. The position is *not* rendered here, because
 `attempt` throws most failures away and quoting the source costs a pass over the file; the MLIR
 reader, which backtracks far more, went from 20.54 s to 0.40 s on a 14,451-line file for this one
-reason. -- ref: docs/scale.md § Where the time went -/
+reason. -- ref: docs/evaluation/scale.md § Where the time went -/
 structure PErr where
   pos : Nat
   msg : String
   /-- How many characters the caret covers. One unless the reader knows the token's length. -/
   len : Nat := 1
   /-- Which rule was broken. Most failures are one token the grammar does not allow here.
-  -- ref: `docs/diagnostics.md` § Codes classify kinds, not sites -/
+  -- ref: `docs/language/diagnostics.md` § Codes classify kinds, not sites -/
   code : Diag.Code := Diag.p001
   /-- The route out, when there is one the message should not have to carry. -/
   hints : List String := []
@@ -192,7 +192,7 @@ partial def digitEnd (cs : Array Char) (j : Nat) : Nat :=
 /-- The characters of `cs` in `[a, b)`. `Array.extract` rather than `cs.toList.drop a`, which
 converts the whole array: every identifier and every number cost a pass over the file, which made
 reading a 10,000-statement file quadratic (21.19 s, against 0.08 s now).
--- ref: docs/scale.md § Where the time went -/
+-- ref: docs/evaluation/scale.md § Where the time went -/
 def slice (cs : Array Char) (a b : Nat) : String :=
   String.ofList (cs.extract a b).toList
 
@@ -268,7 +268,7 @@ share the character.
 A comparison does not chain: `a < b < c` is refused rather than read as `(a < b) < c`, because the
 second reading is almost never what was meant. The six comparisons and the two boolean operators
 are desugared here into `lt`, `eq` and `not` — the same three `AExp` keeps — so nothing downstream
-grows a case. -- ref: `docs/prl.md` § Conditions -/
+grows a case. -- ref: `docs/language/prl.md` § Conditions -/
 
 /-- `e ≠ 0` as a `0`/`1` value, which is what `&&` and `||` take the `min`/`max` of. A comparison
 and a negation already answer in `0`/`1`, so normalizing them is the identity — without that test
@@ -375,7 +375,7 @@ partial def expRest (a : Exp) : P Exp := do
 end
 
 /-- What a `[…]` after a name holds: a subscript list, or a range `lo..hi` whose `hi` may be left
-off to mean the buffer's end. -- ref: `docs/prl.md` § Slices -/
+off to mean the buffer's end. -- ref: `docs/language/prl.md` § Slices -/
 inductive Brack where
   | subs  : List Exp → Brack
   | range : Exp → Option Exp → Brack
@@ -457,7 +457,7 @@ def atDecl : P Bool := do
 
 /-- The shape a `let` reads off its initializer: a string takes one cell per UTF-8 byte, a list one
 per value, and a single value is a scalar, so the name alone is its address.
--- ref: `docs/prl.md` § Variables -/
+-- ref: `docs/language/prl.md` § Variables -/
 def letShape : BufInit → Option (List Exp)
   | .str s   => some [.num (Int.ofNat s.toUTF8.size)]
   | .data es => some (if es.length == 1 then [] else [.num (Int.ofNat es.length)])
@@ -529,7 +529,7 @@ def cpReg : String := "0t"
 /-- `copy d from s` — one cell at a time, in index order, through `cpReg`. Sugar: it becomes a
 `for`, so nothing downstream sees a `copy`. The trip count is the *source*'s length, so a short
 destination is reported as a subscript outside it rather than silently truncating.
--- ref: `docs/prl.md` § Copying -/
+-- ref: `docs/language/prl.md` § Copying -/
 def copyStmt : P Stmt := do
   let (d, dlo, dhi) ← region
   ws
@@ -548,7 +548,7 @@ def regName : P String := do
   | some d => if d.isDigit then pure (toString (← num)) else ident
   | none   => err "expected a register name"
 
-/-- A `def`'s parameter: a name, or `%r`. -- ref: `docs/prl.md` § Functions -/
+/-- A `def`'s parameter: a name, or `%r`. -- ref: `docs/language/prl.md` § Functions -/
 def param : P Param := do
   ws
   if (← peek) == some '%' then do bump; pure (Param.reg (← regName))
@@ -591,7 +591,7 @@ partial def stmtBare : P Stmt := do
     match ← label with
     | some nm => pure (.region b nm)
     | none    => errAs Diag.p001 "a block at statement position is a region and needs a name"
-                   1 ["write `{ … } :: \"name\"`; see docs/autopar.md § Regions"]
+                   1 ["write `{ … } :: \"name\"`; see docs/proving/autopar.md § Regions"]
   else if ← tryKw "for" then do
     let i ← ident
     kw "in"
@@ -640,7 +640,7 @@ partial def stmtBare : P Stmt := do
 
 /-- `assert f(A) == g(A) on A, B` — the two sides and the buffers they are compared on. The
 `on` list is optional and empty means every live buffer. The strength is the keyword that was
-read: `assertParSeq` compares the register file too. -- ref: `docs/equivalence.md` -/
+read: `assertParSeq` compares the register file too. -- ref: `docs/proving/equivalence.md` -/
 partial def assertStmt (st : Strength) : P Stmt := do
   let l ← callSide
   ws
@@ -651,7 +651,7 @@ partial def assertStmt (st : Strength) : P Stmt := do
     pure (.assert st l r ns)
 
 /-- `f(a, b)` — a call. Fails unless the name is followed by `(`, so the caller can fall back to
-reading an address. -- ref: `docs/prl.md` § Functions -/
+reading an address. -- ref: `docs/language/prl.md` § Functions -/
 partial def callStmt : P Stmt := do
   let s ← callSide
   pure (.call s.callee s.args)
@@ -677,7 +677,7 @@ partial def arg : P Arg := do
   else pure (.exp (← exp))
 
 /-- An `if`, with the keyword already consumed. `else if` chains: the `else` arm is the single
-statement the next `if` reads, so a chain needs no nested braces. -- ref: `docs/prl.md` § Conditions -/
+statement the next `if` reads, so a chain needs no nested braces. -- ref: `docs/language/prl.md` § Conditions -/
 partial def ifRest : P Stmt := do
   let c ← exp
   let t ← thread
@@ -693,7 +693,7 @@ partial def printArgs : P (List PrintArg) := do
 
 /-- One argument. A bare name is the buffer only when the argument ends there, by the same rule
 `%r := …` uses: `print n + 1` reads `n` as an address and then cannot continue, so the operator
-decides that it was an expression. -- ref: `docs/print.md` § The surface form -/
+decides that it was an expression. -- ref: `docs/language/print.md` § The surface form -/
 partial def printArg : P PrintArg := do
   ws
   if (← peek) == some '"' then pure (.text (← strLit))
@@ -704,7 +704,7 @@ partial def printArg : P PrintArg := do
     | some a => if ← atArgEnd then pure (.addr a) else do set st; pure (.exp (← exp))
     | none   => do set st; pure (.exp (← exp))
 
-/-- A load is not an operand: every heap value comes through its own load. -- ref: docs/block-ir.md -/
+/-- A load is not an operand: every heap value comes through its own load. -- ref: docs/language/block-ir.md -/
 partial def noArith : P Unit := do
   ws
   match ← peek with
@@ -767,7 +767,7 @@ def file : P File := do
   if ← atEnd then pure ⟨body⟩ else errAs Diag.p004 "unexpected input after the program"
 
 /-- The failure as a diagnostic. Offsets only: the line and column are resolved against the source
-once, when it is rendered. -- ref: `docs/diagnostics.md` § Positions stay lazy -/
+once, when it is rendered. -- ref: `docs/language/diagnostics.md` § Positions stay lazy -/
 def PErr.toDiag (e : PErr) : Diag.Diagnostic :=
   { code := some e.code, msg := e.msg, span := some (Diag.Span.of e.pos e.len)
   , hints := e.hints }

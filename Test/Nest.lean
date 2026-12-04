@@ -9,7 +9,7 @@ The refusals are of three kinds and are kept apart on purpose — a loop-carried
 that is not injective, and a write that *is* injective but not row-major. Only the first two are
 races; the third is imprecision, and it is gated so the number is visible rather than assumed away.
 
-Rationale: `docs/loops.md`. -/
+Rationale: `docs/language/loops.md`. -/
 
 namespace Paralever.Test.Nest
 open Paralever Paralever.Box Paralever.Nest
@@ -148,7 +148,7 @@ sequential levels can reach. One clause decides both, which is what makes
 
 `B[j,i] := …` is injective over the box, so the unrestricted statement is **true** and the
 certificate still refuses it. This is a false refusal, it is this module's only one, and it is
-gated so that the count is measured rather than claimed. -- ref: `docs/loops.md` -/
+gated so that the count is measured rather than claimed. -- ref: `docs/language/loops.md` -/
 
 private def colMajor : AffAccess := { base := 0, size := 16, coeffs := [1, 4], off := 0 }
 

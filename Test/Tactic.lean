@@ -6,7 +6,7 @@ import Lang.Load
 `paralever_check` either closes the goal or fails, so the race-free cases below are gates in the
 strongest sense available: the file does not compile unless the tactic found the proof. The racy
 case is gated on its message, because what the tactic owes a user there is an explanation.
--- ref: `docs/race-search.md` § In tactic position -/
+-- ref: `docs/proving/race-search.md` § In tactic position -/
 
 namespace Test.Tactic
 open Paralever Paralever.Lang

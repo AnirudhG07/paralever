@@ -9,4 +9,4 @@ import Tool.Run
 | `Tool/Run.lean` | the commands, the option grammar, and reading either front end |
 
 `Main.lean` is the executable's root and does nothing but call `Paralever.Tool.main`.
-Rationale and the worked examples: `docs/cli.md`. -/
+Rationale and the worked examples: `docs/language/cli.md`. -/

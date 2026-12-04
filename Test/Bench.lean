@@ -4,13 +4,13 @@ import Bench.Scale
 /-! # The harness's own gates
 
 The harness measures; these gate the measuring. Everything here is pure — a corpus *run* is the
-executable's job, deliberately, because `lake build` must not time anything (`docs/bench.md`). So
+executable's job, deliberately, because `lake build` must not time anything (`docs/evaluation/bench.md`). So
 what is gated is the scoring arithmetic, the soundness rule, and the manifest's labels.
 
 The scoring code is the same code `MLIR/Corpus.lean` calls for its seven pilots, so a change that
 broke one of these would also move that module's pinned `(3, 0, 0, 4)`.
 
-Rationale: `docs/bench.md`. -/
+Rationale: `docs/evaluation/bench.md`. -/
 
 namespace Paralever.Test.Bench
 open Paralever.Bench
@@ -62,7 +62,7 @@ build. Only the second may fail. -/
 /-! ## The denominator
 
 An entry the model does not describe is reported with its count, never booked as a false positive.
--- ref: `docs/mlir.md` § the DataRaceBench methodology -/
+-- ref: `docs/language/mlir.md` § the DataRaceBench methodology -/
 
 private def mixed : List (Entry Unit) :=
   [ synth true "racy"
@@ -90,7 +90,7 @@ private def mixed : List (Entry Unit) :=
 ### The `.prl` half
 
 Nineteen `.prl` entries, every one justified, and three of them heap-sensitive — which is what makes
-this corpus able to exhibit a gap at all. The measured verdicts are in `docs/bench.md`. -/
+this corpus able to exhibit a gap at all. The measured verdicts are in `docs/evaluation/bench.md`. -/
 
 #guard Manifest.prlCorpus.length == 19
 #guard Manifest.prlCorpus.all (fun e => e.why != "")

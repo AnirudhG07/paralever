@@ -10,7 +10,7 @@ import Paralever.Lib.Cost
 `src.len = dst.len` and disjointness of `src`/`dst` ranges. Internally uses
 `parAll_par_seq_eq_of_indexed_rw` with separate read/write predicates.
 
-Rationale: `docs/theory.md` §9. -/
+Rationale: `docs/theory/theory.md` §9. -/
 
 namespace Paralever
 open Paralever
@@ -208,7 +208,7 @@ theorem mapArray_wellformed (src dst : ArrRef) (f : Val → Val) (hlen : src.len
     (fun _ hi => List.mem_range.mp hi) σ
 
 /-- One iteration costs two parallel rounds: the read must finish before the write starts.
--- ref: `docs/cost.md` -/
+-- ref: `docs/evaluation/cost.md` -/
 theorem mapArrayStep_time (src dst : ArrRef) (f : Val → Val) (i : Nat) (σ : State) :
     time (mapArrayStep src dst f i) σ = 2 := rfl
 
@@ -219,7 +219,7 @@ theorem mapArrayStep_time_pos (src dst : ArrRef) (f : Val → Val) (i : Nat) (σ
 
 /-- **The parallel map is strictly faster**, in parallel rounds, as soon as there are two elements to
 map. The companion to `mapArray_par_seq_eq`: same output, fewer rounds, and `time` is counted from a
-round-by-round relation rather than stipulated at the `par` node. -- ref: `docs/cost.md` -/
+round-by-round relation rather than stipulated at the `par` node. -- ref: `docs/evaluation/cost.md` -/
 theorem mapArray_time_lt (src dst : ArrRef) (f : Val → Val) (hlen : src.len = dst.len)
     (hdisj : src.base + src.len ≤ dst.base ∨ dst.base + dst.len ≤ src.base)
     (h2 : 2 ≤ src.len) (σ : State) :

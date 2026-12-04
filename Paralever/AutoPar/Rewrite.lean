@@ -6,7 +6,7 @@ import Lang.Core.Notation
 
 `paralever { … }` → `ParProg` → a scheduled `ParProg` → surface text again. The round trip is
 closed: `surface` emits what `paralever { … }` parses, so a rewritten program can be pasted back
-into the language it came from. -- ref: docs/autopar-algorithm.md § Round trip -/
+into the language it came from. -- ref: docs/proving/autopar-algorithm.md § Round trip -/
 
 namespace Paralever.AutoPar
 open Paralever Paralever.Lang Paralever.Lang.ParProg
@@ -15,7 +15,7 @@ open Paralever Paralever.Lang Paralever.Lang.ParProg
 
 The scheduling unit is a register-closed segment, not a statement: a load and the store consuming
 its register are one unit and are never split across a fork.
--- ref: Lang/Core/Analysis.lean `atoms`, docs/autopar.md -/
+-- ref: Lang/Core/Analysis.lean `atoms`, docs/proving/autopar.md -/
 
 /-- The chain's units, in order. -/
 def units (p : ParProg) : List ParProg := (atoms (flatten p)).map block
@@ -36,7 +36,7 @@ threads, and the emitted program passes the independence check. The last two are
 theorems need; the first is a boundary, not a theorem's hypothesis — `emit` wraps every stage in a
 `par`, so a barrier reaching the plan would end up inside a thread, and carrying a register across
 one needs a liveness condition this route does not yet state. `ParProg.autoPar` is the route that
-honours a barrier. -- ref: docs/autopar.md § Synchronization -/
+honours a barrier. -- ref: docs/proving/autopar.md § Synchronization -/
 def rewriteOk (p : ParProg) : Bool :=
   barrierFree p && noRegFlow (threads (planOf p)) && wfB (emit (planOf p))
 
@@ -80,7 +80,7 @@ theorem rewrite_parSeqEq (p : ParProg) (hp : wfB p = true) (ρ : Regs) (σ : Sta
 
 `critical` is a lower bound for *any* schedule of the units, so `depth (rewrite p) = critical` is a
 certificate that the plan is optimal — and when it is larger, the difference is the price of the
-fork–join shape. -- ref: docs/autopar-algorithm.md § The bound -/
+fork–join shape. -- ref: docs/proving/autopar-algorithm.md § The bound -/
 
 /-- The plan's depth, the critical path, and the sequential depth. -/
 def quality (p : ParProg) : Nat × Nat × Nat :=

@@ -10,7 +10,7 @@ A hit is decisive and is gated as such — the heap it names is re-run here and 
 `false` at it, so the search's answer is checked rather than trusted. A miss is bounded, so the
 guards below record the size of the search that came back empty and never read it as a proof.
 
-Rationale: `docs/general-heap.md`. -/
+Rationale: `docs/language/general-heap.md`. -/
 
 namespace Test.Heaps
 open Paralever Paralever.Lang

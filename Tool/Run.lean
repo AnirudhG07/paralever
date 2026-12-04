@@ -13,7 +13,7 @@ two front ends are interchangeable here — a `.prl` file and a `.mlir` module b
 
 Nothing in this module decides anything about a program. Every verdict is `Lang.Report`'s, every
 proof is the generated file's, and the conversions are `Lang.Compile.Print` and `MLIR.Emit`.
--- ref: `docs/cli.md` -/
+-- ref: `docs/language/cli.md` -/
 
 namespace Paralever.Tool
 open Paralever Paralever.Lang
@@ -280,7 +280,7 @@ def pad (w : Nat) (s : String) : String := s ++ "".pushn ' ' (w - min w s.length
 
 /-- `funcs`: the functions an MLIR module holds, and whether the reader takes each one. A real file
 holds many, and one it cannot read is a fact about that function, not about the file.
--- ref: `docs/mlir-pretty.md` § One function out of twenty -/
+-- ref: `docs/language/mlir-pretty.md` § One function out of twenty -/
 def funcsReport (path src : String) : String :=
   let generic := MLIR.looksGeneric src
   let rows : List (String × Except String Nat) :=
@@ -347,7 +347,7 @@ commands agree on what the program said and differ on whether the heap or the an
 A run executes and says nothing about whether the program is well formed. A racy program runs like
 any other and leaves whatever the schedule left, which may be a wrong answer; deciding that is
 `check`'s job and exhibiting it is `race`'s. Nothing here consults `wfB` or `raceSites`, so `run`
-costs one execution and no analysis. -- ref: `docs/cli.md` § A file on its own -/
+costs one execution and no analysis. -- ref: `docs/language/cli.md` § A file on its own -/
 def runBody (o : Opts) (c : Compiled) (racy : Bool := false) : String :=
   if !o.verbose then quietReport c else runReport c o.realThreads o.full racy
 
@@ -385,12 +385,12 @@ def run (o : Opts) (t0 : Nat × Option Nat) : IO UInt32 := do
                && claimHolds c
             then 0 else 1)
   -- no command: the question a file arrives with. This is `check`, plus the evidence either way —
-  -- what the program wrote, and the interleaving when there is one. -- ref: docs/cli.md
+  -- what the program wrote, and the interleaving when there is one. -- ref: docs/language/cli.md
   | ""        => do
       let sites := raceSites (ParProg.execPar c.prog (fun _ => 0)) c.layout.state
       -- the head is `check`'s own report, so a bare file and `check FILE` agree line for line on a
       -- silent program. What follows is what neither says: the output, where a proof module went,
-      -- and the interleaving. -- ref: docs/cli.md § A file on its own
+      -- and the interleaving. -- ref: docs/language/cli.md § A file on its own
       let wrote := match o.proof with
         | some p => s!"\nLean module written to {p}\n"
         | none   => ""
@@ -399,7 +399,7 @@ def run (o : Opts) (t0 : Nat × Option Nat) : IO UInt32 := do
                   then wrote ++ (if sites.isEmpty then "" else "\n" ++ raceReport c ++ "\n")
                   else ""
       -- the heap is `run`'s answer: a bare invocation says what holds and what the program wrote
-      -- -- ref: `docs/cli.md` § A file on its own
+      -- -- ref: `docs/language/cli.md` § A file on its own
       let body := if o.verbose then outReport c else quietReport c
       let gap := if head.isEmpty || body.isEmpty then "" else "\n"
       put o.out (head ++ gap ++ body ++ tail)
@@ -439,7 +439,7 @@ def run (o : Opts) (t0 : Nat × Option Nat) : IO UInt32 := do
   | "autopar" => do
       put o.out (noteLines notes ++ (if o.regions then parRegionReport c else parReport c)); pure 0
   -- the obligation `wfB` refuses, handed to a solver instead. `wfB` runs first: what it accepts is
-  -- decided by the kernel and needs no external program. -- ref: docs/smt-vc.md
+  -- decided by the kernel and needs no external program. -- ref: docs/proving/smt-vc.md
   | "vc"      => do
       let vs0 := Smt.obligations c.prog
       let vs := if o.assume.contains "nonneg" then vs0.map Smt.assumeNonneg else vs0

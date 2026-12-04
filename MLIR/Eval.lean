@@ -18,7 +18,7 @@ Three things make it the right shape for that job.
   `Int` truncation `Lowered.notes` already named.
 * **A `par` is evaluated in one canonical order**, and what licenses that is `par_seq_eq` itself:
   once the verdict says race-free, every schedule gives the same heap, so the reference run may
-  take the sequential one. -- ref: `docs/mlir.md` § Differential execution -/
+  take the sequential one. -- ref: `docs/language/mlir.md` § Differential execution -/
 
 namespace Paralever.MLIR
 open Paralever Paralever.Lang Paralever.Lang.ParProg

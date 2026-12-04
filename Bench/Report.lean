@@ -3,11 +3,11 @@ import Bench.Manifest
 
 /-! # What a run prints
 
-Three shapes of the same rows: a table to read, a CSV to plot, and the Markdown `docs/bench.md`
+Three shapes of the same rows: a table to read, a CSV to plot, and the Markdown `docs/evaluation/bench.md`
 quotes. Nothing here computes a verdict — the rows arrive already decided by `Bench/Run.lean`,
 which decided nothing either and asked `Lang/Verdict.lean`.
 
-Rationale: `docs/bench.md`. -/
+Rationale: `docs/evaluation/bench.md`. -/
 
 namespace Paralever.Bench
 open Paralever Paralever.Lang
@@ -103,7 +103,7 @@ def Row.csv (r : Row) : String :=
 def csv (rows : List Row) : String :=
   csvHeader ++ "\n" ++ "\n".intercalate (rows.map Row.csv) ++ "\n"
 
-/-! ## Markdown, for `docs/bench.md` -/
+/-! ## Markdown, for `docs/evaluation/bench.md` -/
 
 def markdown (rows : List Row) : String :=
   let m := scoreRun rows

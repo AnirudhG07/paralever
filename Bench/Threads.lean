@@ -16,10 +16,10 @@ checksum column is there to catch it if it ever is not.
 
 Both runs go through `Core/Semantics.lean`'s `State`, which is a *function*: `σ.update l v` is a
 closure, so a read after `k` writes walks `k` frames and the heap never shrinks. That is why peak
-resident memory is a column here and not an afterthought — `docs/scale.md` § What would fix the
+resident memory is a column here and not an afterthought — `docs/evaluation/scale.md` § What would fix the
 rest.
 
-Rationale: `docs/bench.md`. -/
+Rationale: `docs/evaluation/bench.md`. -/
 
 namespace Paralever.Bench.Threads
 open Paralever Paralever.Lang

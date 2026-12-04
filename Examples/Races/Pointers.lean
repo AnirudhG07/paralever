@@ -77,7 +77,7 @@ theorem the_site :
     (raceSites (prog.execPar ρ0) σ0).map RaceSite.conflicts = [[1000]] := by decide
 
 /-- **The counterexample, checked.** `findWrongFrom` returned `[0]`; `follow_sound` turns it into a
-run (`docs/race-search.md`). -/
+run (`docs/proving/race-search.md`). -/
 theorem reaches_wrong : Reaches (.run (prog.execPar ρ0) σ0) .wrong :=
   follow_sound [0] _ _ rfl
 

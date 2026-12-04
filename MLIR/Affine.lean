@@ -6,7 +6,7 @@ An `affine.load` carries a map and a list of index operands; the map applied to 
 subscript. Because `MLIR/Lower.lean` unrolls every loop, the indices are *constants* at lowering
 time, so this evaluation turns a map into a literal subscript — which is what keeps
 `ParProg.footprintExact` true and makes the footprint proportional to the accesses rather than to
-the array. -- ref: `docs/mlir.md` § An affine map is a footprint function
+the array. -- ref: `docs/language/mlir.md` § An affine map is a footprint function
 
 Division is MLIR's, not Lean's: `floordiv` rounds down and `mod` is non-negative, whereas `Int./`
 truncates toward zero and `Int.%` follows it. The two disagree on negative operands, which is

@@ -9,7 +9,7 @@ state, applying each continuation to the value that step would actually produce.
 So `render` is simply one more interpreter over the same term, alongside `run`, `runSeq`, `accesses`
 and `work`/`time`. Its recursion is `accesses`'s, with strings accumulated instead of locations.
 
-ref: `docs/program-model.md` — the "one program, many meanings" interpreter table. -/
+ref: `docs/theory/program-model.md` — the "one program, many meanings" interpreter table. -/
 
 namespace Paralever
 

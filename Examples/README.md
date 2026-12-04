@@ -65,7 +65,7 @@ Thirteen `.prl` files, and the Lean that reads them.
 | `Equivalence.lean` | `assert`: two programs, and the theorem that they agree |
 
 `stripe.prl` and `branch.prl` are the two files whose verdict has two different halves, which is why
-the report prints two (`docs/general-heap.md`).
+the report prints two (`docs/language/general-heap.md`).
 
 `stripe.prl` has two threads writing the even and the odd cells of one buffer with indices loaded
 from memory, so `wfB` refuses it and the exact check answers for the declared heap. The general-heap
@@ -86,7 +86,7 @@ rather than an index.
 `parfor` over four rows, and a scaling pass after the barrier. A call is written out where it stands
 and every register the body names is renamed per call site, so the program `wfB` and `par_seq_eq`
 see has no trace of a function in it — the same way it has no trace of the `for` loops once they are
-unrolled (`docs/prl.md` § Functions). All four threads read every cell of `V`, which is the case
+unrolled (`docs/language/prl.md` § Functions). All four threads read every cell of `V`, which is the case
 Bernstein's condition admits and disjointness would refuse.
 
 `sortnet.prl` is the same feature at the other extreme: odd-even transposition sort on eight cells,
@@ -105,12 +105,12 @@ against a halving tree of three forks. Both leave the answer in `S` and both use
 which they leave holding different things — so the claim names `S`, and `Equivalence.lean` gates
 that comparing all of memory instead would reject the pair. The division of labour is the point:
 `par_seq_eq` on each side disposes of the schedules, and what remains is two programs with no fork
-in them (`docs/equivalence.md`).
+in them (`docs/proving/equivalence.md`).
 
 The nine `prl_file` programs: `sum`, `matmul`, `stencil`, `pipeline`, `chain`, `control`, `arena`
 are accepted; `race` is racy; `scatter` is the third verdict — refused syntactically, accepted at
 its heap. The tenth, `input.prl`, reads the shell, so Lean cannot read it with `prl_file` and
-`Input.lean` compiles it from text with the input supplied (`docs/prl.md` § Input):
+`Input.lean` compiles it from text with the input supplied (`docs/language/prl.md` § Input):
 
 ```bash
 echo "hello, world" | paralever run Examples/Language/input.prl
@@ -124,7 +124,7 @@ few matrix multiplies in the middle. Nothing in it is parallel; finding the thre
 rewrites only those, so the program's shape is fixed across a sweep and only the work per line
 changes. The heavy stages are wrapped in `{ … } :: "name"` regions, which mark where
 `paralever autopar --regions` may rewrite and leave the glue between them alone
-(`docs/autopar.md` § *Regions*). No Lean module reads it — it is measured, not elaborated.
+(`docs/proving/autopar.md` § *Regions*). No Lean module reads it — it is measured, not elaborated.
 
 ```bash
 paralever check Bench/chaos.prl              # wfB = true, one thread, as written
@@ -138,7 +138,7 @@ DataRaceBench's `-yes`/`-no` convention, and two more in MLIR's *custom* form �
 `pretty-doall-no.mlir` and `pretty-reduce-yes.mlir`, the syntax `mlir-opt` prints and people write.
 `Files.lean` lowers one end to end and prints the whole corpus report. The exhaustive gates live in
 `MLIR/Corpus.lean`, where each custom-form pilot is checked against its generic twin: same verdict,
-same footprint, same values (`docs/mlir-pretty.md`).
+same footprint, same values (`docs/language/mlir-pretty.md`).
 
 ## `Scale/` — one big file
 
@@ -154,7 +154,7 @@ paralever run Examples/Scale/matmul12.mlir      # the same heap the .prl run lea
 
 Lean proves it too — `paralever ... --prove Big12.lean --check` writes the module and Lean accepts
 it in 35 s — but no Lean module in this tree reads the pair, because every `lake build` would pay
-that. `docs/scale.md` has the measurements, `docs/mlir.md` § *Scale* the MLIR-side table.
+that. `docs/evaluation/scale.md` has the measurements, `docs/language/mlir.md` § *Scale* the MLIR-side table.
 
 ## `AutoPar/` — sequential in, parallel out
 

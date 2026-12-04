@@ -35,7 +35,7 @@ private def readLit (s : TSyntax `str) : TermElabM String := do
 
 /-- Why a reader with no pipe refuses a program that reads input, and what to do instead. The
 input is consumed while the program compiles, so a resolved program is an ordinary `.prl` file with
-the values written in — which is what `to-prl` prints. -- ref: `docs/prl.md` § Input -/
+the values written in — which is what `to-prl` prints. -- ref: `docs/language/prl.md` § Input -/
 def inputRefusal (reader : String) : String :=
   "this program reads 'input', which " ++ reader ++ " cannot supply. Resolve the input first: \
 'paralever to-prl FILE < data > resolved.prl' prints the same program with the values it read \

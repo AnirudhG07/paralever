@@ -9,8 +9,8 @@ answer computed independently of the interpreter — a closed form, not a second
 fails when the language disagrees with arithmetic rather than when two runs disagree.
 
 Sizes are the largest that keep this file's elaboration under a few seconds; the measured
-behaviour at the sizes that hurt is in `docs/scale.md`, which is written from the command line
-rather than from here. -- ref: docs/scale.md -/
+behaviour at the sizes that hurt is in `docs/evaluation/scale.md`, which is written from the command line
+rather than from here. -- ref: docs/evaluation/scale.md -/
 
 namespace Test.Stress
 open Paralever Paralever.Lang
@@ -163,7 +163,7 @@ private def sum (xs : List Int) : Int := xs.foldl (· + ·) 0
 
 The first is a real race, so both checks refuse it. The second is the price of a footprint read off
 the syntax: `wfB` refuses although no schedule disagrees *at the declared heap*, which is the verdict
-the reports split into `this heap` and `any heap`. -- ref: docs/block-ir.md, docs/general-heap.md -/
+the reports split into `this heap` and `any heap`. -- ref: docs/language/block-ir.md, docs/language/general-heap.md -/
 
 #guard accepted racySrc == some false
 #guard races racySrc == some 1

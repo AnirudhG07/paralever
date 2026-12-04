@@ -4,7 +4,7 @@ import Paralever.Core.Access
 
 Reused by `Theory/WellFormedCanonical.lean` (the hard theorem) and by `Theory/Sequentialize.lean`
 (the assembly). Kept separate because these are genuinely general — not specific to the
-decomposition proof. Rationale: `docs/decomposition.md`.
+decomposition proof. Rationale: `docs/proving/decomposition.md`.
 
 Each proof here inducts with `ParM.inductionOn` (`Core/ParM.lean`): Lean's `induction` tactic refuses
 a nested inductive. The motive has to quantify over the continuation's type and the state, because the

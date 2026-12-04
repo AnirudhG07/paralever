@@ -3,7 +3,7 @@ import Paralever.Core.Semantics
 /-! # Executable sanity checks for the semantics
 
 Guards against the two ways this project can go wrong: a race check too weak (theorem false) or
-too strong (theorem vacuous). Rationale: `docs/semantics.md`.
+too strong (theorem vacuous). Rationale: `docs/theory/semantics.md`.
 
 Proved by `decide`/`rfl` only — never `native_decide`, which would add `Lean.ofReduceBool` to the
 axiom set.

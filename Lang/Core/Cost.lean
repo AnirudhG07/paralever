@@ -21,7 +21,7 @@ theorem time_execPar_le_all :
     (∀ s ρ σ, wfB s = true → time (execPar s ρ) σ ≤ time (execSeq s ρ) σ) ∧
     (∀ ss ρ σ, wfAllB ss = true →
       time (ParM.seqAll (execParAll ss ρ)) σ ≤ time (ParM.seqAll (execSeqAll ss ρ)) σ) := by
-  refine mutualInduction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  refine mutualInduction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
   · intro r l ρ σ _; exact Nat.le_refl _
   · intro l e ρ σ _; exact Nat.le_refl _
   · intro r e ρ σ _; exact Nat.le_refl _
@@ -97,6 +97,8 @@ theorem time_execPar_le_all :
     have hz : ∀ (τ : State) (r : Regs), time (ParM.pure r) τ = 0 := fun _ _ => rfl
     rw [hz, hz]
     omega
+  -- `syncAt` is a no-op in both interpreters, exactly as `synchronize` is
+  · intro _ ρ σ _; exact Nat.le_refl _
 
 /-- **Par ≤ Seq, in rounds.** For every program the check accepts, the parallel reading needs no
 more rounds than the sequential one — the cost counterpart of `par_seq_eq`, from the same `Bool`. -/

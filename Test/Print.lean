@@ -12,7 +12,7 @@ either interpreter — `dropPrints` is the program the theorems are about, and
 the walk in `Lang/Report.lean`, which runs everything that is not a print through `execSeq`, and the
 heap it leaves is gated here against the heap `runTaskSeq` leaves.
 
-Rationale: `docs/print.md`. -/
+Rationale: `docs/language/print.md`. -/
 
 namespace Test.Print
 open Paralever Paralever.Lang
@@ -71,7 +71,7 @@ kinds of print differ. A register print is schedule-independent: each thread sta
 register file the fork copied in and none of its writes escape, so what it shows is what every
 schedule shows. A memory print is not. `print` adds no read to a footprint, so `wfB` accepting says
 nothing about what another thread wrote to the cell it names — the first guard below reads `[0]`
-only because thread one runs first. -- ref: `docs/print.md` § In a thread -/
+only because thread one runs first. -- ref: `docs/language/print.md` § In a thread -/
 
 #guard (ok "buf A[2]\n\nfor i in 2 {\n  print A[i]\n}").isSome
 #guard (ok "buf A[1]\nreg p\n\n%p := 1\nif %p { print A } else { print A }").isSome
@@ -118,7 +118,7 @@ private def fp (c : Compiled) : List Loc × List Loc :=
 
 /-! ## A print is a barrier for the parallelizer, and not a phase boundary
 
-Three claims from `docs/print.md`, each on the predicate that carries it. A print's footprint is
+Three claims from `docs/language/print.md`, each on the predicate that carries it. A print's footprint is
 empty, so without them nothing would stop a scheduler forking a statement past one and changing
 what the program says. -/
 

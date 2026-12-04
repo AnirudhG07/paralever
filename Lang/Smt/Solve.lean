@@ -8,7 +8,7 @@ proved. `sat` is checked here: the model's values are substituted back into the 
 (`Sym.evalWith`) and the collision is recomputed, so a wrong solver can waste time but cannot
 produce a wrong verdict.
 
-Rationale: `docs/smt-vc.md` § Trust, which is asymmetric. -/
+Rationale: `docs/proving/smt-vc.md` § Trust, which is asymmetric. -/
 
 namespace Paralever.Smt
 

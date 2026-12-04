@@ -11,7 +11,7 @@ run one, and running them against the original program is the point of `MLIR/Eva
 This type is the *frontend's* value algebra, used by the reference interpreter. The lowered
 `ParProg` stays over `Int`, because `footprintOf` and `indepB` never inspect a `Val` — a race
 verdict is value-blind, so it is the same for a float kernel as for its integer twin.
--- ref: `docs/mlir.md` § Values -/
+-- ref: `docs/language/mlir.md` § Values -/
 
 namespace Paralever.MLIR
 

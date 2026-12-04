@@ -49,7 +49,7 @@ theorem runChilds_frame {αs : List Type} (cs : Childs ParM αs) (σ : State) :
 *separately* rather than as one `Disjoint F (reads ++ writes)`: `Footprint.union` interleaves all the
 reads and then all the writes, so the combined form does not project through a nested union without
 fragile `Or`-shuffling, while this one projects in a line each way (`.left`/`.right`).
--- ref: `docs/decomposition.md` -/
+-- ref: `docs/proving/decomposition.md` -/
 @[simp, grind .]
 def FDisjoint (F : List Loc) (f : Footprint) : Prop := Disjoint F f.reads ∧ Disjoint F f.writes
 
@@ -173,7 +173,7 @@ isolation, which is Brookes' `σ₁ ∗ σ₂` splitting.
 
 A corollary of `accesses_runSeq_locality` at `F := p`'s writes: `Indep`'s two write-disjointness
 clauses are exactly the `FDisjoint` hypothesis there, and `runSeq_frame` is exactly the agreement
-hypothesis. -- ref: `docs/access.md` -/
+hypothesis. -- ref: `docs/theory/access.md` -/
 @[simp, grind .]
 theorem accesses_runSeq_isolated {α β : Type} (p : ParM α) (q : ParM β) (σ : State)
     (h : Indep (accesses p σ) (accesses q (runSeq p σ).2)) :
@@ -450,7 +450,7 @@ theorem reaches_par_of_reachesChilds {β : Type} {αs : List Type}
 
 Piece 3. `step` re-checks racing at every step, so `Indep` is needed for one narrower thing: a right
 branch moving first starts from the raw joint state, not the left-first reference point `σ₁`.
-`step_combined` is the single-step form of that. -- ref: `docs/decomposition.md` -/
+`step_combined` is the single-step form of that. -- ref: `docs/proving/decomposition.md` -/
 
 /-- Bernstein against a union on the right splits into the two halves. -/
 theorem Indep.union_right {A B C : Footprint} (hb : Indep A B) (hc : Indep A C) :
@@ -918,7 +918,7 @@ theorem stepChilds_combined {αs : List Type} (cs : Childs ParM αs) :
 Piece 4. Re-invoking `step_combined` on the next step needs `WellFormed` re-established, hence
 `Indep`'s three conditions separately — which `step_combined`'s bundled `FDisjoint` cannot give.
 `step_subset_rw` tracks `.reads`/`.writes` apart, and `WellFormed_preserved` chains.
--- ref: `docs/decomposition.md` § Preservation and chaining -/
+-- ref: `docs/proving/decomposition.md` § Preservation and chaining -/
 
 /-- Appending respects containment on both sides — what lifts component subset facts through
 `Footprint.union`. -/
@@ -1382,7 +1382,7 @@ footprints stay disjoint.
 The second component is the children-level witness the `par` case needs: every child can be run to
 completion, left to right — the N-ary form of "run `p` fully, then `q`". Its `cons` case is the
 2-to-N step, and it is mutual with the theorem itself, because running a child to completion *is*
-this theorem one level down. -- ref: Brookes CONCUR'04 §5–7; `docs/decomposition.md` -/
+this theorem one level down. -- ref: Brookes CONCUR'04 §5–7; `docs/proving/decomposition.md` -/
 theorem wellFormed_canonical_all :
     (∀ {τ : Type} (p : ParM τ), ∀ σ r σ', WellFormed p σ →
         (Reaches (.run p σ) (.run (.pure r) σ') ↔ (r, σ') = runSeq p σ)) ∧

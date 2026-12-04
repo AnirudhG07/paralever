@@ -5,7 +5,7 @@ import Lang.Core.Imp
 Every kernel's obligation is proved at symbolic size; these discharge the hypotheses at a
 disjoint-block layout, at every size. Two patterns recur: bound a nonlinear cell index with
 `lin_lt` first, and use `grind` rather than `omega`, which cannot see through `abbrev Loc := Nat`.
--- ref: `docs/block-ir.md` -/
+-- ref: `docs/language/block-ir.md` -/
 
 namespace Paralever.Test.SymbolicKernels
 open Paralever Paralever.Lang Paralever.Lang.ParProg

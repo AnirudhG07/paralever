@@ -30,6 +30,7 @@ def stepBound : ParProg → Nat
   | .par ss        => stepBoundAll ss + ss.length
   | .label _ s     => stepBound s
   | .synchronize         => 0
+  | .syncAt _             => 0
   | .print _             => 0
   | .ifElse _ t e  => max (stepBound t) (stepBound e)
   -- every point's memory actions, plus one join per forked thread
@@ -68,7 +69,7 @@ def claimLines (c : Compiled) : String :=
 program, so a rolled nest — whose whole point is that the term does not grow with the trip counts —
 is exactly the program it cannot walk: `wfB` decides a 10⁹-point gemm in no measurable time and
 `time` would take 10⁹ steps over it. `stepBound` is the closed form, and above this ceiling it is
-what the line reports. -- ref: `docs/loops.md` § What rolling does not make cheap -/
+what the line reports. -- ref: `docs/language/loops.md` § What rolling does not make cheap -/
 def roundsCeiling : Nat := 10000000
 
 /-- The `rounds` line: the two measured spans, or the bound when the program is over the ceiling. -/
@@ -111,7 +112,7 @@ the only place one means anything. The walk below runs every statement that is *
 `seq`/`ifElse` spine through `runSeq ∘ execSeq` — the interpreter the theorems are about — so the
 heap a print sees is the heap the semantics gives rather than a second reading of the program.
 `Test/Print.lean` gates that: the heap this walk leaves equals the heap `runTaskSeq` leaves.
--- ref: `docs/print.md` § Where the output comes from -/
+-- ref: `docs/language/print.md` § Where the output comes from -/
 
 /-- `xs` in runs of `n`. `Layout.chunk` is private, so a print has its own; the fuel is the list's
 own length, which is what makes it structural. -/
@@ -190,7 +191,7 @@ def outReport (c : Compiled) : String :=
 
 /-- The program's output and nothing around it: what `--quiet` prints. A program with no `print` is
 then silent, which is the honest answer — `print` is the only thing a program says on its own.
--- ref: `docs/cli.md` § Verbosity -/
+-- ref: `docs/language/cli.md` § Verbosity -/
 def quietReport (c : Compiled) : String :=
   match outputOf c with
   | []  => ""
@@ -239,7 +240,7 @@ def runReport (c : Compiled) (threads : Bool) (allCells : Bool := false) (racy :
     ++ "\n"
 
 /-- One buffer of the heap after the run, or one cell of it: what `-n` answers.
--- ref: docs/cli.md § What `run` prints -/
+-- ref: docs/language/cli.md § What `run` prints -/
 def runCell (c : Compiled) (threads : Bool) (sel : String) : Except String String := do
   let (name, idx?) ← splitIdx sel
   let L := c.layout
@@ -270,7 +271,7 @@ def raceReport (c : Compiled) : String :=
 
 A `synchronize` is outside the proved route (`AutoPar.rewriteOk`), so a program with one is reported
 through `ParProg.autoPar` instead: each phase planned on its own, the barriers kept, and the result
-checked by `wfB` rather than proved. -- ref: docs/autopar.md § Synchronization -/
+checked by `wfB` rather than proved. -- ref: docs/proving/autopar.md § Synchronization -/
 def parReport (c : Compiled) : String :=
   if !ParProg.barrierFree c.prog then
     let p := ParProg.autoPar c.prog
@@ -290,7 +291,7 @@ def parReport (c : Compiled) : String :=
     ++ ", optimal " ++ toString (AutoPar.optimalB c.prog) ++ "\n"
 
 /-- `autopar --regions`: parallelize only inside the `{ … } :: "name"` regions the file marks.
-Every statement outside one is left exactly as written — see docs/autopar.md § Regions. -/
+Every statement outside one is left exactly as written — see docs/proving/autopar.md § Regions. -/
 def parRegionReport (c : Compiled) : String :=
   let rs := ParProg.regionNames c.prog
   let p := ParProg.autoParRegions c.prog
@@ -305,7 +306,7 @@ def parRegionReport (c : Compiled) : String :=
 each run walks `step` picking a successor at random (`Search/Interleave.lean`), and the runs are
 grouped by the outcome they left. A well-formed program has one group however many runs are asked
 for — that is `par_seq_eq` being watched rather than read. A racy one has several, or reaches
-`wrong`. -- ref: `docs/interleave.md` -/
+`wrong`. -- ref: `docs/proving/interleave.md` -/
 
 /-- Every cell of every declared buffer: what two outcomes are compared on, together with the
 registers the file names. -/
@@ -371,7 +372,7 @@ def distinctOutcomes (c : Compiled) (n : Nat) : Nat := (groupOutcomes (interleav
 
 The heading is the whole answer: *N runs, 1 outcome* is the theorem holding in front of the reader,
 and more than one outcome means the program has a race and the schedule decides what it computes.
--- ref: `docs/interleave.md` § What the report says -/
+-- ref: `docs/proving/interleave.md` § What the report says -/
 def interleaveReport (c : Compiled) (n : Nat) (allCells : Bool := false)
     (only : Option String := none) : String :=
   let runs := interleavedRuns c (max n 1)
