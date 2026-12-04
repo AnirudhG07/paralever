@@ -3,7 +3,7 @@ import Paralever.Core.Access
 /-! # Executable sanity checks for `accesses` / `Indep`
 
 The one property that must hold: shared reads are independent, same-location writes are not.
-Bernstein, not `∗`. Rationale: `docs/access.md`. `decide` only — see `Test/Sanity.lean`. -/
+Bernstein, not `∗`. Rationale: `docs/theory/access.md`. `decide` only — see `Test/Sanity.lean`. -/
 
 namespace Paralever.Test
 

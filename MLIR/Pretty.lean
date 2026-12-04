@@ -9,7 +9,7 @@ without this module a program from outside is unreadable.
 Nothing here is a second AST or a second lowering: each construct is **desugared** to the `Op`
 MLIR's own generic printer would have produced, so `Lower`, `Eval`, `Emit` and `Corpus` never learn
 that pretty form exists. The desugaring table, the vocabulary and the refusals are
-`docs/mlir-pretty.md`. -- ref: `docs/mlir-pretty.md` -/
+`docs/language/mlir-pretty.md`. -- ref: `docs/language/mlir-pretty.md` -/
 
 namespace Paralever.MLIR
 namespace Pretty
@@ -165,7 +165,7 @@ unrolling needs the trip count, so an operand or a `max` of maps has no number t
 partial def constBound (which : String) : P Int := do
   skipWs
   if (← peek) == some '%' then
-    err s!"{which} bound is an operand; only constant bounds are unrolled (docs/mlir-pretty.md)"
+    err s!"{which} bound is an operand; only constant bounds are unrolled (docs/language/mlir-pretty.md)"
   else if (← lookingAt "max") || (← lookingAt "min") then
     err s!"{which} bound is a max/min of affine maps; only constant bounds are unrolled"
   else if (← peek) == some '#' then
@@ -201,7 +201,7 @@ def mapRef (al : Aliases) : P AffMap := do
 /-- One bound of an `affine.for`: a constant, an operand, or a map applied to operands, optionally
 behind `max`/`min` (which MLIR spells as a map with several results). Everything parses; a bound
 that is not constant is refused by the lowering, which unrolls and therefore needs the trip count.
--- ref: `docs/mlir-pretty.md` -/
+-- ref: `docs/language/mlir-pretty.md` -/
 def forBound (al : Aliases) : P (AffMap × List String) := do
   skipWs
   let _ ← tryKw "max"
@@ -454,7 +454,7 @@ partial def parsePretty (al : Aliases) : P Op := do
         let u ← if ← tryKw "to" then parseType else pure t
         pure ⟨nm, results, [a], fm, [], [t], [u]⟩
       else
-        err s!"pretty form of '{nm}' is not in the vocabulary (docs/mlir-pretty.md); print it with \
+        err s!"pretty form of '{nm}' is not in the vocabulary (docs/language/mlir-pretty.md); print it with \
                mlir-opt --mlir-print-op-generic"
 
 /-- Operations up to the closing `}`, the brace already consumed. -/
@@ -499,7 +499,7 @@ A real file holds many functions and this reader will not read all of them: `ite
 reduction, a dynamic memref has no shape, and `tensor.empty` is not in the vocabulary. Refusing the
 *file* for one function would hide the nineteen that are readable, so the text is split at the
 `func.func` lines first and each piece read on its own. Every piece gets an answer — an `Op` or the
-reason — and nothing is skipped silently. -- ref: `docs/mlir-pretty.md` § One function out of twenty
+reason — and nothing is skipped silently. -- ref: `docs/language/mlir-pretty.md` § One function out of twenty
 -/
 
 /-- `src` in groups: the preamble — map aliases, and anything before the first function — then one

@@ -1,52 +1,13 @@
-import Paralever.Core.ParM
+import Paralever.Memory.Basic
 
-/-! # State and small-step semantics
+/-! # Small-step semantics
 
-Total heap, nondeterministic successor function, races abort to `Conf.wrong`. The freer
-representation means the head of the tree is the next action, so no evaluation contexts are
-needed. Rationale: `docs/semantics.md`.
+Nondeterministic successor function, races abort to `Conf.wrong`. The freer representation means
+the head of the tree is the next action, so no evaluation contexts are needed. The heap itself lives
+in `Memory/Basic.lean`. Rationale: `docs/theory/semantics.md`, `docs/extending/memory-model.md`.
 -/
 
 namespace Paralever
-
-/-! ### State -/
-
-/-- The heap: a total map from location to value. Total on purpose — there is no allocation and no
-partiality, so every read succeeds and `accesses` never has to reason about definedness. Ownership
-is expressed by footprints (`Core/Access.lean`), not by the heap's domain. -/
-abbrev State := Loc → Val
-
-namespace State
-
-/-- `σ` with location `l` set to `v`. -/
-def update (σ : State) (l : Loc) (v : Val) : State :=
-  fun k => if k = l then v else σ k
-
-/-- Reading back the location just written. -/
-@[simp, grind .] theorem update_same (σ : State) (l : Loc) (v : Val) :
-    σ.update l v l = v := by simp [update]
-
-/-- A write is invisible at every other location — the frame property, at one cell. -/
-@[simp, grind .] theorem update_other (σ : State) {l k : Loc} (v : Val) (h : k ≠ l) :
-    σ.update l v k = σ k := by simp [update, h]
-
-/-- Writes to distinct locations commute. This is the whole sequentialization theorem in miniature:
-everything else is bookkeeping that lifts this one fact to whole programs. -/
-theorem update_comm (σ : State) {l₁ l₂ : Loc} (v₁ v₂ : Val) (h : l₁ ≠ l₂) :
-    (σ.update l₁ v₁).update l₂ v₂ = (σ.update l₂ v₂).update l₁ v₁ := by grind only [update_other, update_same]
-
-/-- The `(location, value)` pairs over `[lo, hi)`. -/
-def window (σ : State) (lo hi : Nat) : List (Loc × Val) :=
-  (List.range' lo (hi - lo)).map (fun l => (l, σ l))
-
-end State
-
-def stateReprWidth : Nat := 16
-
-/-- `#eval σ` prints the first `stateReprWidth` cells as `(location, value)` pairs. A heap is a
-function, so no `Repr` can be exhaustive; use `State.window` for any other range. -/
-instance : Repr State where
-  reprPrec σ _ := repr (σ.window 0 stateReprWidth)
 
 /-! ### Memory actions -/
 

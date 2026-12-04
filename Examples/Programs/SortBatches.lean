@@ -38,10 +38,10 @@ theorem seq_eq_par (σ : State) : sortedBatchesPar ∥≡ sortedBatchesSeq from 
 /-! ### time par = time seq
 
 Step 6 is **false** here, and the honest statement is the equality below. `time` counts parallel
-rounds of *memory* operations (`docs/cost.md`), and `parMap f chunks` is `parAll` over branches that
+rounds of *memory* operations (`docs/evaluation/cost.md`), and `parMap f chunks` is `parAll` over branches that
 are each a bare `ParM.pure`: no reads, no writes, so `work = time = 0` on both sides and there are
 no rounds to save. Showing a speedup for the pure computation inside `mergeSortPure` would need a
-different cost measure — `docs/cost.md`'s "what this does not claim". -/
+different cost measure — `docs/evaluation/cost.md`'s "what this does not claim". -/
 
 theorem work_eq (σ : State) : work sortedBatchesPar σ = work sortedBatchesSeq σ :=
   work_parAll_eq_seqAll _ σ

@@ -127,7 +127,7 @@ statement. Then the N-ary `parN` version with pairwise `Indep`, then nesting.
 
 **Anti-vacuity obligation — ✅ discharged** (`Examples/Races/Caught.lean`): two racy pairs with
 `¬ ParSeqEq` proved in Lean, so `h` is load-bearing against the conclusion and not merely
-unprovable. See `docs/semantics.md` § Anti-vacuity witness.
+unprovable. See `docs/theory/semantics.md` § Anti-vacuity witness.
 
 ### Independence = Bernstein, not `∗` — ✅ implemented
 
@@ -142,14 +142,14 @@ accepts it. Same for stencils and merge steps. Confirmed by `Test/AccessSanity.l
 
 `accesses`/`runSeq` (`Core/Access.lean`) compute this from a **canonical left-to-right reference
 execution** — dynamic, not syntactic, so it sees through data-dependent addressing — total and
-structural now that `iter` is gone. Full design and the `q`-branch asymmetry: `docs/access.md`.
+structural now that `iter` is gone. Full design and the `q`-branch asymmetry: `docs/theory/access.md`.
 
 **Cost note (corrected from discussion):** parallel programs do not have *fewer total operations*
 than sequential — chunked sum still does `n` additions either way. **Work** (total ops) is
 schedule-invariant; **span** (longest dependency chain) is what shrinks with more threads and is
 what produces speedup. A flat access log gives footprint + work for free but not span — span needs
 the `par`-branch structure preserved (`max` at a fork, not `Σ`). **Built** (`Lib/Cost.lean`,
-`docs/cost.md`): `work` is a fold, but `time` is *not* — it counts rounds of a parallel-round
+`docs/evaluation/cost.md`): `work` is a fold, but `time` is *not* — it counts rounds of a parallel-round
 relation `pstep`, so `max` at a fork is the theorem `time_parPair_eq_max` rather than a stipulation,
 and `time_par_lt_seq` is the speedup result. `max` is earned by `WellFormed`; `RacyCost` in that file
 exhibits interfering branches where it genuinely fails. Region notation + `region_disjoint` (M4, below) is what keeps the per-example `Indep`
@@ -243,7 +243,7 @@ bunched-implications interface at `ParaProp := State → Prop` to get `∗` and 
 iris-lean resolved it: the instance costs nothing, because a fully proved non-step-indexed `BI` for
 this shape of model already exists upstream — and that is beside the point, because the `∗` it
 provides is *exclusive* separation, strictly narrower than `Indep`, which permits shared reads. The
-dependency was removed once the spike had answered; `docs/theory.md` § 8 keeps the finding, and
+dependency was removed once the spike had answered; `docs/theory/theory.md` § 8 keeps the finding, and
 `Logic/Rules.lean` frames with `∧` over `Core/Access.lean`'s footprints, which is what makes its
 parallel rule general rather than narrowed. The fallback plan (hand-roll a minimal BI, ~2 weeks) is
 not needed: no theorem here wants a BI. If read-sharing is ever wanted *inside* a separating
@@ -259,7 +259,7 @@ it is believed, and `paralever prove` remains the only path that ends in a check
 architecture — generate the obligation, discharge it elsewhere — is what CSLib's Boole does at a
 much larger scale (arXiv 2602.04846). Two things are not done: an invariant over several unknowns
 must be written into the emitted file by hand (`--assume` states only `nonneg`), and a `sat` model is
-not yet replayed as an interleaving, which needs a heap witness. See `docs/smt-vc.md`.
+not yet replayed as an interleaving, which needs a heap witness. See `docs/proving/smt-vc.md`.
 
 Do **not** depend on a HeapLang-style program logic — HeapLang's `par` is derived from *unstructured*
 `fork`, it is nondeterministic in allocation and prophecies (so `⟦C⟧σ` isn't even a function), it has
@@ -303,7 +303,7 @@ Paralever/
 
 | # | Milestone |
 |---|---|
-| 0 | ✅ Toolchain 4.34.0. **BI spike** done and the dependency dropped — `∗` is narrower than `Indep` (`docs/theory.md` § 8) |
+| 0 | ✅ Toolchain 4.34.0. **BI spike** done and the dependency dropped — `∗` is narrower than `Indep` (`docs/theory/theory.md` § 8) |
 | 1 | ✅ `ParM` (no `iter` — dropped, see below) + `Semantics.lean` (`State`, `step`, `Reaches`, `Safe`, race ↦ `wrong`) |
 | 2 | ✅ `Core/Access.lean` — `accesses`/`runSeq` (reference interpreter), `Footprint`, Bernstein `Indep` |
 | 3 | **`par_eq_seq`** — binary, then N-ary, then nested. Plus the anti-vacuity counterexample |
@@ -379,7 +379,7 @@ yet proved is the machinery the region measurement runs on.
 
 - `execArr_eq_execTask` — `Compile/ExecArr.lean` runs a `ParM` over an array heap and
   `Compile/Exec.lean` runs the same tree over `State`. The array route is the one every number in
-  `docs/bench.md` comes from, and `toState_joinArr` (no independence hypothesis) is as far as the
+  `docs/evaluation/bench.md` comes from, and `toState_joinArr` (no independence hypothesis) is as far as the
   correspondence is carried today.
 - `joinDelta` against `joinAllStates` — the sparse join writes only the cells a child's `dirty`
   list names. Equal to the proved full-scan join under the hypothesis that a child agrees with the

@@ -2,7 +2,7 @@
 -- Every thread reads the whole of V and writes one cell of Y: shared reads are what
 -- Bernstein's condition allows and a disjointness condition would refuse.
 -- The rows are written once, as a `def`, and the call is written out at every site.
--- -- ref: docs/prl.md § Functions
+-- -- ref: docs/language/prl.md § Functions
 
 const n = 4
 

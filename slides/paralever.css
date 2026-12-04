@@ -613,7 +613,8 @@
 .reveal .r-vstack > *:first-child { margin-top: 0; }
 
 /* ---- autofit.js : a slide too full even at its smallest zoom gets a scrollbar
-   rather than losing its last line -- ref: docs/website.md § The deck's sizes ---- */
+   rather than losing its last line. The box is 1280 x 720 box pixels; vh/vw are
+   window units and reveal scales the box again, so they are a bug here ---- */
 .reveal .slides section.autofit-scroll {
   overflow-y: auto;
   overscroll-behavior: contain;

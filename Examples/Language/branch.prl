@@ -4,7 +4,7 @@
 -- `par = seq` at every heap, and the checker proves it at none of them.
 --
 -- This is the third verdict's witness — `Inconclusive` for a general heap — and the one shape where
--- the gap is a *branch* rather than a computed index. -- ref: docs/general-heap.md
+-- the gap is a *branch* rather than a computed index. -- ref: docs/language/general-heap.md
 
 buf A[2]
 buf c[1] = 1

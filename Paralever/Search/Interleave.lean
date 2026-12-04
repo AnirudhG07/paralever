@@ -13,7 +13,7 @@ schedule into a `Reaches` proof, so every outcome reported here is an outcome of
 theorems are about, not of a second executor. `walk_follow` below is the link.
 
 The randomness is a seeded generator rather than `IO.rand`, so a surprising outcome can be replayed
-by quoting its seed. -- ref: `docs/interleave.md` -/
+by quoting its seed. -- ref: `docs/proving/interleave.md` -/
 
 namespace Paralever
 

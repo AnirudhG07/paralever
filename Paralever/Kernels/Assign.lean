@@ -16,7 +16,7 @@ at distinct *items*, not because `i ≠ j`.
 Reads and writes are bounded separately, as everywhere else — tasks may share reads freely
 (`broadcastPar` below is the extreme case, where every task reads the whole input).
 
-Rationale: `docs/access.md`; the key-generic validator is `Lib/Loop.lean`. -/
+Rationale: `docs/theory/access.md`; the key-generic validator is `Lib/Loop.lean`. -/
 
 namespace Paralever
 open Paralever.Loop

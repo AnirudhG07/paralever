@@ -18,7 +18,7 @@ Registers are **thread-private**: a `parallel` block hands each thread a copy of
 and discards what the threads leave, so threads communicate through memory only. That is why the
 independence obligation is about memory alone, and it matches how a GPU kernel is written.
 
-Rationale: `docs/block-ir.md`. -/
+Rationale: `docs/language/block-ir.md`. -/
 
 namespace Paralever.Lang
 open Paralever
@@ -26,7 +26,7 @@ open Paralever
 /-! ## Syntax -/
 
 /-- One thing a `print` statement names. `print` touches no memory and both interpreters erase it,
-so this is the only place its content lives. -- ref: `docs/print.md` -/
+so this is the only place its content lives. -- ref: `docs/language/print.md` -/
 inductive PrintItem where
   /-- `print "msg"` — a literal, so a line of output can say what it is. -/
   | text : String → PrintItem
@@ -68,18 +68,24 @@ inductive ParProg where
   | ifElse : AExp → ParProg → ParProg → ParProg
   /-- `synchronize` — a barrier the parallelizer may not cross. A no-op at run time: `par` already
   joins its threads, so there is nothing left to wait for. Its content is the constraint it puts on
-  `autoPar`, which plans each phase on its own. -- ref: `docs/autopar.md` § Synchronization -/
+  `autoPar`, which plans each phase on its own. -- ref: `docs/proving/autopar.md` § Synchronization -/
   | synchronize : ParProg
+  /-- `syncAt k` — a barrier that stops the threads sharing a scope-`k` group and leaves the other
+  groups running. `synchronize` is the host-side join; this is `__syncthreads()`. Like
+  `synchronize` it is a no-op in both interpreters and a barrier to the parallelizer: its content
+  is `splitScoped`, which turns the barrier into nested forks, one per group, phase before phase.
+  -- ref: `docs/threading/thread-model.md` § 5 -/
+  | syncAt : Nat → ParProg
   /-- `print k` — output, and nothing else. It has no footprint and no effect on the heap: both
   interpreters erase it, so every theorem about a program is a theorem about the program with its
   prints removed. What it does carry is a barrier, exactly as `synchronize` does, so the parallelizer
   cannot move a statement across the point where its value was observed.
-  -- ref: `docs/print.md` § Erased, and a barrier -/
+  -- ref: `docs/language/print.md` § Erased, and a barrier -/
   | print : List PrintItem → ParProg
   /-- `for`/`parfor`, **rolled**: the nest's trip counts stay numbers, so the term does not grow
   with them and the independence check is over the subscript maps rather than the iteration space.
   A leaf constructor — the body is a `List NestStmt`, not a `ParProg` — so nothing here recurses.
-  -- ref: `docs/loops.md` -/
+  -- ref: `docs/language/loops.md` -/
   | loop : LoopNest → ParProg
   deriving Repr, Inhabited
 
@@ -95,7 +101,7 @@ def block : List ParProg → ParProg
 
 A derived form, not a constructor: `ParM` is inductive, so an unbounded `while` is unrepresentable
 and the bound is permanent. Unrolled at elaboration into `ifElse`/`seq`, so nothing else needs new
-cases. -- ref: `docs/block-ir.md` -/
+cases. -- ref: `docs/language/block-ir.md` -/
 def whileAtMost : Nat → AExp → ParProg → ParProg
   | 0,     _, _    => block []
   | n + 1, c, body => .ifElse c (.seq body (whileAtMost n c body)) (block [])
@@ -122,6 +128,7 @@ def execPar : ParProg → Regs → ParM Regs
   | .storeAt a e v, ρ => ParM.bind (writeAs (a.addr (e.eval ρ)) (v.eval ρ)) (fun _ => .pure ρ)
   | .ifElse c t e,  ρ => if c.eval ρ != 0 then execPar t ρ else execPar e ρ
   | .synchronize,     ρ => .pure ρ
+  | .syncAt _    ,     ρ => .pure ρ
   -- erased: output is not a memory effect
   | .print _,         ρ => .pure ρ
   -- one child per forked coordinate; each runs the sequential levels in order
@@ -149,6 +156,7 @@ def execSeq : ParProg → Regs → ParM Regs
   | .storeAt a e v, ρ => ParM.bind (writeAs (a.addr (e.eval ρ)) (v.eval ρ)) (fun _ => .pure ρ)
   | .ifElse c t e,  ρ => if c.eval ρ != 0 then execSeq t ρ else execSeq e ρ
   | .synchronize,     ρ => .pure ρ
+  | .syncAt _    ,     ρ => .pure ρ
   -- erased: output is not a memory effect
   | .print _,         ρ => .pure ρ
   | .loop n,          ρ => ParM.bind (ParM.seqAll (n.threads ρ)) (fun _ => .pure ρ)
@@ -179,6 +187,7 @@ def footprintExact : ParProg → Bool
   | .storeAt _ _ _ => false
   | .ifElse _ _ _  => false
   | .synchronize         => true
+  | .syncAt _             => true
   | .print _             => true
   -- an empty box runs nothing, so the buffer bound is never exact
   | .loop _              => false
@@ -204,9 +213,10 @@ def footprintOf : ParProg → Footprint
   -- only one branch runs, but which is not known until the run
   | .ifElse _ t e  => Footprint.union (footprintOf t) (footprintOf e)
   | .synchronize         => .empty
+  | .syncAt _             => .empty
   | .print _             => .empty
   -- the buffers the nest can reach, since a concrete cell list cannot be had without enumerating
-  -- the iteration space -- ref: `docs/loops.md`
+  -- the iteration space -- ref: `docs/language/loops.md`
   | .loop n              => n.footprint
 
 def footprintsOf : List ParProg → Footprint
@@ -225,7 +235,7 @@ def threadFootprints : List ParProg → List Footprint
 Both interpreters send a `print` to `.pure ρ`, which is the whole of "the proofs ignore those
 lines". `dropPrints` states the consequence as a function — the program with its prints gone — and
 `execPar_dropPrints` proves the two run the same, so a theorem about either is a theorem about both.
--- ref: `docs/print.md` § Erased, and a barrier -/
+-- ref: `docs/language/print.md` § Erased, and a barrier -/
 
 @[simp] theorem execPar_print (is : List PrintItem) (ρ : Regs) :
     execPar (.print is) ρ = .pure ρ := rfl
@@ -284,6 +294,7 @@ def wfB : ParProg → Bool
   -- either branch may run, so both must be well-formed
   | .ifElse _ t e  => wfB t && wfB e
   | .synchronize         => true
+  | .syncAt _             => true
   | .print _             => true
   -- the certificate, O(accesses^2) and independent of the trip counts; `footprintOf` is not
   -- consulted, which is what lets a nest at PolyBench sizes be decided at all
@@ -318,13 +329,15 @@ theorem mutualInduction
     -- last, so adding `print` left every existing call site's goals in their original order
     (hprint : ∀ items, motive1 (.print items))
     -- and `loop` after it, for the same reason
-    (hloop : ∀ n, motive1 (.loop n)) :
+    (hloop : ∀ n, motive1 (.loop n))
+    -- and `syncAt` after that
+    (hsyncAt : ∀ k, motive1 (.syncAt k)) :
     (∀ s, motive1 s) ∧ (∀ ss, motive2 ss) := by
   have h1 : ∀ s, motive1 s := fun s =>
     ParProg.rec (motive_1 := motive1) (motive_2 := motive2)
       hload hstore hset (fun a b ia ib => hseq a b ia ib) (fun ss ih => hpar ss ih)
       (fun nm s ih => hlabel nm s ih) hloadAt hstoreAt
-      (fun c t e it ie => hifElse c t e it ie) hsynchronize hprint hloop
+      (fun c t e it ie => hifElse c t e it ie) hsynchronize hsyncAt hprint hloop
       hnil (fun s ss i1 i2 => hcons s ss i1 i2) s
   refine ⟨h1, ?_⟩
   intro ss
@@ -339,11 +352,11 @@ by `rfl` and its independence check by `decide`. -/
 
 /-- **The footprint is bounded by the syntax**, at every register file and heap. Containment is all
 the obligation needs: `Indep` is antitone componentwise (`Indep.of_sub`), and has no `R∩R` clause,
-so widening a read set never manufactures a conflict. -- ref: `docs/block-ir.md` -/
+so widening a read set never manufactures a conflict. -- ref: `docs/language/block-ir.md` -/
 theorem execPar_accesses_sub_all :
     (∀ s ρ σ, (accesses (execPar s ρ) σ).Sub (footprintOf s)) ∧
     (∀ ss ρ σ, (accesses (ParM.parAll (execParAll ss ρ)) σ).Sub (footprintsOf ss)) := by
-  refine mutualInduction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  refine mutualInduction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
   · intro r l ρ σ
     refine Footprint.Sub.of_eq ?_
     show accesses (ParM.bind (readAs l (0 : Int)) _) σ = _
@@ -406,6 +419,8 @@ theorem execPar_accesses_sub_all :
       (Footprint.Sub.union (n.accesses_threads_sub ρ σ) (Footprint.Sub.rfl' _))
       (Footprint.Sub.of_eq ?_)
     simp [accesses, Footprint.union, Footprint.empty, footprintOf]
+  -- `syncAt` is a no-op in both interpreters, exactly as `synchronize` is
+  · intro _ ρ σ; exact Footprint.Sub.rfl' _
 
 /-- `execPar_accesses_sub_all`, for one statement. -/
 theorem execPar_accesses_sub (s : ParProg) (ρ : Regs) (σ : State) :
@@ -479,7 +494,7 @@ theorem execPar_accesses_all :
     (∀ s, footprintExact s = true → ∀ ρ σ, accesses (execPar s ρ) σ = footprintOf s) ∧
     (∀ ss, footprintExactAll ss = true → ∀ ρ σ,
       accesses (ParM.parAll (execParAll ss ρ)) σ = footprintsOf ss) := by
-  refine mutualInduction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  refine mutualInduction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
   · intro r l _ ρ σ
     show accesses (ParM.bind (readAs l (0 : Int)) _) σ = _
     rw [accesses_bind, readAs_accesses, readAs_runSeq]
@@ -511,6 +526,8 @@ theorem execPar_accesses_all :
     rfl
   · intro _ _ ρ σ; rfl
   · intro n h _ _; simp [footprintExact] at h
+  -- `syncAt` is a no-op in both interpreters, exactly as `synchronize` is
+  · intro _ _ ρ σ; rfl
 
 /-- **The footprint is syntactic**, when the addresses are. -/
 @[simp, grind .]
@@ -539,7 +556,7 @@ theorem threadFootprints_eq : ∀ (ss : List ParProg), footprintExactAll ss = tr
 theorem wfB_wellFormed_all :
     (∀ s, wfB s = true → ∀ ρ σ, WellFormed (execPar s ρ) σ) ∧
     (∀ ss, wfAllB ss = true → ∀ ρ σ, WellFormedChilds (ParM.childsOf (execParAll ss ρ)) σ) := by
-  refine mutualInduction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  refine mutualInduction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
   · intro r l _ ρ σ; trivial
   · intro l e _ ρ σ; trivial
   · intro r e _ ρ σ; trivial
@@ -574,6 +591,8 @@ theorem wfB_wellFormed_all :
     show WellFormed (ParM.bind (ParM.parAll (n.threads ρ)) _) σ
     rw [WellFormed_bind]
     exact ⟨LoopNest.wellFormed_threads h ρ σ, trivial⟩
+  -- `syncAt` is a no-op in both interpreters, exactly as `synchronize` is
+  · intro _ _ ρ σ; trivial
 
 /-- **A decidable check discharges the obligation.** `wfB` is read off the syntax; this says the
 lowered program is well-formed whenever it holds — provided the addresses are literal, so that the
@@ -587,7 +606,7 @@ theorem execPar_runSeq_all :
     (∀ s ρ σ, runSeq (execPar s ρ) σ = runSeq (execSeq s ρ) σ) ∧
     (∀ ss ρ σ, runSeq (ParM.seqAll (execParAll ss ρ)) σ
              = runSeq (ParM.seqAll (execSeqAll ss ρ)) σ) := by
-  refine mutualInduction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  refine mutualInduction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
   · intro r l ρ σ; rfl
   · intro l e ρ σ; rfl
   · intro r e ρ σ; rfl
@@ -621,11 +640,13 @@ theorem execPar_runSeq_all :
     show runSeq (ParM.bind (ParM.parAll (n.threads ρ)) _) σ
        = runSeq (ParM.bind (ParM.seqAll (n.threads ρ)) _) σ
     rw [runSeq_bind, runSeq_bind, runSeq_parAll_eq_seqAll]
+  -- `syncAt` is a no-op in both interpreters, exactly as `synchronize` is
+  · intro _ ρ σ; rfl
 
 theorem wfB_wellFormedSeq_all :
     (∀ s, wfB s = true → ∀ ρ σ, WellFormed (execSeq s ρ) σ) ∧
     (∀ ss, wfAllB ss = true → ∀ ρ σ, WellFormed (ParM.seqAll (execSeqAll ss ρ)) σ) := by
-  refine mutualInduction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  refine mutualInduction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
   · intro r l _ ρ σ; trivial
   · intro l e _ ρ σ; trivial
   · intro r e _ ρ σ; trivial
@@ -659,6 +680,8 @@ theorem wfB_wellFormedSeq_all :
     show WellFormed (ParM.bind (ParM.seqAll (n.threads ρ)) _) σ
     rw [WellFormed_bind]
     exact ⟨n.wellFormed_seqAll ρ σ, trivial⟩
+  -- `syncAt` is a no-op in both interpreters, exactly as `synchronize` is
+  · intro _ _ ρ σ; trivial
 
 /-- **Write the program, check one `Bool`, get the theorem.** If every `parallel` block in `s` has
 pairwise-independent threads and every address is a literal — one decidable check on the syntax —
@@ -690,7 +713,7 @@ The `seq` case is where the work is — a print on either side of a bind is an i
 theorem execPar_dropPrints_all :
     (∀ (s : ParProg) (ρ : Regs), execPar (dropPrints s) ρ = execPar s ρ) ∧
     (∀ (ss : List ParProg) (ρ : Regs), execParAll (dropPrintsAll ss) ρ = execParAll ss ρ) := by
-  refine mutualInduction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  refine mutualInduction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
   · intro r l ρ; rfl
   · intro l e ρ; rfl
   · intro r e ρ; rfl
@@ -723,6 +746,8 @@ theorem execPar_dropPrints_all :
     simp only [dropPrintsAll, execParAll, i1, i2]
   · intro _ ρ; rfl
   · intro n ρ; rfl
+  -- `syncAt` is a no-op in both interpreters, exactly as `synchronize` is
+  · intro _ ρ; rfl
 
 theorem execPar_dropPrints (s : ParProg) (ρ : Regs) : execPar (dropPrints s) ρ = execPar s ρ :=
   execPar_dropPrints_all.1 s ρ
@@ -731,7 +756,7 @@ theorem execPar_dropPrints (s : ParProg) (ρ : Regs) : execPar (dropPrints s) ρ
 theorem execSeq_dropPrints_all :
     (∀ (s : ParProg) (ρ : Regs), execSeq (dropPrints s) ρ = execSeq s ρ) ∧
     (∀ (ss : List ParProg) (ρ : Regs), execSeqAll (dropPrintsAll ss) ρ = execSeqAll ss ρ) := by
-  refine mutualInduction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  refine mutualInduction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
   · intro r l ρ; rfl
   · intro l e ρ; rfl
   · intro r e ρ; rfl
@@ -764,6 +789,8 @@ theorem execSeq_dropPrints_all :
     simp only [dropPrintsAll, execSeqAll, i1, i2]
   · intro _ ρ; rfl
   · intro n ρ; rfl
+  -- `syncAt` is a no-op in both interpreters, exactly as `synchronize` is
+  · intro _ ρ; rfl
 
 theorem execSeq_dropPrints (s : ParProg) (ρ : Regs) : execSeq (dropPrints s) ρ = execSeq s ρ :=
   execSeq_dropPrints_all.1 s ρ
@@ -788,6 +815,7 @@ def hasPar : ParProg → Bool
   | .storeAt _ _ _ => false
   | .ifElse _ t e  => hasPar t || hasPar e
   | .synchronize         => false
+  | .syncAt _             => false
   | .print _             => false
   -- a nest forks over its outermost levels, so it is a parallel block
   | .loop _              => true
@@ -817,6 +845,7 @@ theorem wfB_of_parFree : ∀ s : ParProg, hasPar s = false → wfB s = true := b
       rw [wfB, Bool.and_eq_true]
       exact ⟨it h.1, ie h.2⟩
   | synchronize => intro _; rfl
+  | syncAt k => intro _; rfl
   | print items => intro _; rfl
   | loop n => intro h; rw [hasPar] at h; exact absurd h (by simp)
   | nil => rfl

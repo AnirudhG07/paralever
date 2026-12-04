@@ -1,7 +1,7 @@
 -- A claim at the metatheorem's own strength. `logged` and `quiet` fork the same way and leave the
 -- same two registers after the barrier; `logged` also writes a debug cell. Compared on S the two
 -- agree in memory and in the register file, so `assertParSeq` states both halves — and compared
--- over every cell they differ at D, which is what `on` is for. docs/equivalence.md
+-- over every cell they differ at D, which is what `on` is for. docs/proving/equivalence.md
 
 const n = 4
 

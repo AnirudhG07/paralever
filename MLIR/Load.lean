@@ -7,7 +7,7 @@ import Lean
 The same door `prl_file` is (`Lang/Load.lean`): the file is parsed, lowered and **quoted** at
 elaboration time, so the declaration holds a `ParProg` literal and `by decide` on `wfB` sees the
 program rather than the reader. Without it a corpus pilot can only carry a `#guard` on its verdict,
-because `decide` would have to run the parser in the kernel. -- ref: `docs/mlir.md` -/
+because `decide` would have to run the parser in the kernel. -- ref: `docs/language/mlir.md` -/
 
 namespace Paralever.MLIR
 open Lean Elab Term

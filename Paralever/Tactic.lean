@@ -15,7 +15,7 @@ no route proved it, or there is a race and no route could.
 
 Both read the goal as a `ParSeqEq p q σ`. A goal quantified over its heap or its register file has
 no values for the search to run on, so those are replaced by the zeros a compiled file's run starts
-from — and the widget says which. -- ref: `docs/race-search.md`, `docs/cli.md` -/
+from — and the widget says which. -- ref: `docs/proving/race-search.md`, `docs/language/cli.md` -/
 
 namespace Paralever
 open Lean Meta Elab Tactic ProofWidgets Server
@@ -145,7 +145,7 @@ In the order they are tried. `grind` first, as asked of it; it will not discharg
 because `wfB s` is a closed Boolean computation and `grind` has nothing to rewrite it with — it
 treats the application as an atom and reports the goal unproved. The two that follow evaluate it.
 The fourth route is the per-heap one: `wfB` refuses a computed address, where `wellFormedB` at the
-goal's heap does not (`docs/block-ir.md`). The fifth is the same for a `ParM` written by hand
+goal's heap does not (`docs/language/block-ir.md`). The fifth is the same for a `ParM` written by hand
 rather than compiled. -/
 
 private def routes : TacticM (List (TSyntax `tactic)) := do

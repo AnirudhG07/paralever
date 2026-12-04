@@ -9,7 +9,7 @@ parts of the language a block could not reach until the surface was completed: a
 (`:: "name"`), a computed access (`[A, e]`), and an arena whose buffers are not placed
 consecutively. Each program is written out by hand, the way a user would, and compared with the
 compilation of the file — the layout by its addresses and its initial cells, the program up to
-`;`-associativity. -- ref: docs/prl.md § The Lean form -/
+`;`-associativity. -- ref: docs/language/prl.md § The Lean form -/
 
 namespace Test.LeanForm
 open Paralever Paralever.Lang

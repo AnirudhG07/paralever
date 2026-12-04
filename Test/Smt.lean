@@ -4,7 +4,7 @@ import Lang.Smt.Report
 
 What is decided in Lean, what is left for a solver, and that the two agree with `wfB` where `wfB`
 has an opinion. No guard here runs a solver: a build must be green on a machine with none.
--- ref: `docs/smt-vc.md` -/
+-- ref: `docs/proving/smt-vc.md` -/
 
 namespace Test.Smt
 open Paralever Paralever.Lang Paralever.Smt
@@ -110,7 +110,7 @@ def nlin : String :=
 
 Both branches of an `ifElse` contribute, but only one runs, so two threads "touching" one cell may
 be two branches that never both happen. The flag is per fork, so a branch elsewhere does not taint
-one that has none. -- ref: `docs/cli.md` § The three verdicts -/
+one that has none. -- ref: `docs/language/cli.md` § The three verdicts -/
 
 private def approxOf (src : String) : Option (List Bool) :=
   (statusOf src).map (fun vs => vs.map (fun v => v.approx))
@@ -162,7 +162,7 @@ private def dst : ArrRef := ⟨3, 3⟩
 
 `ArrRef.addr_ne` is the obligation the solver was being handed: distinct in-range indices address
 distinct cells. The guards beneath it are the hypotheses being load-bearing — out of range the clamp
-aliases, and `-1`, `0` and `3` are one cell of `dst`. -- ref: `docs/smt-vc.md` -/
+aliases, and `-1`, `0` and `3` are one cell of `dst`. -- ref: `docs/proving/smt-vc.md` -/
 
 example (i j : Int) (hi : 0 ≤ i) (hi' : i < 3) (hj : 0 ≤ j) (hj' : j < 3) (h : i ≠ j) :
     dst.addr i ≠ dst.addr j := ArrRef.addr_ne dst hi hi' hj hj' h

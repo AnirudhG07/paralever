@@ -7,7 +7,7 @@ A call is expanded, not performed: `ParM` has no call constructor and the machin
 without knowing a call's arguments, and writes each body out where its call stood — substituting the
 arguments and renaming the registers and slices the body declares itself.
 
-Rationale, the parameter kinds, and what a body may not contain: `docs/prl.md` § Functions. -/
+Rationale, the parameter kinds, and what a body may not contain: `docs/language/prl.md` § Functions. -/
 
 namespace Paralever.Lang
 

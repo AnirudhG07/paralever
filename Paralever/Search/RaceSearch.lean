@@ -11,7 +11,7 @@ racing pairs — here that scan is exactly Bernstein, so `raceSites` is complete
 
 The search itself is untrusted: `findWrong` may return anything or give up. What it returns is a
 `Schedule`, and `follow_sound` turns any schedule into a `Reaches` proof — so a found counterexample
-is checked, never believed. Rationale: `docs/semantics.md`. -/
+is checked, never believed. Rationale: `docs/theory/semantics.md`. -/
 
 namespace Paralever
 
@@ -246,7 +246,7 @@ def findWrong {τ : Type} : Nat → Conf τ → Option Schedule
 
 A step touching a location phase 1 flagged is tried *last*, so each thread runs up to its
 conflicting access and stops there. A reordering, not a restriction: nothing becomes unfindable, and
-the result is still a `Schedule` checked by `follow`. -- ref: docs/race-search.md § Phase 2 -/
+the result is still a `Schedule` checked by `follow`. -- ref: docs/proving/race-search.md § Phase 2 -/
 
 /-- The locations phase 1 flagged, without repeats. -/
 def targetsOf (sites : List RaceSite) : List Loc :=

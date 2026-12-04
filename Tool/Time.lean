@@ -4,7 +4,7 @@ Lean's `IO.monoMsNow` and `IO.monoNanosNow` are monotonic clocks whose own docst
 no relation to wall clock time, and the toolchain binds no `clock`, `times` or `getrusage`. So the
 figure comes from `/proc/self/stat`, whose fourteenth and fifteenth fields are the process's user
 and system time in clock ticks. Where there is no `/proc` the wall clock answers instead, and the
-line says which it was. -- ref: `docs/cli.md` § `--time` -/
+line says which it was. -- ref: `docs/language/cli.md` § `--time` -/
 
 namespace Paralever.Tool
 

@@ -20,7 +20,7 @@ Two honesty conditions, the same two `Bench/Time.lean` states, plus one more:
 * **the two sides are the same program.** The generator produces one text; `rollLimit` is the only
   difference between the two compilations of it.
 
-Rationale: `docs/bench.md` § Verification cost. -/
+Rationale: `docs/evaluation/bench.md` § Verification cost. -/
 
 namespace Paralever.Bench.Scale
 open Paralever Paralever.Lang Paralever.Bench
@@ -46,11 +46,11 @@ statement per point, which is what a user without rolling would have had to writ
 `Examples/Scale/matmul12.prl` is. Two texts rather than one compiled twice, because the generated
 proof module re-reads the *file* while it elaborates — a knob inside the compiler would be invisible
 to `prl_file`, and the two rows would then both measure the rolled route.
--- ref: `docs/cli.md`, `docs/scale.md`
+-- ref: `docs/language/cli.md`, `docs/evaluation/scale.md`
 
 Two, both perfectly nested, because a perfect nest is what `affine.for` produces and what the
 certificate reads. The second is gemm's forked level: the write mentions a *sequential* level, which
-is the shape the scaled `innerSpan` clause exists for. -- ref: `docs/loops.md` § d -/
+is the shape the scaled `innerSpan` clause exists for. -- ref: `docs/language/loops.md` § d -/
 
 inductive Shape where
   /-- `C[i,j] := A[i,j] + B[i,j]` — two levels, `n²` points, `n` threads. -/
@@ -154,7 +154,7 @@ structure ScaleRow where
   /-- writing the Lean module `paralever prove` writes. `none` when the stage was not asked for. -/
   proveMs : Option Ms := none
   /-- **elaborating that module** — `wfB` decided by the kernel rather than by compiled code, which
-  is the cost a `par_seq_eq` actually has and the one `docs/mlir.md` measured at 19 s for a hundred
+  is the cost a `par_seq_eq` actually has and the one `docs/language/mlir.md` measured at 19 s for a hundred
   unrolled threads. `none` when not asked for, `some 0` is a real 0. -/
   elabMs  : Option Ms := none
   /-- whether that module typechecked -/
@@ -179,7 +179,7 @@ measure the cheap half. This stage writes the module `paralever prove` writes �
 with `lake env lean`, which is the only external process the harness starts and is the toolchain
 the repository already requires.
 
-`docs/bench.md` § Verification cost. -/
+`docs/evaluation/bench.md` § Verification cost. -/
 
 /-- Write and elaborate the module for one compiled program. The returned pair is
 `(writing it, elaborating it)`; `elabOK` false means `lean` rejected it, which is a finding and not
@@ -219,7 +219,7 @@ def measure (s : Shape) (n : Nat) (roll : Bool) (proveIn : Option System.FilePat
         | none     => pure none
         | some dir => do
             -- the generated module re-reads the source while it elaborates, so the `.prl` has to
-            -- exist beside it -- ref: `docs/cli.md`
+            -- exist beside it -- ref: `docs/language/cli.md`
             let srcPath := dir / (stem ++ ".prl")
             IO.FS.writeFile srcPath src
             let (w, e, ok) ← proveStage dir stem (System.mkFilePath [".", stem ++ ".prl"]) c

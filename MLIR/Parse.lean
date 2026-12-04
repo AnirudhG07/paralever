@@ -9,7 +9,7 @@ Generic form (`--mlir-print-op-generic`) is one grammar for every dialect:
 ```
 
 Each dialect's *custom* assembly (`affine.for %i = 0 to 8 { … }`) would need a parser apiece, so
-the generic form is what makes "N languages, one converter" true. -- ref: `docs/mlir.md`
+the generic form is what makes "N languages, one converter" true. -- ref: `docs/language/mlir.md`
 
 This reader is **untrusted**, exactly as `Search/RaceSearch.lean`'s phase 2 is: nothing downstream
 believes it. `render` is its inverse, and `MLIR/Corpus.lean` gates `render ∘ parse` for idempotence
@@ -38,7 +38,7 @@ structure PState where
 /-- A failure: the offset, and what was wrong. The snippet around it is rendered by `render`, at
 the boundary, not here: `attempt` discards most failures and quoting the source costs a pass over
 the file, which made reading a large module quadratic in its length.
--- ref: docs/scale.md § Where the time went -/
+-- ref: docs/evaluation/scale.md § Where the time went -/
 structure PErr where
   pos : Nat
   msg : String
@@ -222,7 +222,7 @@ partial def parseType : P MTy := do
   else if ← lookingAt "memref" then do
     -- a memref the structured reader cannot take — a dynamic dimension, a layout map, a memory
     -- space — is kept as the text it is written as, so the file parses and the lowering is what
-    -- refuses it. -- ref: docs/mlir-pretty.md
+    -- refuses it. -- ref: docs/language/mlir-pretty.md
     match ← attempt (do
         let _ ← kw "memref"
         let _ ← ch '<'
@@ -277,7 +277,7 @@ partial def parseType : P MTy := do
           let s ← ident
           -- a parameterised type the reader has no rule for (`vector<64xf32>`, `complex<f32>`) is
           -- kept as the text it is written as, so a file that mentions one still parses and it is
-          -- the lowering that refuses it. -- ref: docs/mlir-pretty.md
+          -- the lowering that refuses it. -- ref: docs/language/mlir-pretty.md
           if (← peek) == some '<' then do let inner ← angles; pure (.other (s ++ inner))
           else pure (.other s)
         else err "expected a type"

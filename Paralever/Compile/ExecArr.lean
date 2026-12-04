@@ -12,7 +12,7 @@ is an index. `execArr_eq_execTask` is what makes it usable rather than merely fa
 executors agree on every program, racy or not, well-formed or not.
 
 Nothing in `Core/` or `Theory/` imports `Compile/`, so none of the theory is touched by any of this.
-Rationale: `docs/scale.md` § What would fix the rest. -/
+Rationale: `docs/evaluation/scale.md` § What would fix the rest. -/
 
 namespace Paralever
 

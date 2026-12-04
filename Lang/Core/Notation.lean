@@ -40,7 +40,7 @@ def isCond : AExp → Bool
   | _        => false
 
 /-- An expression in ordinary infix form, with the derived conditions spelled as they are written.
--- ref: `docs/block-ir.md` § Conditions -/
+-- ref: `docs/language/block-ir.md` § Conditions -/
 def showExp : AExp → String
   | .not (.lt a b) => "(" ++ showExp a ++ " >= " ++ showExp b ++ ")"
   | .not (.eq a b) => "(" ++ showExp a ++ " != " ++ showExp b ++ ")"
@@ -109,6 +109,7 @@ def render : ParProg → Nat → List String
       ((ind d ++ "if " ++ showExp c ++ " {") :: render t (d + 1)) ++
       ((ind d ++ "} else {") :: render e (d + 1)) ++ [ind d ++ "}"]
   | .synchronize, d => [ind d ++ "synchronize;"]
+  | .syncAt k    , d => [ind d ++ "syncAt " ++ toString k ++ ";"]
   | .print is, d => [ind d ++ "print " ++ ", ".intercalate (is.map showItem) ++ ";"]
   | .loop n, d =>
       (ind d ++ "parfor " ++ ", ".intercalate (showLevels n.ivs n.sizes n.lo n.step)

@@ -17,11 +17,11 @@ Instead `time` counts rounds of an operational relation, `pstep`, whose `par` ca
 *derived* — and the derivation is where independence earns its keep. `time_parPair_eq_max` is that
 derivation, in general.
 
-Rationale: `docs/cost.md`. -/
+Rationale: `docs/evaluation/cost.md`. -/
 
 namespace Paralever
 
--- ref: docs/cost.md; calf/decalf (POPL'22 / OOPSLA'24) cost-as-effect; Blelloch for work/span
+-- ref: docs/evaluation/cost.md; calf/decalf (POPL'22 / OOPSLA'24) cost-as-effect; Blelloch for work/span
 
 /-! ### Work: total operations
 
@@ -166,7 +166,7 @@ Two details of the `par` case are load-bearing, and both were bugs in earlier dr
   skips the continuation entirely, so a program that writes reports zero rounds. The branch values
   are therefore taken from `runSeq`, which is exact here precisely because the branches are done.
 
-`max` is written nowhere here; `ptime_parPair_eq_max` derives it. -- ref: docs/cost.md -/
+`max` is written nowhere here; `ptime_parPair_eq_max` derives it. -- ref: docs/evaluation/cost.md -/
 
 @[simp, grind .]
 def pstep {τ : Type} : ParM τ → State → Option (ParM τ × List (Loc × Val))
@@ -213,7 +213,7 @@ operation count. This is the measure parallelism actually reduces.
 
 A round performs at least one operation while the program is unfinished, so `work p σ` rounds always
 suffice and the fuel is never the binding constraint; the `+ 1` is slack. Rounds are counted on an
-idealised machine with unlimited cores and unit-cost operations — `docs/cost.md` says what that does
+idealised machine with unlimited cores and unit-cost operations — `docs/evaluation/cost.md` says what that does
 and does not claim about wall-clock time. -/
 @[simp, grind .]
 def time {τ : Type} (p : ParM τ) (σ : State) : Nat := ptime (work p σ + 1) p σ
@@ -267,7 +267,7 @@ theorem ptime_writeSeq : ∀ (ws : List (Loc × Val)) (n : Nat) (σ : State),
 
 /-- **`pstep` at a two-child fork, in binary form.** `parPair` is the `N = 2` case of `par`, and this
 is what lets every binary-shaped cost proof below read `pstep` without unfolding the children spine.
--- ref: docs/cost.md -/
+-- ref: docs/evaluation/cost.md -/
 theorem pstep_parPair {α β : Type} (p : ParM α) (q : ParM β) (σ : State) :
     pstep (ParM.parPair p q) σ =
       (match pstep p σ, pstep q σ with
@@ -688,7 +688,7 @@ This is the bridge that makes the round semantics cheap: `runSeq_invariant_chain
 `WellFormed_preserved` and `subset_chain` are already proved for arbitrary `Reaches` derivations, so
 every invariant a round must preserve is inherited (`pstep_combined`) rather than re-proved by a
 second induction over `pstep`. The proof is where `reaches_par_left`/`reaches_par_right` and their
-non-racing side conditions get discharged. -- ref: docs/cost.md; Brookes CONCUR'04 §5 -/
+non-racing side conditions get discharged. -- ref: docs/evaluation/cost.md; Brookes CONCUR'04 §5 -/
 theorem pstep_reaches_all :
     (∀ {τ : Type} (p : ParM τ), ∀ σ, WellFormed p σ → ∀ (p' : ParM τ) (ws : List (Loc × Val)),
         pstep p σ = some (p', ws) → Reaches (Conf.run p σ) (Conf.run p' (applyAll σ ws))) ∧
@@ -871,7 +871,7 @@ theorem wellFormed_parPair_of_par {α β γ : Type} (p : ParM α) (q : ParM β)
 
 /-- **The binary reading of `WellFormed (parPair p q) σ`.** `par` is N-ary, so the obligation is an
 `IndepAll`/`WellFormedChilds` pair over a two-element spine; this projects out the three facts the
-binary cost proofs quantify over. -- ref: docs/cost.md -/
+binary cost proofs quantify over. -- ref: docs/evaluation/cost.md -/
 theorem wellFormed_parPair_parts {α β : Type} (p : ParM α) (q : ParM β) (σ : State)
     (hwf : WellFormed (ParM.parPair p q) σ) :
     Indep (accesses p σ) (accesses q (runSeq p σ).2) ∧ WellFormed p σ ∧
@@ -1188,7 +1188,7 @@ theorem ptime_locality {τ : Type} : ∀ (n : Nat) (p : ParM τ) (σ σ' : State
 
 `max` appears nowhere in `pstep`; round-counting forces it, via `ptime_locality` — which is why the
 law needs `WellFormed`. N-ary, so `List.foldr max 0` over `ptimeChilds`; binary `max` is the
-two-child case. -- ref: docs/cost.md; Blelloch & Greiner ICFP'96 (where `max` is stipulated) -/
+two-child case. -- ref: docs/evaluation/cost.md; Blelloch & Greiner ICFP'96 (where `max` is stipulated) -/
 
 /-- Each child's own round count, measured from the **pre-fork** heap. Nothing is staggered here,
 unlike `workChilds`: children run concurrently, and under `Indep` it makes no difference. -/
@@ -1864,7 +1864,7 @@ instance : Monad TimeM where
   bind x f := let (b, c) := f x.1; (b, ⟨x.2.work + c.work, x.2.time + c.time⟩)
 
 /-- Both costs of running `p` from `σ`, in one record. Another interpreter of a `ParM` term, alongside
-`run`, `runSeq`, `accesses` and `render` — see `docs/program-model.md`. -/
+`run`, `runSeq`, `accesses` and `render` — see `docs/theory/program-model.md`. -/
 def costOf {τ : Type} (p : ParM τ) (σ : State) : Cost := ⟨work p σ, time p σ⟩
 
 /-- `costOf`'s first projection is `work`. -/

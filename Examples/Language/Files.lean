@@ -133,7 +133,7 @@ example : ParProg.wfB race.prog = false := by decide
 claim all of `dst`, and `wfB` refuses. At the heap the file declares, the three indices miss each
 other and the exact check accepts — which is a proof of `par = seq` there, and the theorem
 `paralever prove` writes for this file. What stays open is every other heap, since `idx` could hold
-anything. -- ref: `docs/cli.md` § The three verdicts -/
+anything. -- ref: `docs/language/cli.md` § The three verdicts -/
 
 /--
 info: scatter.prl
@@ -156,7 +156,7 @@ holds at *every* heap — but `footprintOf` unions both arms, so `wfB` sees each
 cells and refuses. The search then probes every value of the one cell the condition reads and finds
 no race, which is not a proof: `Inconclusive`, naming which cells were refused over, which
 constructor widened the footprint, and how large the search was.
--- ref: `docs/general-heap.md` § What `Inconclusive` means -/
+-- ref: `docs/language/general-heap.md` § What `Inconclusive` means -/
 
 def branch : Compiled := prl_file "branch.prl"
 

@@ -9,7 +9,7 @@ the proposal, the architecture of `Search/RaceSearch.lean`.
 There are two routes to a forked program, and this file is the first. `autoPar` below proposes one
 and `wfB` is `decide`d on the result, per program. `Paralever/AutoPar/` is the second: it builds on
 this file's `flatten`, `atoms`, `canParSeg` and `regFootprint`, and its rewrite is *proved* to
-preserve the heap for every program — at the cost of refusing more. `docs/autopar.md § The two
+preserve the heap for every program — at the cost of refusing more. `docs/proving/autopar.md § The two
 routes` has the comparison, and `Test/AutoPar.lean` pins it. -/
 
 namespace Paralever.Lang
@@ -54,7 +54,7 @@ def regsOf : AExp → List Reg
 
 /-- The registers a nest body reads. Its induction registers are written inside the thread and a
 fork's register writes are discarded at the join, so only the reads are visible to the parent.
--- ref: `docs/loops.md` -/
+-- ref: `docs/language/loops.md` -/
 def regsOfNest : List NestStmt → List Reg
   | []            => []
   | .rd _ _ :: ss => regsOfNest ss
@@ -62,7 +62,7 @@ def regsOfNest : List NestStmt → List Reg
   | .st _ e :: ss => regsOf e ++ regsOfNest ss
 
 /-- The registers a `print` reads. A literal and a whole-buffer item read none; an expression and a
-computed subscript read theirs. -- ref: `docs/print.md` -/
+computed subscript read theirs. -- ref: `docs/language/print.md` -/
 def regsOfItems : List PrintItem → List Reg
   | []      => []
   | i :: is =>
@@ -92,6 +92,7 @@ def regFootprint : ParProg → Footprint
   | .ifElse c t e  =>
       Footprint.union ⟨regsOf c, []⟩ (Footprint.union (regFootprint t) (regFootprint e))
   | .synchronize     => .empty
+  | .syncAt _         => .empty
   | .print items     => ⟨regsOfItems items, []⟩
   -- a nest forks, so its register writes are discarded too
   | .loop n          => ⟨regsOfNest n.body, []⟩
@@ -108,15 +109,25 @@ happily group it with anything — this is the case `canPar` and `canParSeg` ans
 at a footprint. -/
 def isSynchronize : ParProg → Bool
   | .synchronize => true
+  | .syncAt _     => true
   | _      => false
+
+/-- Whether a statement is a *phase cut*: a bare `synchronize`, and not `syncAt`. `phases` splits on
+this one rather than on `isSynchronize` because `joinPhases` puts the separator back and has no
+scope to put back — a scoped barrier is turned into nested forks by `splitScoped`, not by `phases`.
+-- ref: `docs/threading/thread-model.md` § 5 -/
+def isPhaseCut : ParProg → Bool
+  | .synchronize => true
+  | _            => false
 
 /-- Whether a statement may not be grouped with its neighbours: a `synchronize`, or a `print`. A
 print is erased from the program and its value read off the sequential run, so a scheduler that
 moved a statement across one would change what it prints. Distinct from `isSynchronize`, which
 `phases` splits on: `joinPhases` puts a `synchronize` back between phases and could not put a print
-back. -- ref: `docs/print.md` § A print is a barrier for the parallelizer -/
+back. -- ref: `docs/language/print.md` § A print is a barrier for the parallelizer -/
 def isBarrier : ParProg → Bool
   | .synchronize => true
+  | .syncAt _     => true
   | .print _     => true
   | _            => false
 
@@ -162,6 +173,7 @@ def regKills : ParProg → List Reg
   | .storeAt _ _ _ => []
   | .ifElse _ t e  => (regKills t).filter (fun r => (regKills e).contains r)
   | .synchronize         => []
+  | .syncAt _             => []
   | .print _             => []
   | .loop _              => []
 
@@ -244,7 +256,7 @@ def atomsFast (ss : List ParProg) : List (List ParProg) :=
 `groupPrefix` asks `canParSeg a s` for every `a` already in the group, so one group of `k` segments
 costs `k²` independence tests, and each test is `disjointB`, which is quadratic in the footprints.
 On a program whose segments touch many cells — a matrix multiply's inner product reads `2d` of them
-— that product is what the planner spends its time on (`docs/autopar.md` § Regions).
+— that product is what the planner spends its time on (`docs/proving/autopar.md` § Regions).
 
 Sorting each footprint once and merging turns the inner test linear. The planner's *answer* is
 unchanged: these functions decide the same relation on the same inputs, and `wfB` re-checks
@@ -259,7 +271,7 @@ def dedupSorted : List Loc → List Loc
 /-- `disjointSorted` with its fuel exposed. A merge shrinks a different argument in each branch, so
 without the fuel Lean compiles this by well-founded recursion and marks it `@[irreducible]` — and
 then nothing built over the planner reduces, so every `decide` on `autoPar`'s output fails.
--- ref: `docs/autopar.md` § Regions -/
+-- ref: `docs/proving/autopar.md` § Regions -/
 def disjointSortedGo : Nat → List Loc → List Loc → Bool
   | 0,     _,       _       => false
   | _ + 1, [],      _       => true
@@ -284,7 +296,7 @@ def indepSorted (f₁ f₂ : Footprint) : Bool :=
 /-- Two sorted lists merged. The `Nat` is fuel, so the recursion is structural on it.
 
 `List.mergeSort` is well-founded and `@[irreducible]`, so a term built over it does not reduce and
-every `decide` downstream of `autoPar` fails. -- ref: `docs/autopar.md` § Regions -/
+every `decide` downstream of `autoPar` fails. -- ref: `docs/proving/autopar.md` § Regions -/
 def mergeLocs : Nat → List Loc → List Loc → List Loc
   | 0,     as,      bs      => as ++ bs
   | _ + 1, [],      bs      => bs
@@ -364,13 +376,13 @@ def groups : Nat → List ParProg → List (List ParProg)
 
 A `synchronize` ends a phase. The parallelizer plans each phase on its own and joins them back with
 the barriers still in place, so they survive the rewrite and say in the output what they said in the
-input. -- ref: `docs/autopar.md` § Synchronization -/
+input. -- ref: `docs/proving/autopar.md` § Synchronization -/
 
 /-- The statements before the first `synchronize`, and the phases after it. -/
 def phasesGo : List ParProg → List ParProg × List (List ParProg)
   | []      => ([], [])
   | s :: ss =>
-      if s.isSynchronize then ([], (phasesGo ss).1 :: (phasesGo ss).2)
+      if s.isPhaseCut then ([], (phasesGo ss).1 :: (phasesGo ss).2)
       else (s :: (phasesGo ss).1, (phasesGo ss).2)
 
 /-- The chain's phases, in order, split at every `synchronize`. Always at least one, so a chain with
@@ -393,10 +405,10 @@ theorem joinPhases_phases (us : List ParProg) : joinPhases (phases us) = us := b
       cases hg : phasesGo ss with
       | mk ph phs =>
       simp only [hg] at ih
-      by_cases h : s.isSynchronize = true
-      · have hs : s = .synchronize := by cases s <;> simp_all [isSynchronize]
+      by_cases h : s.isPhaseCut = true
+      · have hs : s = .synchronize := by cases s <;> simp_all [isPhaseCut]
         subst hs
-        simp only [phasesGo, isSynchronize, hg, ite_true]
+        simp only [phasesGo, isPhaseCut, hg, ite_true]
         simp only [joinPhases, List.nil_append]
         rw [ih]
       · simp only [Bool.not_eq_true] at h
@@ -412,6 +424,7 @@ mutual
 /-- Whether the statement contains no `synchronize` at all. -/
 def synchronizeFree : ParProg → Bool
   | .synchronize        => false
+  | .syncAt _            => false
   | .seq a b      => synchronizeFree a && synchronizeFree b
   | .par ss       => synchronizeFreeAll ss
   | .label _ s    => synchronizeFree s
@@ -428,9 +441,10 @@ mutual
 
 /-- Whether the statement contains no barrier at all — no `synchronize` and no `print`. The gate on
 the *proved* rewrite route: `emit` wraps every stage in a `par`, so either would end up inside a
-thread, where neither has a meaning. -- ref: `docs/print.md`, `docs/autopar.md` § Synchronization -/
+thread, where neither has a meaning. -- ref: `docs/language/print.md`, `docs/proving/autopar.md` § Synchronization -/
 def barrierFree : ParProg → Bool
   | .synchronize  => false
+  | .syncAt _      => false
   | .print _      => false
   | .seq a b      => barrierFree a && barrierFree b
   | .par ss       => barrierFreeAll ss
@@ -449,7 +463,7 @@ end
 schedule, but between siblings `ParM` has no synchronisation node to give it a meaning. A `print`
 there is *written* freely, so what this gates is the parallelizer rather than the reader — moving a
 print into a thread changes which heap it sees, so the rewrite would preserve the program's heap and
-still change what it says. -- ref: `docs/print.md` § In a thread -/
+still change what it says. -- ref: `docs/language/print.md` § In a thread -/
 def noBarrierInThread : ParProg → Bool
   | .par ss        => barrierFreeAll ss
   | .seq a b       => noBarrierInThread a && noBarrierInThread b
@@ -479,7 +493,7 @@ unbounded plan proposes one thread per output cell — 400 threads at `n = 20` �
 instructions of work. The join is the sharper of the two: `Compile/ExecArr`'s is
 O(threads × cells), so a thread per cell makes it quadratic in the heap.
 
-Eight is a placeholder for a machine-aware number, not a tuned one. -- ref: `docs/autopar.md` -/
+Eight is a placeholder for a machine-aware number, not a tuned one. -- ref: `docs/proving/autopar.md` -/
 def defaultWidth : Nat := 8
 
 /-! ### What a group is worth
@@ -557,7 +571,7 @@ program the *analysis* reads.
 
 What the gate still is: `wfB` on the result. A region is a hint about where threads might be, never
 a promise that they are there, and a region whose statements are not independent is refused exactly
-as the same statements would be outside one. -- ref: `docs/autopar.md` § Regions -/
+as the same statements would be outside one. -- ref: `docs/proving/autopar.md` § Regions -/
 def autoParIn (width grain : Nat) (keep : String → Bool) : ParProg → ParProg
   | .label nm s =>
       .label nm (if keep nm then autoParTuned width grain s else autoParIn width grain keep s)
@@ -636,7 +650,7 @@ always preserves `p`'s outcomes would need Bernstein at the statement level, not
 
 What this route still has over the proved one: `atoms` kills a register by **liveness**, so a chain
 reusing `%0` forks here, where `AutoPar.rewriteOk`'s `noRegFlow` — a condition on raw read sets —
-declines it. -- ref: docs/autopar.md § The two routes -/
+declines it. -- ref: docs/proving/autopar.md § The two routes -/
 end ParProg
 
 end Paralever.Lang

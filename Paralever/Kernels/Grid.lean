@@ -12,7 +12,7 @@ None of that is necessary. `parEach` (`Lib/Assign.lean`) takes tasks keyed by an
 the key can simply *be* the pair `(i, j)`. `gridIdx n m` is the list of those keys, and
 `gridIdx_nodup` is the only fact about it anyone needs.
 
-Rationale: `docs/reductions.md`. -/
+Rationale: `docs/proving/reductions.md`. -/
 
 namespace Paralever
 

@@ -5,7 +5,7 @@ import Paralever.Theory.WellFormedCanonical
 Assembly only. Each headline theorem here is `wellFormed_canonical`
 (`Theory/WellFormedCanonical.lean`) applied to both sides, plus a purely definitional bridge
 (`runSeq_par_eq_seq`, `runSeq_parAll_eq_seqAll`) saying the two sides have the same canonical run.
-All the difficulty is in that one lemma. Rationale: `docs/decomposition.md`.
+All the difficulty is in that one lemma. Rationale: `docs/proving/decomposition.md`.
 -/
 
 namespace Paralever
@@ -54,7 +54,7 @@ schedule, whenever the program is well-formed.
 "Well-formed" is Bernstein independence checked at *every* `par` node in the term, not only the
 outermost one — nothing weaker would do, since a branch can race with itself while the two branches'
 total footprints stay disjoint. That obligation is the only thing left for a user to discharge per
-program; everything above it has been proved once, here. -- ref: `docs/decomposition.md` -/
+program; everything above it has been proved once, here. -- ref: `docs/proving/decomposition.md` -/
 -- ANCHOR: site-par-seq-eq
 theorem par_seq_eq {α β : Type} (p : ParM α) (q : ParM β) (σ : State)
     (h : WellFormed (ParM.parPair p q) σ) : ParSeqEq (ParM.parPair p q) (ParM.seqPair p q) σ := by
@@ -68,7 +68,7 @@ theorem par_seq_eq {α β : Type} (p : ParM α) (q : ParM β) (σ : State)
 
 Not a corollary of the binary case but the other way round: `parPair` is `parAll`'s two-child
 instance, and the induction over children happened in `wellFormed_canonical_all`. What is left is
-the definitional bridge. -- ref: docs/program-model.md § Why `par` is N-ary -/
+the definitional bridge. -- ref: docs/theory/program-model.md § Why `par` is N-ary -/
 
 /-- The sequential fold agrees with the children-block run: same results in order, same final heap.
 Induction on the list — the bridge between `seqAll`'s nested `bind`s and `parAll`'s single node. -/

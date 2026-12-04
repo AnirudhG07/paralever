@@ -6,6 +6,8 @@ import Lang.Core.Cost
 import Lang.Core.Exec
 import Lang.Core.Analysis
 import Lang.Core.AutoParSound
+import Lang.Core.Scoped
+import Lang.Core.Launch
 import Lang.Core.Notation
 import Lang.Core.Imp
 import Lang.Compile.Ast
@@ -27,4 +29,4 @@ import Lang.Report
 The `.prl` files themselves live in `Examples/Language/`, gated by `Test/Lang.lean` and demonstrated
 by `Examples/Language/Files.lean`.
 
-Rationale: `docs/prl.md`. The language's own design is `docs/block-ir.md` and `docs/layout.md`. -/
+Rationale: `docs/language/prl.md`. The language's own design is `docs/language/block-ir.md` and `docs/language/layout.md`. -/

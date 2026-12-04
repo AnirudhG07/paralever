@@ -15,9 +15,9 @@ subscript, per axis ──► Lin (over Int) ──► rowMajor against the shap
 
 `Lin` is over `Int` because a subtraction is linear while `AffAccess`'s coefficients are `Nat`:
 `A[n-1-i]` is a perfectly good affine subscript that this representation cannot hold, so it is
-*refused* at the last step rather than silently wrapped. -- ref: `docs/loops.md` § Rolling
+*refused* at the last step rather than silently wrapped. -- ref: `docs/language/loops.md` § Rolling
 
-Rationale: `docs/loops.md`. -/
+Rationale: `docs/language/loops.md`. -/
 
 namespace Paralever.Lang.Roll
 open Paralever Paralever.Nest
@@ -69,7 +69,7 @@ def affAccess? (base : Loc) (size : Nat) (l : Lin) : Option AffAccess :=
 
 /-- **Points above which a front end rolls.** Below it the unrolled path is unchanged, which is what
 keeps every pinned term in `Examples/` and `Test/` the shape it already has: a rolled nest is a new
-route, never a replacement. -- ref: `docs/loops.md` § Rolled is additive -/
+route, never a replacement. -- ref: `docs/language/loops.md` § Rolled is additive -/
 def maxUnroll : Nat := 128
 
 /-- One level of a perfect nest, as a front end reads it off its own syntax. -/

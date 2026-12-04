@@ -169,7 +169,7 @@ example : ParProg.wfB (ParProg.autoPar chain) = true := by decide
 `AutoPar.rewrite` schedules the same units and carries `rewrite_sound`, so no per-program check is
 needed: the heap it leaves is `chain`'s heap for every register file and every heap, and
 `rewrite_parSeqEq` lifts that to every schedule. `report` prints the result in the language it came
-from. -- ref: docs/autopar-algorithm.md -/
+from. -- ref: docs/proving/autopar-algorithm.md -/
 
 /-- Four units, two stages, and the plan attains the dependence DAG's bound. -/
 example : AutoPar.quality chain = (3, 3, 5) := by decide

@@ -7,7 +7,7 @@ import Lang.Core.Agree
 `par_seq_eq` is about one program: does reading its `parallel` blocks in parallel reach the
 outcomes reading them in order does? A reader with a sequential sort and a parallel one is asking
 something else — do *these two programs* compute the same thing? `assert` states that question and
-`ParProg.AgreeOn` is what it means. Rationale: `docs/equivalence.md`.
+`ParProg.AgreeOn` is what it means. Rationale: `docs/proving/equivalence.md`.
 
 The files here are the shapes the question comes in. `equiv.prl` compares a program with no
 `parallel` block at all against one built out of forks and barriers. `twofold.prl` compares two
@@ -56,7 +56,7 @@ statement counts show. -/
 #guard file.claim.map (fun c => (c.left, c.right, c.bufs)) == some ("bubble", "oddeven", ["A"])
 
 -- and two registers for all 56 of them: a call inside unrolled loops is one call site, so the
--- comparator's `%x` and `%y` are renamed once -- ref: `docs/prl.md` § Hygiene
+-- comparator's `%x` and `%y` are renamed once -- ref: `docs/language/prl.md` § Hygiene
 #guard file.regs.map Prod.fst == ["x'1", "y'2"]
 
 /-! ### What holds of them
@@ -153,7 +153,7 @@ both halves of the outcome `ParSeqEq` quantifies, and `ParProg.AgreeParSeq` is w
 The registers compared are not named in the file. `Lang.claimRegs` derives them as both sides'
 *written* registers, and a fork writes none the parent can see — threads get a copy and it is
 discarded — so what is compared is the registers either side leaves outside a `parallel` block.
--- ref: `docs/equivalence.md` § What `assertParSeq` adds -/
+-- ref: `docs/proving/equivalence.md` § What `assertParSeq` adds -/
 
 def strong : Compiled := prl_file "strength.prl"
 

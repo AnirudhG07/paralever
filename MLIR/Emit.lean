@@ -16,7 +16,7 @@ assignable and SSA values are not, so `set` nodes disappear into the expressions
 and a `.prl` computed subscript wraps on the buffer's length (`ArrRef.addr_mem_cells`) where
 MLIR's does not, so the two agree on indices in range. `roundTrips` is the gate: what comes back
 has the same memory, the same footprint, the same verdict and leaves the same heap.
--- ref: `docs/mlir.md` § Generic form out -/
+-- ref: `docs/language/mlir.md` § Generic form out -/
 
 namespace Paralever.MLIR
 open Paralever Paralever.Lang
@@ -132,7 +132,7 @@ where
     let r ← fresh
     pure (oa ++ ob ++ [mk nm [r] [na, nb] [] [] [cellTy, cellTy] [cellTy]], r)
   -- `arith.cmpi` answers in `i1`, and a cell holds `cellTy`, so the comparison is widened. The
-  -- predicate is MLIR's own numbering: 0 is `eq`, 2 is `slt`. -- ref: `docs/mlir.md` § Conditions
+  -- predicate is MLIR's own numbering: 0 is `eq`, 2 is `slt`. -- ref: `docs/language/mlir.md` § Conditions
   cmp (pred : Int) (a b : AExp) : E (List Op × String) := do
     let (oa, na) ← expOps a
     let (ob, nb) ← expOps b
@@ -156,7 +156,7 @@ which is the pair of ops `MLIR/Lower.lean` reads back as one.
 The subscript maps are reconstructed by dividing the flat coefficients by the memref's row-major
 strides, outermost axis first. The division is exact — `Σ strides[j] · axis[j]` is the flat form it
 came from — so the reader's own `rowMajor` recovers the access that was declared, which is what
-`emitRoundTrips` compares. -- ref: `docs/loops.md` § The nest, out -/
+`emitRoundTrips` compares. -- ref: `docs/language/loops.md` § The nest, out -/
 
 /-- A flat linear form split into one form per memref axis, against the axis strides. -/
 def splitAxes : List Nat → List Nat → Nat → List (List Nat × Nat)
@@ -244,7 +244,7 @@ partial def stmtOps (L : Layout) : ParProg → E (List Op)
   | .ifElse _ _ _ =>
       throw "if/else has no spelling in the op set the reader supports, so a file with one \
              cannot be emitted as MLIR"
-  | .synchronize => do
+  | .synchronize | .syncAt _ => do
       note ("synchronize needs no operation: every fork is already closed by the async.await_all "
             ++ "that joins it, so the phases MLIR sees are the phases the barrier marks")
       pure []

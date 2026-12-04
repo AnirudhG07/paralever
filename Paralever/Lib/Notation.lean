@@ -8,7 +8,7 @@ import Paralever.Lib.Compose
 These are pure syntax and a thin wrapper — nothing new is proved; the finer-grained API
 (`WellFormed`, `Indep`, `accesses`, `FootprintWithin`) remains fully accessible.
 
-Rationale: `docs/theory.md` §10 — user-facing layer. -/
+Rationale: `docs/theory/theory.md` §10 — user-facing layer. -/
 
 namespace Paralever
 

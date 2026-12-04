@@ -269,7 +269,7 @@ theorem union_empty (f : Footprint) : Footprint.union f Footprint.empty = f := b
   simp [Footprint.union, Footprint.empty]
 
 /-- **A block's footprint splits at any concatenation.** What gives every kernel below its body
-footprint. -- ref: `docs/block-ir.md` -/
+footprint. -- ref: `docs/language/block-ir.md` -/
 theorem footprintOf_block_append : ∀ (xs ys : List ParProg),
     footprintOf (block (xs ++ ys))
       = Footprint.union (footprintOf (block xs)) (footprintOf (block ys)) := by
@@ -673,7 +673,7 @@ is only that the blocks partition — which is `i / t` naming the tile that owns
 Why one level and not two: a second level (holding a strip of `A` in registers across the inner
 loop) changes which *registers* a thread uses, not which cells it touches, so it buys nothing a
 footprint can see and the theorem below would be unchanged. It belongs to a cost model, not here.
--- ref: docs/autopar.md -/
+-- ref: docs/proving/autopar.md -/
 
 /-- Tiles along one axis, `t = 0` read as `t = 1`. -/
 def tilesOf (n t : Nat) : Nat := (n + max 1 t - 1) / max 1 t

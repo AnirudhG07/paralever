@@ -18,7 +18,7 @@
 #   ./web/build-snippets.sh                 # all of them
 #   ./web/build-snippets.sh race-sites-iff  # just the named ones
 #
-# See docs/website.md.
+# Regenerated output lands in web/snippets/; shared styling is web/snippet-overrides.css.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

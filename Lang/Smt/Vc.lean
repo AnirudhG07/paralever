@@ -4,14 +4,14 @@ import Lang.Smt.Ast
 /-! # The independence obligation, as an SMT query
 
 `wfB` reads a footprint off the syntax, so a computed address contributes every cell of its buffer
-and two threads that provably touch different cells are refused (`docs/block-ir.md`). This file
+and two threads that provably touch different cells are refused (`docs/language/block-ir.md`). This file
 emits the obligation *symbolically* instead: a thread's address is an expression, and the fork is
 independent exactly when no two threads' expressions can denote one cell.
 
 Registers are substituted away, so the only unknown is a value read from the heap. What survives
 substitution and folding is sent to a solver; what folds to a literal is decided here.
 
-Rationale, the encoding table, and the trust boundary: `docs/smt-vc.md`. -/
+Rationale, the encoding table, and the trust boundary: `docs/proving/smt-vc.md`. -/
 
 namespace Paralever.Smt
 
@@ -77,7 +77,7 @@ partial def evalWith (m : Nat → Int) : Sym → Int
   | .not a    => if a.evalWith m = 0 then 1 else 0
 
 /-- The SMT-LIB term. Lean's `/` on `Int` is Euclidean, which is SMT-LIB's `div`, so only the
-division-by-zero convention needs pinning. -- ref: `docs/smt-vc.md` § The encoding -/
+division-by-zero convention needs pinning. -- ref: `docs/proving/smt-vc.md` § The encoding -/
 partial def toSx : Sym → Sx
   | .lit n    => .int n
   | .opaque k => .atom (Query.unknownName k)
@@ -232,6 +232,7 @@ partial def assignedRegs : ParProg → List Reg
   | .storeAt _ _ _ => []
   | .ifElse _ t e  => assignedRegs t ++ assignedRegs e
   | .synchronize   => []
+  | .syncAt _       => []
   | .print _       => []
   | .loop _        => []
 
@@ -347,11 +348,12 @@ private partial def walk (lbl : String) (S : St) : ParProg → SFootprint × St
         (fun E r => let (v, E') := E.newUnknown (.reg r); E'.setReg r v) S''.env
       (ft.union fe, { S'' with env := E })
   | .synchronize => (.empty, S)
+  | .syncAt _     => (.empty, S)
   -- erased: a print touches no memory, so it contributes no symbolic address
   | .print _     => (.empty, S)
   | .loop n =>
       -- a nest's cells are the buffer bound `footprintOf` gives it, so the query is the same
-      -- approximation `wfB` works with and `wide` records that it is one -- ref: `docs/loops.md`
+      -- approximation `wfB` works with and `wide` records that it is one -- ref: `docs/language/loops.md`
       (⟨n.footprint.reads.map .fixed, n.footprint.writes.map .fixed⟩, { S with wide := true })
 
 private partial def walkThreads (lbl : String) (S : St) :

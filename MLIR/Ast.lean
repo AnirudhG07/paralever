@@ -6,7 +6,7 @@ covers `affine`, `memref`, `arith` and `func` rather than one reader per dialect
 
 Nothing here is Paralever-specific: this is MLIR's own structure, to the depth the lowering reads
 it. What the lowering does with it is `MLIR/Lower.lean`; why MLIR rather than LLVM IR is
-`docs/mlir.md`. -- ref: `docs/mlir.md` § The interface -/
+`docs/language/mlir.md`. -- ref: `docs/language/mlir.md` § The interface -/
 
 namespace Paralever.MLIR
 
@@ -14,7 +14,7 @@ namespace Paralever.MLIR
 
 `affine_map<(d0, d1)[s0] -> (d0 * 32 + d1)>`. The load-bearing piece: an affine map applied to a
 loop index *is* the footprint function the kernel lemmas ask for.
--- ref: `docs/mlir.md` § An affine map is a footprint function -/
+-- ref: `docs/language/mlir.md` § An affine map is a footprint function -/
 
 /-- An affine expression over dimensions and symbols. `sub` is not one of MLIR's own constructors —
 MLIR writes `d0 - 1` as `d0 + (-1)` internally — but the textual form admits `-`, so the reader
@@ -52,7 +52,7 @@ Read only as deep as the lowering needs: a `memref`'s shape becomes a `Buf`'s sh
 else is carried through so the generic form can be printed back. -/
 
 /-- An MLIR type. `float` is parsed and then treated as `Int`, which is a scope limit, not an
-approximation of arithmetic — see `docs/mlir.md` § Values. -/
+approximation of arithmetic — see `docs/language/mlir.md` § Values. -/
 inductive MTy where
   | index  : MTy
   /-- `i1`, `i32`, `i64`. -/
@@ -81,7 +81,7 @@ inductive MAttr where
   | int    : Int → MAttr
   /-- A floating-point literal, read at its written decimal value and therefore *exactly*: `4.2`
   is `21/5`. The nearest `f64` to `4.2` is a different rational, so this already differs from what
-  a C program holds, by one rounding. -- ref: `docs/mlir.md` § Values -/
+  a C program holds, by one rounding. -- ref: `docs/language/mlir.md` § Values -/
   | flt    : Rat → MAttr
   | str    : String → MAttr
   /-- `@A` — a symbol reference, how `memref.get_global` names its global. -/
@@ -99,7 +99,7 @@ inductive MAttr where
   | darr   : String → List Int → MAttr
   /-- `#llvm.fastmath<none>`, `#sparse<…>` — a dialect attribute no rule reads, kept as the text it
   is written as so that a file mentioning one still parses and prints back unchanged.
-  -- ref: `docs/mlir-pretty.md` -/
+  -- ref: `docs/language/mlir-pretty.md` -/
   | raw : String → MAttr
   /-- `3 : index`, `dense<0> : tensor<8xi32>` — a value with its type annotation. MLIR *requires*
   the annotation on `arith.constant`, so dropping it would print files MLIR cannot read back.

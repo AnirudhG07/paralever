@@ -5,7 +5,7 @@ import Lang.Core.Exec
 
 `rewrite_sound` is proved for every program, so these gates are not about soundness. They pin the
 *quality*: which tree the pass picks, and whether it reaches the critical-path bound. A regression
-here means the scheduler changed shape. -- ref: docs/autopar-algorithm.md -/
+here means the scheduler changed shape. -- ref: docs/proving/autopar-algorithm.md -/
 
 namespace Paralever.Test.AutoParAlgo
 open Paralever Paralever.Lang Paralever.Lang.ParProg Paralever.AutoPar
@@ -96,7 +96,7 @@ def carried : ParProg := paralever {
 Registers are thread-private, so a chain that reuses `%0` across segments has register flow between
 what would be siblings. `noRegFlow` is on raw read sets, which is stronger than the liveness
 `atoms` actually establishes, so the gate declines and the program is returned unchanged — sound,
-and the parallelism is lost. -- ref: docs/autopar-algorithm.md § What the gate still refuses -/
+and the parallelism is lost. -- ref: docs/proving/autopar-algorithm.md § What the gate still refuses -/
 
 def reused : ParProg := paralever {
   [10] := 1; [11] := 2; %0 := [10]; [12] := %0; %0 := [11]; [13] := %0 }

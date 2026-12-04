@@ -9,7 +9,7 @@ changed no meaning.
 Imports nothing. The `MLIR` and `Lang` libs call into this one, so it must not call back — and a
 scoring rule with no dependencies is also a scoring rule that can be read on its own.
 
-Rationale: `docs/bench.md`. -/
+Rationale: `docs/evaluation/bench.md`. -/
 
 namespace Paralever.Bench
 
@@ -19,7 +19,7 @@ Without a declared label there is no matrix, only a list of outputs. -/
 
 /-- Why a kernel is in the corpus at all, and whether a verdict on it is even meaningful.
 `unreachable` is not a failure: it is a program the model does not describe, and
-`docs/bench.md` keeps it out of the denominator with its count reported. -/
+`docs/evaluation/bench.md` keeps it out of the denominator with its count reported. -/
 inductive Reach where
   /-- Both front ends can read it and every construct is modelled. -/
   | reachable : Reach
@@ -44,7 +44,7 @@ structure Entry (α : Type) where
   writes `A[B[i]]`: at the declared heap the indices are distinct and nothing collides, so it is
   race-free *here*; at a heap where two entries of `B` agree, two threads write one cell, so it is
   racy *somewhere*. `wfB`'s refusal is therefore sound for the general question and not a false
-  refusal, and booking it as one would be a measurement error. -- ref: `docs/bench.md` -/
+  refusal, and booking it as one would be a measurement error. -- ref: `docs/evaluation/bench.md` -/
   racyHere : Option Bool := none
   reach : Reach := .reachable
   /-- Why the label is what it is. A label without a justification is an assertion. -/
@@ -120,7 +120,7 @@ def confusionOf {α : Type} (corpus : List (Entry α)) (detected : Entry α → 
       | none       => { m with skipped := m.skipped + 1 })
     {}
 
-/-- The reachable entries — the denominator `docs/bench.md` insists on. -/
+/-- The reachable entries — the denominator `docs/evaluation/bench.md` insists on. -/
 def reachable {α : Type} (corpus : List (Entry α)) : List (Entry α) :=
   corpus.filter (fun e => e.reach == .reachable)
 
@@ -174,7 +174,7 @@ inductive Cause where
   | branch : Cause
   /-- Not a refusal to fix. -/
   | genuinelyRacy : Cause
-  /-- Past the unrolling or `decide` ceiling — what `docs/loops.md` targets. -/
+  /-- Past the unrolling or `decide` ceiling — what `docs/language/loops.md` targets. -/
   | ceiling : Cause
   /-- The front end could not read it, or the construct is out of scope. -/
   | unreachable : String → Cause

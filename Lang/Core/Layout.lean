@@ -8,7 +8,7 @@ construction (`alloc_pairwise`). `Layout.at "W" [i, j]` subscripts it, `Layout.s
 heap, and `Layout.nameOf` is the reverse map a diagnostic needs.
 
 Out-of-range subscripting stays total and unchecked, as `ArrRef.loc` is; `inRange` and `covers` are
-how you say you meant otherwise. -- ref: `docs/layout.md` -/
+how you say you meant otherwise. -- ref: `docs/language/layout.md` -/
 
 namespace Paralever
 open Paralever
@@ -69,7 +69,7 @@ def rows (rs : List (List Int)) : Init := fun s =>
 what puts its characters at distinct locations, so two threads working on disjoint halves of one
 string are independent by `Layout.disjoint` and `strlen`-shaped kernels have something to be
 parallel over. A character outside ASCII therefore occupies several cells, and a string longer than
-the shape is refused by `Layout.wfB` rather than truncated. -- ref: `docs/strings.md` -/
+the shape is refused by `Layout.wfB` rather than truncated. -- ref: `docs/language/strings.md` -/
 def str (s : String) : Init := fun _ => s.toUTF8.toList.map (fun b => Int.ofNat b.toNat)
 
 /-- A bare list of contents reads as `data`, so `buf "CW" [3] [1, 0, -1]` keeps working. -/
@@ -90,7 +90,7 @@ def strides : List Nat → List Nat
 
 /-- The row-major offset of a subscript. Total: a missing axis contributes nothing, and an
 out-of-range subscript gives an offset past the buffer rather than an error — same choice as
-`ArrRef.loc`, for the same reason (`docs/semantics.md`). `inRangeOf` is how you say you meant
+`ArrRef.loc`, for the same reason (`docs/theory/semantics.md`). `inRangeOf` is how you say you meant
 otherwise. -/
 def offsetOf : List Nat → List Nat → Nat
   | [],      _       => 0
@@ -272,7 +272,7 @@ returns the cells to the allocator when the buffer is the most recent one placed
 declaration is placed on them — `buf`/`free` is a stack, and freeing out of order leaves the hole.
 Nothing is zeroed and no location goes away, which is why this is an arena and not a heap. There is
 no run-time allocator; `Lang.Compile.Lower` decides the same placement from a `.prl` file.
--- ref: `docs/prl.md` § Declaring memory -/
+-- ref: `docs/language/prl.md` § Declaring memory -/
 
 /-- **Where the cursor goes when `p` is freed**: back to the buffer's base when it is the most
 recent one placed, and nowhere otherwise — which is what makes `buf`/`free` a stack and what leaves
@@ -494,7 +494,7 @@ where
 
 /-- One buffer's contents, shaped, printing at most `budget` cells — `none` every cell. A matrix
 prints whole rows, so the budget rounds up to a row and never below one.
--- ref: docs/cli.md § What `run` prints -/
+-- ref: docs/language/cli.md § What `run` prints -/
 def Placed.renderUpTo (p : Placed) (σ : State) (budget : Option Nat) : String :=
   let size := p.toBuf.size
   let keep := match budget, p.shape with

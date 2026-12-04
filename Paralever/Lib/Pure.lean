@@ -13,11 +13,11 @@ proves the conversion faithful:
 so the `ParM` program provably computes the pure specification. Generalizes
 `Examples/Programs/SumArray.lean`'s hand-written `sumRange_eq_sumRangePure`.
 
-Rationale: `docs/pure-bridge.md`. -/
+Rationale: `docs/proving/pure-bridge.md`. -/
 
 namespace Paralever
 
--- ref: docs/pure-bridge.md; Blom et al. STTT'21 (sequential correctness ⇒ parallelised correctness)
+-- ref: docs/proving/pure-bridge.md; Blom et al. STTT'21 (sequential correctness ⇒ parallelised correctness)
 
 /-! ### The read-and-combine body
 

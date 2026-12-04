@@ -8,7 +8,7 @@ What `paralever vc` prints, and the `.smt2` it writes with `-o`. Names come from
 layout, which is why this is separate from `Lang/Smt/Vc.lean`: the obligation is about a `ParProg`,
 and only a compiled file knows that cell 3 is `dst[0]`.
 
-See `docs/cli.md` § vc. -/
+See `docs/language/cli.md` § vc. -/
 
 namespace Paralever.Smt
 
@@ -17,7 +17,7 @@ open Paralever.Lang
 /-- **What the two checks already know**, before a solver is asked anything — the same two-part
 verdict `check` prints, so the two reports cannot disagree. A solver is asked about the *any heap*
 half and about nothing else: the declared heap is already decided here, exactly, by `raceSites`.
--- ref: `docs/general-heap.md` § The two parts -/
+-- ref: `docs/language/general-heap.md` § The two parts -/
 def headline (c : Compiled) : String :=
   "\n".intercalate ((verdictParts c).map fun (lbl, txt) =>
     lbl ++ String.ofList (List.replicate (12 - min 12 lbl.length) ' ') ++ txt)
@@ -109,7 +109,7 @@ def assumeNonneg (v : Vc) : Vc :=
 
 `unsat` is reported as *discharged by* the named solver, never as proved: it is not a Lean proof.
 `sat` is checked here before it is believed — `witness` recomputes the collision in Lean.
--- ref: `docs/smt-vc.md` § Trust, which is asymmetric -/
+-- ref: `docs/proving/smt-vc.md` § Trust, which is asymmetric -/
 
 def solveLines (c : Compiled) (s : Solver) (v : Vc) : IO (List String × Bool) := do
   match v.status with

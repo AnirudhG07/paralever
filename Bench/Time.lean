@@ -4,7 +4,7 @@ import Bench.Verdict
 
 The first timing code in the repository, and it lives in a library that `lake build` does not
 elaborate anything against for a reason: a wall clock inside elaboration is not reproducible, and a
-slow machine must not fail CI. Every number in `docs/scale.md` was obtained with `/usr/bin/time`
+slow machine must not fail CI. Every number in `docs/evaluation/scale.md` was obtained with `/usr/bin/time`
 around the executable; this module does the same from inside, so that the script is committed.
 
 Two conditions, both recorded with every measurement rather than assumed:
@@ -14,7 +14,7 @@ Two conditions, both recorded with every measurement rather than assumed:
   carried in the row, and a report that mixes values says so.
 * **a timing is a median, not a single run.** One run measures the page cache as much as the code.
 
-Rationale: `docs/bench.md`. -/
+Rationale: `docs/evaluation/bench.md`. -/
 
 namespace Paralever.Bench
 

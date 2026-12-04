@@ -73,7 +73,7 @@ theorem shared_reads_par_seq_eq (bodyA bodyB : List Val → List Val) (σ : Stat
 
 /-! ### time par < time seq -/
 
-/-- `max` is derived from the parallel-round semantics, not written into it (`docs/cost.md`). -/
+/-- `max` is derived from the parallel-round semantics, not written into it (`docs/evaluation/cost.md`). -/
 theorem time_eq_max (bodyA bodyB : List Val → List Val) (σ : State) :
     time (agentsPar bodyA bodyB) σ = max (time (agentA bodyA) σ) (time (agentB bodyB) σ) :=
   time_parPair_eq_max _ _ σ (wf bodyA bodyB σ)

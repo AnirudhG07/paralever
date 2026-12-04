@@ -10,7 +10,7 @@ Concurrency, and Local Reasoning* (CONCUR'04 / TCS'07) — the paper that introd
 Separation Logic. Its classical soundness proof decomposes an interleaved execution into two
 independent per-thread executions (Brookes' Parallel Decomposition Lemma, Theorem 21, same
 CONCUR'04/TCS'07 paper already cited in `Theory/WellFormedCanonical.lean`) — but that theorem, read
-directly (see `docs/decomposition.md`'s account, from having actually read the paper), is a
+directly (see `docs/proving/decomposition.md`'s account, from having actually read the paper), is a
 *per-computation projection* lemma, not the trace-set equality `[[c1‖c2]] = [[c1;c2]]` this file's
 proof actually needs. That equality is `par_seq_eq` (`Theory/Sequentialize.lean`) — Paralever's own
 theorem, best described as Brookes' Theorem 21 specialized to no shared resources and strengthened
@@ -22,7 +22,7 @@ Framing is plain `∧`, not a separating `∗`, and that is a decision rather th
 separating conjunction splits the heap into disjoint domains, which is strictly narrower than
 `Core/Access.lean`'s `Indep` — Bernstein's conditions permit two threads to *read* one cell, and `∗`
 does not. `Local` below plays `∗`'s locality role directly against the footprint vocabulary, so the
-parallel rule proved here is fully general, shared reads included. -- ref: `docs/theory.md` § 8
+parallel rule proved here is fully general, shared reads included. -- ref: `docs/theory/theory.md` § 8
 -/
 
 namespace Paralever.Logic
@@ -32,7 +32,7 @@ open Paralever
 /-- Hoare-triple validity: partial correctness against the real, nondeterministic `Reaches`
 relation. No safety clause (a triple says nothing about executions that race) — matches how this
 project already separates "does it reach a race" from "what does it reach if it doesn't"
-(`docs/decomposition.md`'s own `wellFormed_canonical`, which is exactly this same split for the
+(`docs/proving/decomposition.md`'s own `wellFormed_canonical`, which is exactly this same split for the
 canonical-outcome side). -/
 def Triple {τ : Type} (P : State → Prop) (c : ParM τ) (Q : τ → State → Prop) : Prop :=
   ∀ σ, P σ → ∀ r σ', Reaches (.run c σ) (.run (.pure r) σ') → Q r σ'

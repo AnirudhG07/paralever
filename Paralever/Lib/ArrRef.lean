@@ -32,7 +32,7 @@ theorem ArrRef.loc_mem (a : ArrRef) {i : Nat} (hi : i < a.len) : a.InRange (a.lo
   unfold ArrRef.loc ArrRef.InRange; grind
 
 /-- Every cell of `a` — the bound a data-dependent index gets, since which cell is unknown
-statically. -- ref: `docs/block-ir.md` -/
+statically. -- ref: `docs/language/block-ir.md` -/
 def ArrRef.cells (a : ArrRef) : List Loc :=
   (List.range (max a.len 1)).map (fun i => a.base + i)
 
@@ -55,13 +55,13 @@ theorem ArrRef.addr_inRange (a : ArrRef) (h : 0 < a.len) (i : Int) : a.InRange (
   exact ⟨Nat.le_add_right _ _, Nat.add_lt_add_left (Nat.mod_lt _ h) a.base⟩
 
 /-- **Distinct in-range indices address distinct cells.** `footprintOf` widens `A[e]` to all of `A`
-because `e` is unknown (`docs/block-ir.md`), so two computed subscripts are refused however
+because `e` is unknown (`docs/language/block-ir.md`), so two computed subscripts are refused however
 obviously they differ. This is what recovers the precision once something *is* known about them, and
 it is the obligation an independence check over computed addresses reduces to.
 
 The wrap is rewritten away first — in range, `i.toNat % max len 1` is `i.toNat` — and then `grind`
 closes it. `omega` cannot: at that goal it drops `i ≠ j` and reports no usable constraints.
--- ref: `docs/smt-vc.md` -/
+-- ref: `docs/proving/smt-vc.md` -/
 theorem ArrRef.addr_ne (a : ArrRef) {i j : Int}
     (hi : 0 ≤ i) (hi' : i < (a.len : Int)) (hj : 0 ≤ j) (hj' : j < (a.len : Int)) (h : i ≠ j) :
     a.addr i ≠ a.addr j := by

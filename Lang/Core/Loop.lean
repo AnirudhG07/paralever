@@ -22,7 +22,7 @@ Two restrictions make it honest.
 The forked depth `parDepth` is what makes gemm expressible: a nest forks its `d` outermost levels
 and runs the rest inside each thread, so a write need only be injective in the forked coordinates.
 
-Rationale: `docs/loops.md`. -/
+Rationale: `docs/language/loops.md`. -/
 
 namespace Paralever.Lang
 open Paralever Paralever.Box Paralever.Nest
@@ -30,7 +30,7 @@ open Paralever Paralever.Box Paralever.Nest
 /-! ## Syntax -/
 
 /-- One statement of a nest body. Three forms, and deliberately no control flow: the accesses are
-read off the list, so there is no branch for them to hide behind. -- ref: `docs/loops.md` -/
+read off the list, so there is no branch for them to hide behind. -- ref: `docs/language/loops.md` -/
 inductive NestStmt where
   /-- `%r := A[aff(p)]` — a read at an affine subscript of the loop point. -/
   | rd : Reg → AffAccess → NestStmt
@@ -46,7 +46,7 @@ space is `∏ sizes` points and the thread count is `∏ (sizes.take parDepth)`.
 `lo` and `step` carry the *values* the induction registers take — level `k`'s register holds
 `lo[k] + step[k] * c` at coordinate `c`. The subscripts are over the coordinate, not the value, so
 nothing in the certificate depends on either: a normalized nest has `lo = 0` and `step = 1`, and a
-non-normalized one checks identically. -- ref: MLIR's affine normalization; `docs/loops.md` -/
+non-normalized one checks identically. -- ref: MLIR's affine normalization; `docs/language/loops.md` -/
 structure LoopNest where
   /-- One induction register per level, outermost first. -/
   ivs      : List Reg
@@ -194,7 +194,7 @@ theorem runSeq_seqAll_cons' (m : ParM Regs) (ms : List (ParM Regs)) (σ : State)
 `Footprint` is concrete cell lists, so a rolled nest cannot have an exact one without enumerating
 the iteration space — the cost the roll exists to avoid. The bound is each access's `span`: the
 cells from its base through the furthest the box can reach. Unconditional, and no more approximate
-than a computed subscript's whole-array bound already is. -- ref: `docs/loops.md` -/
+than a computed subscript's whole-array bound already is. -- ref: `docs/language/loops.md` -/
 
 /-- The cells one statement can touch, over the whole box. -/
 def NestStmt.spanOf (sizes : List Nat) : NestStmt → Footprint

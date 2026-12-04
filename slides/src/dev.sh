@@ -10,11 +10,11 @@
 # Notes
 #   * CSS edits (lean.css / paralever.css) are cheap — the theme is read at
 #     runtime, so no Lean is recompiled; the rebuild is ~1-2s.
-#   * Content edits (main/Slides.lean, isp/IspSlides.lean) recompile that deck's
-#     module (a few seconds) — inherent to a compiled-Lean deck, not something a
-#     watcher removes.
-#   * The sources are `slides/src/`; the generated decks are `slides/` beside it,
-#     which is the server's root, so `/` is the hand-written deck list and each
+#   * Content edits (isp/IspSlides.lean) recompile the deck's module (a few
+#     seconds) — inherent to a compiled-Lean deck, not something a watcher
+#     removes.
+#   * The sources are `slides/src/`; the generated deck is `slides/` beside it,
+#     which is the server's root, so `/` is the hand-written deck list and the
 #     deck is one folder below it. The watcher never sees the output, so a
 #     rebuild cannot retrigger itself.
 #   * A failed build leaves the last good page up; fix the error and save again.
@@ -31,8 +31,8 @@ PORT="${PORT:-3000}"
 
 DECK="${1:-}"
 case "$DECK" in
-  ""|main|isp) ;;
-  *) echo "usage: bash dev.sh [main|isp]"; exit 2 ;;
+  ""|isp) ;;
+  *) echo "usage: bash dev.sh [isp]"; exit 2 ;;
 esac
 
 # Lake 4.36 prints "`Task.get` called from a `(sync := true)` task" plus a 20-line C
@@ -104,7 +104,7 @@ IP=$(ip route get 8.8.8.8 2>/dev/null | grep -oP 'src \K[0-9.]+')
 echo "▶ serving (first run downloads browser-sync)…"
 echo "    Local:    http://localhost:$PORT"
 echo "    Network:  http://$IP:$PORT   ← open on your phone / share on Wi-Fi"
-echo "    Decks:    /main/index.html  (the project talk)   /isp/index.html  (ISP)"
+echo "    Deck:     /isp/index.html  (the project talk)"
 npx --yes browser-sync start \
     --server "$OUT" --startPath /index.html \
     --no-notify --port "$PORT" &

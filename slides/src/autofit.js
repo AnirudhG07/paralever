@@ -16,7 +16,6 @@
  *
  * Sizing the deck in box pixels rather than `vh`/`vw` is what makes step 2 rare
  * instead of load-bearing; see lean.css § base.
- * -- ref: docs/website.md § The deck's sizes
  */
 (function () {
   var DESIGN_W = 1280, DESIGN_H = 720;

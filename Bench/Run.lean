@@ -19,7 +19,7 @@ answer, and decides nothing:
 A row that disagreed with `paralever check` would be a bug in this module, which is the property
 worth having: there is one verdict in the project and the harness is not a second opinion.
 
-Rationale: `docs/bench.md`. -/
+Rationale: `docs/evaluation/bench.md`. -/
 
 namespace Paralever.Bench
 open Paralever Paralever.Lang

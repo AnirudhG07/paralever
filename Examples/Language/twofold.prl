@@ -1,7 +1,7 @@
 -- Two parallel sums of the same eight numbers, sharing one scratch buffer: chunked partials
 -- followed by a serial fold, against a halving tree. Neither is the sequential program; the claim
 -- is that they agree on S, which is the only buffer either was asked about.
--- They leave P holding different things, which is what `on` is for. docs/equivalence.md
+-- They leave P holding different things, which is what `on` is for. docs/proving/equivalence.md
 
 const n = 8
 

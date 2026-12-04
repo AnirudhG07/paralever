@@ -1,14 +1,14 @@
 /-! # `ParM` — programs as data
 
 A freer monad over `read`/`write`/`par`. Interpreters (`run`, `runSeq`, `accesses`) give it
-meaning; `do`-notation builds it. No `iter`/unbounded loops — see `docs/program-model.md`; every
+meaning; `do`-notation builds it. No `iter`/unbounded loops — see `docs/theory/program-model.md`; every
 flagship example is structural recursion or fuel-bounded, so `ParM` values are finite trees and
 every interpreter below is a plain total structural recursion.
 
 `par` is N-ary and heterogeneous: it forks a whole list of children at once, each free to return its
 own type. Binary parallelism is the two-child case, not a separate constructor.
 
-Rationale: `docs/program-model.md`.
+Rationale: `docs/theory/program-model.md`.
 -/
 
 namespace Paralever
@@ -77,7 +77,7 @@ inductive Childs (Node : Type → Type 1) : List Type → Type 1 where
 Each effect node carries its own continuation (the *freer* presentation), so the root of the tree is
 always the next action and no evaluation contexts are needed. `bind` is a defined graft rather than a
 constructor. Being inductive, `ParM` can only express terminating programs.
-Rationale: `docs/program-model.md`. -/
+Rationale: `docs/theory/program-model.md`. -/
 -- ANCHOR: site-parm
 inductive ParM : Type → Type 1 where
   | pure  {α : Type}     : α → ParM α

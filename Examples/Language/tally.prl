@@ -2,7 +2,7 @@
 -- file as well. Both sides sum X through the same fork and leave the answer in S, and both keep a
 -- tally of the partials they folded. The second peels the last iteration out of the loop and
 -- forgets to count it: the heap is identical and the tally is not, so the claim holds as an
--- `assert` and fails as an `assertParSeq`. docs/equivalence.md
+-- `assert` and fails as an `assertParSeq`. docs/proving/equivalence.md
 
 const n = 4
 

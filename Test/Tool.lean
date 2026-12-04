@@ -11,7 +11,7 @@ same *tree*: registers are assignable and SSA values are not, so a `%r := e` wit
 is inlined into whatever reads it, and the registers that remain are renumbered.
 
 *The right theorem*: `prove` has three routes and no choice about which it takes — `wfB` decides
-one, the per-heap check the second, and a real race leaves neither. -- ref: `docs/cli.md` -/
+one, the per-heap check the second, and a real race leaves neither. -- ref: `docs/language/cli.md` -/
 
 namespace Test.Tool
 open Paralever Paralever.Lang Paralever.Tool
@@ -117,7 +117,7 @@ that exist: a label is `:: "name"` and not a comment, initial contents are an `I
 `List Nat`, a computed access is `[A, e]`, and a layout whose buffers share a base is written with
 its addresses because `Layout.of` would re-allocate them.
 `Test/LeanForm.lean` is the other half — the same programs written by hand.
--- ref: `docs/prl.md` § The Lean form -/
+-- ref: `docs/language/prl.md` § The Lean form -/
 
 #guard has (toLean sum) ":: \"chunked sum\""
 #guard !has (toLean sum) "-- chunked sum"
@@ -130,7 +130,7 @@ its addresses because `Layout.of` would re-allocate them.
 /-! ## What `init` writes
 
 Six files, the module named after the directory, and the toolchain a copy of this project's own, so
-a generated project cannot pin a different one. -- ref: `docs/cli.md` § init -/
+a generated project cannot pin a different one. -- ref: `docs/language/cli.md` § init -/
 
 #guard (Init.files "my-kernel").map Prod.fst
   == ["lakefile.toml", "lean-toolchain", "MyKernel.lean", "hello.prl", "README.md", ".gitignore"]
@@ -189,7 +189,7 @@ private def errOf (as : List String) : Option String :=
 /-! ## `-n`'s argument
 
 A buffer, or one cell of a buffer. The subscript is the layout's, so `C[1, 2]` here is the same
-subscript `Layout.at "C" [1, 2]` takes. -- ref: `docs/cli.md` § What `run` prints -/
+subscript `Layout.at "C" [1, 2]` takes. -- ref: `docs/language/cli.md` § What `run` prints -/
 
 #guard (splitIdx "C").toOption == some ("C", none)
 #guard (splitIdx " C[1, 2] ").toOption == some ("C", some [1, 2])
@@ -213,7 +213,7 @@ subscript `Layout.at "C" [1, 2]` takes. -- ref: `docs/cli.md` § What `run` prin
 
 `paralever FILE` says everything `paralever run FILE` says and adds the verdict, so both print
 `runBody` and cannot drift. `--quiet` replaces that body with the program's output alone.
--- ref: `docs/cli.md` § A file on its own -/
+-- ref: `docs/language/cli.md` § A file on its own -/
 
 def stripe : Compiled := prl_file "../Examples/Language/stripe.prl"
 
@@ -233,7 +233,7 @@ def stripe : Compiled := prl_file "../Examples/Language/stripe.prl"
 makes: a well-formed program leaves one outcome however the children are interleaved, and a racy one
 leaves several. These are `par_seq_eq` and its converse, observed rather than proved — the proof is
 `Theory/Sequentialize.lean`, and `walk_reaches` is what makes these runs executions of the same
-semantics. -- ref: `docs/interleave.md` -/
+semantics. -- ref: `docs/proving/interleave.md` -/
 
 -- twenty interleavings of a well-formed program, one answer
 #guard distinctOutcomes matmul 20 == 1

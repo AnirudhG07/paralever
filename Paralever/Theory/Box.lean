@@ -17,7 +17,7 @@ Two index types, deliberately:
 * **`linBox` addresses points as `List Nat`**, because an address is a `Loc`. This is `lin`
   generalised, and it is where injectivity lives.
 
-Rationale: `docs/loops.md`. -/
+Rationale: `docs/language/loops.md`. -/
 
 namespace Paralever.Box
 
@@ -290,7 +290,7 @@ theorem length_boxNat (ns : List Nat) : (boxNat ns).length = prodN ns := by
 
 /-- **A forked point followed by a sequential point is a point of the whole box.** What makes
 `u ++ p` well-formed when `u` ranges over `boxNat (ns.take d)` and `p` over `boxNat (ns.drop d)`;
-with `List.take_append_drop` the two together cover `ns`. -- ref: `docs/loops.md` -/
+with `List.take_append_drop` the two together cover `ns`. -- ref: `docs/language/loops.md` -/
 theorem inBox_append : ∀ (ns ms u p : List Nat), InBox ns u → InBox ms p →
     InBox (ns ++ ms) (u ++ p) := by
   intro ns
@@ -309,7 +309,7 @@ theorem inBox_append : ∀ (ns ms u p : List Nat), InBox ns u → InBox ms p →
 /-- **…and splits back off it.** The converse of `inBox_append` for the second half, which is what
 recovers the sequential coordinates' own box from a point of the whole one: a nest's certificate is
 handed `InBox sizes (u ++ p)` and needs `InBox (sizes.drop d) p` to bound what the inner levels can
-add to an address. -- ref: `docs/loops.md` -/
+add to an address. -- ref: `docs/language/loops.md` -/
 theorem inBox_drop : ∀ (ns ms u p : List Nat), ns.length = u.length →
     InBox (ns ++ ms) (u ++ p) → InBox ms p := by
   intro ns
@@ -324,5 +324,76 @@ theorem inBox_drop : ∀ (ns ms u p : List Nat), ns.length = u.length →
       cases u with
       | nil      => simp at hlen
       | cons v u => exact ih ms u p (by simpa using hlen) h.2
+
+/-- **A point of the box has the box's rank.** What lets a full-length prefix of a coordinate be
+the coordinate itself, which is how the bottom scope of a thread model separates threads.
+-- ref: `docs/threading/thread-model.md` -/
+theorem inBox_length : ∀ (ns ps : List Nat), InBox ns ps → ps.length = ns.length := by
+  intro ns
+  induction ns with
+  | nil => intro ps h; cases ps with
+    | nil => rfl
+    | cons _ _ => simp only [InBox] at h
+  | cons n ns ih => intro ps h; cases ps with
+    | nil => simp only [InBox] at h
+    | cons p ps => simpa using ih ps h.2
+
+/-! ### Splitting a box at a level
+
+A coordinate's row-major address splits the same way the box does: the outer levels contribute a
+multiple of the inner box's size and the inner levels contribute the remainder. So the points
+sharing an outer prefix are a *contiguous chunk* of addresses — which is what lets a scope of the
+thread model be a slice of a thread list rather than a predicate on it.
+-- ref: `docs/threading/thread-model.md` § 5 -/
+
+theorem prodN_append : ∀ (ns ms : List Nat), prodN (ns ++ ms) = prodN ns * prodN ms := by
+  intro ns
+  induction ns with
+  | nil => intro ms; simp [prodN]
+  | cons n ns ih => intro ms; simp [prodN, ih, Nat.mul_assoc]
+
+/-- **The address splits at the level the box does.** -/
+theorem linBox_append : ∀ (ns ms u p : List Nat), ns.length = u.length →
+    linBox (ns ++ ms) (u ++ p) = linBox ns u * prodN ms + linBox ms p := by
+  intro ns
+  induction ns with
+  | nil => intro ms u p hlen; cases u with
+    | nil => simp [linBox]
+    | cons _ _ => simp at hlen
+  | cons n ns ih => intro ms u p hlen; cases u with
+    | nil => simp at hlen
+    | cons v u =>
+        simp only [List.cons_append, linBox, ih ms u p (by simpa using hlen), prodN_append]
+        rw [Nat.add_mul, Nat.mul_assoc, Nat.add_assoc]
+
+/-- A box with a point in it is non-empty, so its size may be divided by. -/
+theorem prodN_pos : ∀ (ns ps : List Nat), InBox ns ps → 0 < prodN ns := by
+  intro ns
+  induction ns with
+  | nil => intro _ _; simp [prodN]
+  | cons n ns ih => intro ps h; cases ps with
+    | nil => simp only [InBox] at h
+    | cons p ps => exact Nat.mul_pos (Nat.lt_of_le_of_lt (Nat.zero_le p) h.1) (ih ps h.2)
+
+/-- **The outer coordinate is the address's quotient.** The inner address is below the inner box's
+size, so dividing by that size erases it. -/
+theorem linBox_div (ns ms u p : List Nat) (hlen : ns.length = u.length) (hp : InBox ms p) :
+    linBox (ns ++ ms) (u ++ p) / prodN ms = linBox ns u := by
+  have hpos := prodN_pos ms p hp
+  rw [linBox_append ns ms u p hlen, Nat.mul_comm, Nat.mul_add_div hpos,
+      Nat.div_eq_of_lt (linBox_lt ms p hp), Nat.add_zero]
+
+/-- The outer half of a point of a split box is a point of the outer box — the companion of
+`inBox_drop`. -/
+theorem inBox_take : ∀ (ns ms u p : List Nat), ns.length = u.length →
+    InBox (ns ++ ms) (u ++ p) → InBox ns u := by
+  intro ns
+  induction ns with
+  | nil => intro ms u p hlen _; cases u with
+    | nil => trivial
+    | cons _ _ => simp at hlen
+  | cons n ns ih => intro ms u p hlen h; cases u with
+    | nil => simp at hlen
+    | cons v u => exact ⟨h.1, ih ms u p (by simpa using hlen) h.2⟩
 
 end Paralever.Box

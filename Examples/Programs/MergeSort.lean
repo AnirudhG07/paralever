@@ -415,7 +415,7 @@ theorem mergeSortPar_wellformed (N lo hi : Nat) (hhiN : hi ≤ N) (σ : State) :
 
 The general array-to-list refinement (`mergeSortPar` sorts iff `mergeSortPure` does) is an ordinary
 sequential-sorting correctness proof, orthogonal to this project's claim and not attempted here —
-link ③ of `docs/pure-bridge.md`. What is checked is the instance: -/
+link ③ of `docs/proving/pure-bridge.md`. What is checked is the instance: -/
 
 def σ4 : State
   | 0 => .int 5 | 1 => .int 3 | 2 => .int 8 | 3 => .int 1

@@ -24,7 +24,7 @@ Three runs are compared at each parameter: the file as written; `autoPar` over e
 it, with the region markers stripped first so the planner sees one flat list; and `autoPar` applied
 only inside the `{ … } :: "name"` regions the file marks. The regions are where the parallelism is
 — the matrix multiplies, the stencils, the branch sweeps — so the third run pays for planning only
-where planning can repay it. Rationale: `docs/bench.md`. -/
+where planning can repay it. Rationale: `docs/evaluation/bench.md`. -/
 
 namespace Paralever.Bench.Chaos
 open Paralever Paralever.Lang

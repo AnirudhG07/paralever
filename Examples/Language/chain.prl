@@ -1,6 +1,6 @@
 -- Written sequentially; `prl par` regroups it into stages and prints the parallel program.
 -- One register per segment: a segment that reuses an earlier one is not register-closed, and
--- the pass declines rather than guessing. -- ref: docs/autopar-algorithm.md
+-- the pass declines rather than guessing. -- ref: docs/proving/autopar-algorithm.md
 
 buf a[5]
 

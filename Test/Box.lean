@@ -7,7 +7,7 @@ import Paralever.Kernels.Grid
 are what makes that a claim rather than a hope: `linBox [h, w]` must agree with `lin w` at every
 point of a grid, and the box must enumerate what `gridIdx` enumerates.
 
-Rationale: `docs/loops.md`. -/
+Rationale: `docs/language/loops.md`. -/
 
 namespace Paralever.Test.Box
 open Paralever Paralever.Box

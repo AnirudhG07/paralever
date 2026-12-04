@@ -1,6 +1,6 @@
 -- Uppercase a line of standard input, one thread per byte.
 --   echo "hello, world" | paralever run input.prl
--- A string is a buffer of UTF-8 bytes (docs/strings.md), so the threads write distinct cells and
+-- A string is a buffer of UTF-8 bytes (docs/language/strings.md), so the threads write distinct cells and
 -- `wfB` accepts. Branch-free: `%lower` is 1 exactly on 'a'..'z', so no thread has a path.
 buf s[16] = input str
 

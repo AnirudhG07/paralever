@@ -5,7 +5,7 @@ import Bench.Chaos
 
 /-! # `paralever-bench` — the harness as a binary
 
-An executable rather than an elaboration, for the reason `docs/bench.md` gives: a wall clock inside
+An executable rather than an elaboration, for the reason `docs/evaluation/bench.md` gives: a wall clock inside
 `lake build` is not reproducible and a slow machine must not fail CI. So `lake build` never times
 anything, and this is what produces a number.
 
@@ -13,7 +13,7 @@ anything, and this is what produces a number.
 paralever-bench                      the built-in .prl corpus, one job per core
 paralever-bench --jobs 1             serial — the mode to quote a timing from
 paralever-bench --csv out.csv        also write a row per kernel
-paralever-bench --markdown           the table docs/bench.md quotes
+paralever-bench --markdown           the table docs/evaluation/bench.md quotes
 paralever-bench FILE...              those files instead, labelled race-free
 ```
 
@@ -56,7 +56,7 @@ def usage : String :=
   "paralever-bench — the evaluation harness\n\n"
     ++ "  --jobs N        run N kernels at once (0 = one per core; 1 = serial, for timings)\n"
     ++ "  --csv PATH      write a row per kernel\n"
-    ++ "  --markdown      print the table docs/bench.md quotes\n"
+    ++ "  --markdown      print the table docs/evaluation/bench.md quotes\n"
     ++ "  --prl           only the .prl entries of the built-in corpus\n"
     ++ "  --mlir          only the .mlir pilots\n"
     ++ "  --scale         also the rolled-against-unrolled cost curve (minutes, not ms)\n"

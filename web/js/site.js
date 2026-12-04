@@ -72,7 +72,7 @@
   ];
 
   var EXTRAS = [
-    ["Slides", "@base@slides/", "the two decks"],
+    ["Slides", "@base@slides/", "the project talk"],
     ["Blog", "https://anirudhg07.github.io/blogs/paralever-a-language-that-proves-parallel-equals-sequential/", "the project, written up"],
     ["GitHub", "https://github.com/AnirudhG07/paralever", "the repository"]
   ];

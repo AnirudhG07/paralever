@@ -10,7 +10,7 @@ explains why on `Entry.racyHere`). The `.prl` entries below are the project's ow
 *semantically*: `Test/Lang.lean`'s corpus records what `wfB` does, which is the answer, not the
 question. Scoring a check against its own output measures nothing.
 
-Rationale: `docs/bench.md`. -/
+Rationale: `docs/evaluation/bench.md`. -/
 
 namespace Paralever.Bench.Manifest
 open Paralever.Bench
@@ -22,7 +22,7 @@ private def prl (name : String) (racy : Bool) (why : String)
   , racy := racy, racyHere := racyHere, why := why }
 
 /-- **The project's own `.prl` examples, labelled by what the program does** rather than by what the
-check says about it. Measured verdicts are in `docs/bench.md`; the labels here are prior to them. -/
+check says about it. Measured verdicts are in `docs/evaluation/bench.md`; the labels here are prior to them. -/
 def prlCorpus : List (Entry String) :=
   [ prl "sum"      false "chunked reduce: each thread writes its own partial"
   , prl "matmul"   false "disjoint output cells, overlapping input rows and columns"
@@ -56,7 +56,7 @@ counterexample — this is the inconclusive cell, not a proof" (racyHere := some
 
 /-- An MLIR entry. The label is the one the **filename** carries, which is DataRaceBench's
 convention and already what `MLIR/Corpus.lean` scores against: `-yes` expects a race, `-no` expects
-none. -- ref: `docs/mlir.md` § The corpus -/
+none. -- ref: `docs/language/mlir.md` § The corpus -/
 private def mlir (name : String) (why : String) : Entry String :=
   { name := name, item := "Examples/Mlir/" ++ name ++ ".mlir"
   , racy := name.endsWith "-yes", why := why }

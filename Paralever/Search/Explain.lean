@@ -6,7 +6,7 @@ import Paralever.Lib.Render
 
 `RaceSearch` finds a `Schedule`; this prints it. Everything is derived from `step`'s own equations,
 so this is one more interpreter over the same term and can report nothing the semantics does not.
--- ref: `docs/race-search.md`, `docs/semantics.md` -/
+-- ref: `docs/proving/race-search.md`, `docs/theory/semantics.md` -/
 
 namespace Paralever
 
@@ -83,7 +83,7 @@ def clipLocs (n : Nat) (ls : List Loc) : String := clipNames rawName n ls
 /-- Locations in order of first mention, without repeats. A set for membership and a reversed
 accumulator: the obvious `if acc.contains l then acc else acc ++ [l]` is quadratic twice over, which
 cost 11.91 s of a 50,000-statement file's check, against 0.27 s now.
--- ref: docs/scale.md § Where the time went -/
+-- ref: docs/evaluation/scale.md § Where the time went -/
 def nubLocs (ls : List Loc) : List Loc :=
   (ls.foldl
     (fun (p : Std.HashSet Loc × List Loc) l =>

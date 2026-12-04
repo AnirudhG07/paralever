@@ -118,7 +118,7 @@ merely unproved for this program; it is false, which is why no tactic discharges
 `ParProg.verdictAnywhere` finds this without being told where to look, at the smaller witness
 `k[1] = -1`, and the report prints it as the `any heap` half of the verdict — so the hypothesis of
 `par_seq_eq_of_inRange` is not an admission but the whole content of the theorem.
--- ref: `docs/general-heap.md`, `docs/smt-vc.md` § The wrap is semantics, not an artifact -/
+-- ref: `docs/language/general-heap.md`, `docs/proving/smt-vc.md` § The wrap is semantics, not an artifact -/
 
 def σneg : State := fun l => if l == 8 || l == 9 then .int (-1) else .int 0
 

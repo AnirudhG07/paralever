@@ -6,7 +6,7 @@ import Lang.Core.AutoParSound
 `execSeq` of a `par` node hands every thread the pre-fork register file and restores it at the join,
 so **every thread of the whole plan runs at the initial registers** — which is exactly the situation
 `fork_heap` (`Lang/Core/AutoParSound.lean`) is about, one level up. The proof is that observation plus
-the regrouping lemmas. -- ref: docs/autopar-algorithm.md § The theorem -/
+the regrouping lemmas. -- ref: docs/proving/autopar-algorithm.md § The theorem -/
 
 namespace Paralever.AutoPar
 open Paralever Paralever.Lang Paralever.Lang.ParProg

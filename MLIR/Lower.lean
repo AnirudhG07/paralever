@@ -10,7 +10,7 @@ import Lang.Core.Roll
 
 The second stage, and the only one that is ours: `cgeist` lowers C and C++, `flang` lowers Fortran,
 and the upstream SCF→Affine pass or a hand-written `.mlir` feeds the same text. So this is one
-artifact rather than one front end per language. -- ref: `docs/mlir.md`
+artifact rather than one front end per language. -- ref: `docs/language/mlir.md`
 
 Two things make the lowering small. Loops are **unrolled** here, so every index is a literal `Nat`
 by the time an address is formed, which keeps `ParProg.footprintExact` true and makes a footprint
@@ -32,7 +32,7 @@ What the lowering is faithful about, and what it is not:
 
 `Lower` is a Lean function rather than a script precisely so that these can become theorems: the
 target is footprint preservation — every access the MLIR program performs lies inside the bound the
-produced `ParProg` reports. -- ref: `docs/mlir.md` § Why in Lean -/
+produced `ParProg` reports. -- ref: `docs/language/mlir.md` § Why in Lean -/
 
 namespace Paralever.MLIR
 open Paralever Paralever.Lang Paralever.Lang.ParProg
@@ -50,7 +50,7 @@ def memrefOf? : MTy → Option (List Nat × MTy)
 
 /-- A cell of `State` holds one scalar, so a memref of vectors or of an opaque type has no shape to
 place: the refusal is here rather than in the reader, which keeps such a type verbatim so the file
-still parses. -- ref: `docs/mlir-pretty.md` -/
+still parses. -- ref: `docs/language/mlir-pretty.md` -/
 def scalarElt (what : String) : MTy → Except String MTy
   | .index   => .ok .index
   | .int w   => .ok (.int w)
@@ -94,7 +94,7 @@ def declOf (o : Op) : Except String (Option BufDecl) :=
           | some (ds, e) => do
               let e ← scalarElt s!"{o.name} '%{r}'" e
               -- `%0` is a legal SSA name and not a legal buffer name, and `to-prl` has to print
-              -- something a reader takes back. -- ref: docs/mlir-pretty.md
+              -- something a reader takes back. -- ref: docs/language/mlir-pretty.md
               let nm := if (r.toList.head?).any (fun c => c.isAlpha || c == '_') then r else "v" ++ r
               .ok (some ⟨⟨nm, ds, []⟩, e⟩)
           | none         => .error s!"{o.name} result is not a memref"
@@ -245,7 +245,7 @@ def bindResult (o : Op) (st : LSt) (s : SVal) : Except String LSt :=
   match o.results with
   | [r] => .ok (st.bind r s)
   -- an operation whose result nobody names still happens: a load with no reader is a read, and its
-  -- footprint is what the verdict is about. -- ref: `docs/mlir-pretty.md`
+  -- footprint is what the verdict is about. -- ref: `docs/language/mlir-pretty.md`
   | []  => .ok st
   | _   => .error s!"{o.name} must have exactly one result"
 
@@ -320,7 +320,7 @@ def nonAffineIndex (o : Op) (nm : String) (idxOps : List String) (st : LSt) :
 `subscript` above turns a map into a *literal* because the unrolled route hands it constant
 indices. A rolled nest hands it the loop coordinates instead, so the same map has to be read
 symbolically — this is that reading, and `Lang/Core/Roll.lean` is the algebra it lands in.
--- ref: `docs/loops.md` § Rolling -/
+-- ref: `docs/language/loops.md` § Rolling -/
 
 /-- An affine expression as a linear form over the nest's coordinates, given a form per dimension
 and per symbol. `floordiv`, `ceildiv`, `mod` and a product of two coordinates are not linear and
@@ -336,7 +336,7 @@ def linearOf (dims syms : List Roll.Lin) (d : Nat) : AffExp → Option Roll.Lin
 
 /-- A loop's trip count, from constant bounds. `LoopNest.sizes` is `List Nat`, so a rolled nest
 removes the *cost* of a large trip count and not the need for it to be a literal — the
-non-constant-bound refusal stands either way. -- ref: `docs/loops.md` -/
+non-constant-bound refusal stands either way. -- ref: `docs/language/loops.md` -/
 private def tripCount (lo hi step : Int) : Option Nat :=
   if step ≤ 0 || hi ≤ lo then none else some ((hi - lo + step - 1) / step).toNat
 
@@ -422,7 +422,7 @@ partial def lowerOps (C : LCtx) : List Op → LSt → Except String (List ParPro
 The await must come immediately after the run and name exactly those tokens. A token awaited later
 joins later than `par` does, so the shape is *required* rather than assumed — the alternative is a
 `ParProg` whose threads rejoin earlier than the MLIR program's, which is a different program.
--- ref: `docs/mlir.md` § A fork is a group of ops -/
+-- ref: `docs/language/mlir.md` § A fork is a group of ops -/
 partial def lowerFork (C : LCtx) (group : List Op) (after : List Op) (st : LSt) :
     Except String (List ParProg × LSt) := do
   let toks := group.flatMap (fun g => g.results)
@@ -766,7 +766,7 @@ structure Lowered where
 
 /-- Buffers declared outside any function: the module's globals. Collected separately from the
 entry function's own declarations, so that the nineteen functions a real file holds besides the one
-being lowered do not place nineteen buffers. -- ref: `docs/mlir-pretty.md` § One function out of
+being lowered do not place nineteen buffers. -- ref: `docs/language/mlir-pretty.md` § One function out of
 twenty -/
 partial def globalsOf : List Op → List Op
   | []      => []
@@ -826,7 +826,7 @@ def lower (ops : List Op) : Except String Lowered := lowerAt none ops
 /-- Parse — in either form, generic or custom — and lower. Naming a function in a custom-form file
 reads *that function* and not the rest, which is what makes a real test file usable: the nineteen
 functions beside it may hold a reduction or an op outside the vocabulary.
--- ref: `docs/mlir-pretty.md` § One function out of twenty -/
+-- ref: `docs/language/mlir-pretty.md` § One function out of twenty -/
 def lowerTextAt (entry : Option String) (src : String) : Except String Lowered := do
   match entry with
   | some nm =>

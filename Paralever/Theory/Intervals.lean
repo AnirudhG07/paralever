@@ -147,7 +147,7 @@ write/write (`hww`) and the two write/read (`hwr`, `hrw`) cross terms have to be
 `Pfr`/`Pgr`, the two read regions, never do. That omission is what lets this handle shared-read
 loops like matmul (disjoint output cells, overlapping input rows and columns) — with separate
 `Pfr`/`Pfw` per side there is simply nothing to prove about overlapping reads.
--- ref: Bernstein 1966; `docs/access.md` -/
+-- ref: Bernstein 1966; `docs/theory/access.md` -/
 theorem indep_of_read_write_confined {f g : Footprint} {Pfr Pfw Pgr Pgw : Loc → Prop}
     (hfr : ReadsWithin f Pfr) (hfw : WritesWithin f Pfw)
     (hgr : ReadsWithin g Pgr) (hgw : WritesWithin g Pgw)

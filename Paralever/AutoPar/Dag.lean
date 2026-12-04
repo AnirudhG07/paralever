@@ -5,7 +5,7 @@ import Lang.Core.Analysis
 The DAG is built by one scoreboard pass, not by a pairwise scan: Bernstein's three clauses are the
 three kinds of edge (RAW, WAW, WAR), and each is read off `lastWriter` / `readersSince`. Its
 critical path is a **lower bound** on the depth of any schedule, so it is what says whether a plan
-is optimal. -- ref: docs/autopar-algorithm.md § The bound -/
+is optimal. -- ref: docs/proving/autopar-algorithm.md § The bound -/
 
 namespace Paralever.AutoPar
 open Paralever Paralever.Lang Paralever.Lang.ParProg
@@ -27,12 +27,13 @@ def depth : ParProg → Nat
   | .par ss        => depthAll ss
   | .label _ s     => depth s
   | .synchronize         => 0
+  | .syncAt _             => 0
   | .print _             => 0
   | .loadAt _ _ _  => 1
   | .storeAt _ _ _ => 1
   | .ifElse _ t e  => max (depth t) (depth e)
   -- a nest's longest path is one thread's: its body once per sequential point, the forked levels
-  -- running at the same time -- ref: `docs/loops.md`
+  -- running at the same time -- ref: `docs/language/loops.md`
   | .loop n        => n.threadOps
 
 /-- The longest of the threads' depths — `time`'s `foldr max` at a fork. -/

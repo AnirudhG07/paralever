@@ -4,7 +4,7 @@ import Paralever.AutoPar.Rewrite
 
 `surface` emits what `paralever { … }` parses, so the pass's output can be pasted into the language
 its input was written in. Kept out of `Rewrite.lean` so that file is the algorithm and nothing else.
--- ref: docs/autopar-algorithm.md § Round trip -/
+-- ref: docs/proving/autopar-algorithm.md § Round trip -/
 
 namespace Paralever.AutoPar
 open Paralever Paralever.Lang Paralever.Lang.ParProg
@@ -14,7 +14,7 @@ open Paralever Paralever.Lang Paralever.Lang.ParProg
 `surface` prints what `paralever { … }` parses, and every constructor has a form: a computed access
 is `[A, e]` and a label on anything but a fork is `{ … } :: "name"`. A range prints as the pair it
 is unless the caller knows its name — `Lang.toLean` does, and passes `L.ref "A"`.
--- ref: docs/prl.md § The Lean form -/
+-- ref: docs/language/prl.md § The Lean form -/
 
 /-- How a range prints: a term the notation accepts in `[A, e]`. -/
 abbrev RefStr := ArrRef → String
@@ -72,6 +72,7 @@ partial def surfaceStmts (rs : RefStr) (d : Nat) : ParProg → List String
       | .par ss => [surfaceFork rs d ss (" :: \"" ++ nm ++ "\"")]
       | _       => [braced d "{" (surfaceStmts rs (d + 1) s) ("} :: \"" ++ nm ++ "\"")]
   | .synchronize   => [ind d ++ "synchronize"]
+  | .syncAt _       => [ind d ++ "synchronize"]
   | .print is      =>
       [ind d ++ "print [" ++ String.intercalate ", " (is.map (surfaceItem rs)) ++ "]"]
   | .loadAt r a e  => [ind d ++ "%" ++ toString r ++ " := [" ++ rs a ++ ", " ++ surfaceExp e ++ "]"]
@@ -80,7 +81,7 @@ partial def surfaceStmts (rs : RefStr) (d : Nat) : ParProg → List String
       [ braced d ("if (" ++ surfaceExp c ++ ") {") (surfaceStmts rs (d + 1) t) "} else {"
           ++ "\n" ++ ";\n".intercalate (surfaceStmts rs (d + 1) e) ++ "\n" ++ ind d ++ "}" ]
   -- a rolled nest has no surface form yet; printed in the Lean form's vocabulary so the pass's
-  -- output is still readable -- ref: `docs/loops.md`
+  -- output is still readable -- ref: `docs/language/loops.md`
   | .loop n        =>
       [ braced d ("parfor " ++ String.intercalate ", " (showLevels n.ivs n.sizes n.lo n.step)
                    ++ " fork " ++ toString n.parDepth ++ " {")

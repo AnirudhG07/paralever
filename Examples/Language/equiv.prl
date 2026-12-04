@@ -1,6 +1,6 @@
 -- Two sorts of the same eight cells, built from one comparator: bubble sort reads it in order,
 -- odd-even transposition sort runs a phase of them at once. The claim is that they agree on A.
--- docs/equivalence.md
+-- docs/proving/equivalence.md
 
 const n = 8
 
