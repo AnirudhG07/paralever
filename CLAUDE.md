@@ -47,9 +47,10 @@ because its footprint is over-approximated. **An external solver's `unsat` is no
 it is reported as *discharged by* the named solver and never as proved; a `sat` is recomputed in
 Lean before it is believed. No solver is a build dependency. See `docs/proving/smt-vc.md`.
 
-Toolchain `leanprover/lean4:v4.34.0` (see `lean-toolchain`); Mathlib pinned to `v4.34.0`.
+Toolchain `leanprover/lean4:v4.37.0-rc2` (see `lean-toolchain`); Mathlib and verso-slides pinned
+to `v4.37.0-rc2`.
 
-Version **`1.34.0`** — our minor is Lean's minor. It is declared once, in `lakefile.toml`, and
+Version **`1.37.0`** — our minor is Lean's minor. It is declared once, in `lakefile.toml`, and
 `Paralever/Version.lean` reads it from there with `include_str`; never write a version literal
 anywhere else. `#guard versionMinor == Lean.version.minor` fails the build if the two drift.
 

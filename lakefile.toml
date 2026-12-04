@@ -1,5 +1,5 @@
 name = "paralever"
-version = "1.36.0"
+version = "1.37.0"
 # `Lang` is listed so a plain `lake build` covers the file front end too, which the exe root alone
 # would not reach.
 defaultTargets = ["paralever", "Lang", "Tool"]
@@ -71,12 +71,12 @@ name = "Snippet"
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.36.0"
+rev = "v4.37.0-rc2"
 
 [[require]]
 name = "verso-slides"
 scope = "leanprover"
-rev = "v4.36.0"
+rev = "v4.37.0-rc2"
 
 # The decks, as libraries so `import Slides` and `import IspSlides` resolve from SlidesMain.
 # Without these, Lake builds SlidesMain but never builds the decks, and the imports fail.

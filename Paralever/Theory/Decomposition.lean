@@ -48,7 +48,9 @@ theorem WellFormed_bind {α β : Type} (p : ParM α) (f : α → ParM β) (σ : 
     | hpar cs k _ ihk =>
         intro β f σ
         show WellFormed (.par cs (fun vs => ParM.bind (k vs) f)) σ ↔ _
-        rw [WellFormed, WellFormed, ihk _ β f _]
+        -- `simp only`, not `rw`: `WellFormed`'s `par` case binds `runChilds cs σ` with a `let`,
+        -- and a rewrite cannot reach the recursive call underneath it
+        simp only [WellFormed, ihk _ β f _]
         exact ⟨fun ⟨h1, h2, h3, h4⟩ => ⟨⟨h1, h2, h3⟩, h4⟩,
                fun ⟨⟨h1, h2, h3⟩, h4⟩ => ⟨h1, h2, h3, h4⟩⟩
   exact H p β f σ

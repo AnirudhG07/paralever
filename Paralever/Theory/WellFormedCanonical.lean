@@ -361,7 +361,10 @@ theorem WellFormed_locality_all :
     have hcont := ihk (runChilds cs σ).1 (runChilds cs σ).2 (runChilds cs σ').2 F hFk eagree
     have hfp : childFootprints cs σ = childFootprints cs σ' :=
       childFootprints_locality cs σ σ' F hFcs hagree
-    rw [WellFormed, WellFormed, hfp, ← eval]
+    rw [WellFormed, WellFormed, hfp]
+    -- `simp only` for the last step: `WellFormed`'s `par` case binds `runChilds` with a `let`, and
+    -- a rewrite cannot reach the outcome underneath it
+    simp only [← eval]
     exact and_congr Iff.rfl (and_congr hchild hcont)
   · intro σ σ' F _ _; simp [WellFormedChilds]
   · -- **the 2-to-N step**: the head transfers by its own IH, and the tail transfers from the state
